@@ -77,12 +77,13 @@ export function createRepertoire({ title, eventStartDate = "", eventEndDate = ""
 export function parseRepertoireText(source) {
   const lines = String(source ?? "").split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
   const groups = [];
+  const isBullet = (line) => /^(?:[-•*]\\s+|🎵\\s*)/.test(line);
   const isHeading = (line) => {
     const clean = line.replace(/^\\*+|\\*+$/g, "").trim();
-    return /^#{1,3}\\s+/.test(clean)
+    return !isBullet(line) && (/^#{1,3}\\s+/.test(clean)
       || /^\\d+[.)]\\s+/.test(clean)
       || /^(CENA|ATO|MOMENTO)\\s+\\d+\\b/i.test(clean)
-      || (/[A-ZÀ-Ú]/.test(clean) && clean === clean.toLocaleUpperCase("pt-BR") && /[A-ZÀ-Ú]/.test(clean));
+      || (/[A-ZÀ-Ú]/.test(clean) && clean === clean.toLocaleUpperCase("pt-BR")));
   };
 
   lines.forEach((line) => {
@@ -93,7 +94,7 @@ export function parseRepertoireText(source) {
       return;
     }
     if (!groups.length) throw new Error("Não identifiquei a primeira cena. Use títulos em maiúsculas, numere as cenas ou inicie o título com #.");
-    const title = clean.replace(/^(?:[-•*] |🎵\\s*)/, "").trim();
+    const title = clean.replace(/^(?:[-•*]\\s+|🎵\\s*)/, "").trim();
     if (title) groups[groups.length - 1].songs.push(createSong({ title }));
   });
 
