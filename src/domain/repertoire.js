@@ -73,6 +73,34 @@ export function createRepertoire({ title, eventStartDate = "", eventEndDate = ""
   };
 }
 
+
+export function parseRepertoireText(source) {
+  const lines = String(source ?? "").split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
+  const groups = [];
+  const isHeading = (line) => {
+    const clean = line.replace(/^\\*+|\\*+$/g, "").trim();
+    return /^#{1,3}\\s+/.test(clean)
+      || /^\\d+[.)]\\s+/.test(clean)
+      || /^(CENA|ATO|MOMENTO)\\s+\\d+\\b/i.test(clean)
+      || (/[A-ZÀ-Ú]/.test(clean) && clean === clean.toLocaleUpperCase("pt-BR") && /[A-ZÀ-Ú]/.test(clean));
+  };
+
+  lines.forEach((line) => {
+    const clean = line.replace(/^\\*+|\\*+$/g, "").trim();
+    if (isHeading(line)) {
+      const name = clean.replace(/^#{1,3}\\s+/, "").trim();
+      if (name) groups.push(createGroup(name));
+      return;
+    }
+    if (!groups.length) throw new Error("Não identifiquei a primeira cena. Use títulos em maiúsculas, numere as cenas ou inicie o título com #.");
+    const title = clean.replace(/^(?:[-•*] |🎵\\s*)/, "").trim();
+    if (title) groups[groups.length - 1].songs.push(createSong({ title }));
+  });
+
+  if (!groups.length) throw new Error("Nenhuma cena foi identificada no texto.");
+  return groups;
+}
+
 export function normalizeSongTitle(title) {
   return String(title ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]+/g, " ").trim();
