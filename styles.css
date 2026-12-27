@@ -104,4 +104,4 @@ h1 { margin-bottom: 9px; font-size: clamp(29px, 4vw, 39px); letter-spacing: -1.4
 .group-card .song-item { background: var(--surface-muted); }
 .group-card .empty-state { padding: 10px; }
 
-/* Campos de nome e observação são persistidos em caixa alta pelo domínio. */
+#group-name, #song-title, #song-notes { text-transform: uppercase; }
