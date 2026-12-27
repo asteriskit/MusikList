@@ -1,5 +1,6 @@
 import { createGroup, createRepertoire, createSong, findSimilarSongUsage, findSongUsage, formatWhatsAppMessage, isCompleteSong, parseRepertoireText } from "./domain/repertoire.js";
 import { createRepertoireStorage } from "./services/repertoire-storage.js";
+import { createBackup, restoreBackup } from "./services/backup.js";
 
 const storage = createRepertoireStorage();
 const storageErrors = [];
@@ -36,8 +37,55 @@ const el = {
   songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
   songCount: $("#song-count"), importText: $("#repertoire-import"), importButton: $("#import-repertoire"), importFeedback: $("#import-feedback"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
   preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"),
-  history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count")
+  history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count"), backupExport: $("#backup-export"), backupImport: $("#backup-import"), backupFile: $("#backup-file"), backupFeedback: $("#backup-feedback")
 };
+
+
+function downloadBackup() {
+  try {
+    const backup = createBackup();
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "musiklist-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    el.backupFeedback.textContent = "Backup exportado. Guarde o arquivo em local seguro.";
+  } catch (error) {
+    el.backupFeedback.textContent = error.message;
+  }
+}
+async function importBackup(file) {
+  if (!file) return;
+  try {
+    const backup = JSON.parse(await file.text());
+    const preview = restoreBackupPreview(backup);
+    if (!confirm("O arquivo contém " + preview.repertoires + " eventos e " + preview.library + " músicas na biblioteca. A restauração substituirá os dados locais atuais. Uma cópia automática será criada antes. Continuar?")) return;
+    const result = restoreBackup(backup);
+    state.repertoires = result.repertoires;
+    state.library = result.library;
+    render();
+    el.backupFeedback.textContent = "Restauração concluída. Cópia anterior preservada: " + result.backupKey;
+  } catch (error) {
+    el.backupFeedback.textContent = "Restauração cancelada: " + error.message;
+  } finally {
+    el.backupFile.value = "";
+  }
+}
+function restoreBackupPreview(backup) {
+  if (!backup || backup.format !== "musiklist-backup" || backup.version !== 1 || !backup.storage) {
+    throw new Error("Arquivo incompatível. Selecione um backup válido do MusikList.");
+  }
+  const repertoires = backup.storage["musiklist.repertoires.v1"] === null
+    ? [] : JSON.parse(backup.storage["musiklist.repertoires.v1"]);
+  const library = backup.storage["musiklist.library.v1"] === null
+    ? [] : JSON.parse(backup.storage["musiklist.library.v1"]);
+  if (!Array.isArray(repertoires) || !Array.isArray(library)) throw new Error("Estrutura do backup inválida.");
+  return { repertoires: repertoires.length, library: library.length };
+}
 
 function allSongs() { return state.groups.flatMap((group) => group.songs); }
 function message() { return formatWhatsAppMessage(el.eventTitle.value, state.groups); }
@@ -282,4 +330,7 @@ el.copy.addEventListener("click", async () => {
   catch { el.copyFeedback.textContent = "Não foi possível copiar neste navegador."; }
 });
 el.whatsapp.addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(message()), "_blank", "noopener,noreferrer"));
+el.backupExport.addEventListener("click", downloadBackup);
+el.backupImport.addEventListener("click", () => el.backupFile.click());
+el.backupFile.addEventListener("change", () => importBackup(el.backupFile.files[0]));
 render();
