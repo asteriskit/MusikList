@@ -336,3 +336,51 @@ h1 { margin-bottom: 9px; font-size: clamp(29px, 4vw, 39px); letter-spacing: -1.4
     flex: 1 1 auto;
   }
 }
+
+
+/* Estrutura explícita para manter cada música em sua própria linha. */
+#library-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: stretch;
+  gap: 8px;
+}
+#library-list > .history-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  position: relative;
+  float: none;
+  height: auto;
+  min-height: 64px;
+  margin: 0;
+  padding: 10px 11px;
+  overflow: visible;
+}
+#library-list > .history-item > div:first-child {
+  min-width: 0;
+  width: auto;
+}
+#library-list .library-add-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 6px;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  #library-list > .history-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  #library-list .library-add-actions {
+    width: 100%;
+    justify-self: stretch;
+  }
+  #library-list .library-add-actions select {
+    width: 100%;
+    max-width: none;
+  }
+}
