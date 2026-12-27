@@ -1,29 +1,24 @@
 # MusikList
 
-Aplicação web simples para montar repertórios musicais e gerar mensagens formatadas para compartilhar no WhatsApp.
+Aplicação web estática para organizar repertórios musicais por momentos, cenas ou atos e gerar mensagens para WhatsApp.
 
 ## MVP
 
-- Cadastro do evento e data.
-- Inclusão de músicas com crédito, observação e link.
-- Reordenação e remoção de músicas.
-- Prévia automática da mensagem no formato do WhatsApp.
-- Cópia do texto e abertura do WhatsApp com a mensagem preenchida.
-- Histórico local de repertórios.
-- Consulta de uso anterior por título normalizado (ignora maiúsculas, acentos e pontuação).
+- Cadastro de eventos e data opcional.
+- Agrupamentos independentes com nome livre (ex.: Dízimo, Abertura, Cena 1).
+- Uma ou mais músicas por agrupamento, com ordenação independente.
+- Música pode ser adicionada sem link de material.
+- Título obrigatório; compositor/intérprete, observação e link opcionais no repertório.
+- Prévia, cópia e abertura de mensagem no WhatsApp.
+- Histórico local de repertórios e consulta de uso por título.
+- Biblioteca local de músicas completas: título, compositor/intérprete e link obrigatórios para inclusão.
+- Sugestões de títulos semelhantes sem mesclar registros.
 
 ## Tecnologias
 
-- HTML semântico
-- CSS responsivo
-- JavaScript nativo com ES Modules
-- localStorage
-
-Sem backend, autenticação, banco de dados ou etapa de build.
+HTML semântico, CSS responsivo, JavaScript nativo com ES Modules e localStorage. Sem backend, autenticação, banco de dados ou build.
 
 ## Executar localmente
-
-Como o projeto usa módulos JavaScript, execute por um servidor HTTP local. Por exemplo:
 
 ```bash
 python -m http.server 8000
@@ -31,14 +26,6 @@ python -m http.server 8000
 
 Acesse http://localhost:8000.
 
-Também pode ser publicado diretamente na Vercel como projeto estático, sem comando de build e com a raiz do repositório como diretório de saída.
+## Armazenamento
 
-## Armazenamento e privacidade
-
-Os repertórios são armazenados no localStorage do navegador. Eles não são sincronizados entre dispositivos e podem ser perdidos se os dados locais do navegador forem apagados.
-
-## Próximas evoluções
-
-- Melhorar consulta de títulos semelhantes.
-- Importar/exportar backup dos repertórios.
-- Evoluir para uma biblioteca musical com critérios de catalogação definidos.
+Histórico e biblioteca ficam no localStorage deste navegador e não são sincronizados entre dispositivos. Limpar os dados do navegador pode apagá-los.

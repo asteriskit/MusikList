@@ -1,49 +1,41 @@
-# MusikList — Agent Guidelines
+# MusikList
 
-## Project
-MusikList is a lightweight web application for composing repertoire messages and sharing them through WhatsApp.
+Aplicação web estática para organizar repertórios musicais por momentos, cenas ou atos e gerar mensagens para WhatsApp.
 
-## MVP scope
-- Create an event/repertoire with a title and event date.
-- Add, edit, remove, and reorder songs.
-- Each song has a title, optional artist/composer, optional notes, and a resource URL.
-- Generate WhatsApp-compatible plain text using asterisks for bold and preserve line breaks.
-- Copy the generated message and open WhatsApp with the message prefilled.
-- Keep a local history of saved repertoires and allow checking whether a song appeared in previous events.
-- Detect exact title matches case-insensitively; show possible similar titles as suggestions only.
+## MVP
 
-## Explicitly out of scope for the MVP
-- Formal music cataloguing or archival standards.
-- User accounts, backend, database, cloud synchronization, and multi-user collaboration.
-- Automatic fuzzy matching that merges or changes song records.
-- Direct sending of WhatsApp messages. The app only opens WhatsApp with a prefilled message.
+- Cadastro de eventos e data opcional.
+- Agrupamentos independentes com nome livre (ex.: Dízimo, Abertura, Cena 1).
+- Uma ou mais músicas por agrupamento, com ordenação independente.
+- Música pode ser adicionada sem link de material.
+- Título obrigatório; compositor/intérprete, observação e link opcionais no repertório.
+- Prévia, cópia e abertura de mensagem no WhatsApp.
+- Histórico local de repertórios e consulta de uso por título.
+- Biblioteca local de músicas completas: título, compositor/intérprete e link obrigatórios para inclusão.
+- Sugestões de títulos semelhantes sem mesclar registros.
 
-## Architecture
-- Static web application: semantic HTML, CSS, and vanilla JavaScript (ES modules).
-- No build step and no backend.
-- Persist data in localStorage behind a dedicated storage adapter.
-- Separate domain logic, persistence, WhatsApp message formatting, and UI rendering.
-- Prefer small modules with one clear responsibility.
-- Use factories for creating domain entities when they improve consistency.
-- Define clear contracts with JSDoc typedefs for domain objects and service boundaries.
-- Avoid unnecessary dependencies and custom CSS. Prefer accessible native HTML controls and a small set of reusable styles.
-- Do not introduce Bootstrap unless a concrete requirement justifies it.
+## Tecnologias
 
-## Code quality
-- Follow Clean Code principles.
-- Use meaningful, descriptive names; avoid unexplained abbreviations.
-- Keep functions focused on one responsibility.
-- Avoid duplicated logic; extract shared behavior when it is genuinely reused.
-- Validate and normalize user input at application boundaries.
-- Handle missing, malformed, or unavailable localStorage data safely.
-- Use textContent for user-provided text; do not inject user content through innerHTML.
-- Keep rendering accessible: labels, keyboard support, visible focus, and semantic elements.
-- Do not silently discard user data.
-- Keep generated WhatsApp text deterministic and covered by tests where practical.
+HTML semântico, CSS responsivo, JavaScript nativo com ES Modules e localStorage. Sem backend, autenticação, banco de dados ou build.
 
-## Workflow
-- Inspect the existing repository before changing files.
-- Keep changes scoped to the current MVP.
-- Update README when setup, behavior, or project scope changes.
-- Do not add secrets, credentials, or personal data to the repository.
-- Prefer small, descriptive commits.
+## Executar localmente
+
+```bash
+python -m http.server 8000
+```
+
+Acesse http://localhost:8000.
+
+## Armazenamento
+
+Histórico e biblioteca ficam no localStorage deste navegador e não são sincronizados entre dispositivos. Limpar os dados do navegador pode apagá-los.
+
+## Architecture and quality
+
+- Static HTML/CSS/vanilla JavaScript, ES Modules, no build step or external dependencies.
+- Domain logic, persistence, WhatsApp formatting, and UI stay separated.
+- Repertoire structure: event -> independent named groups -> songs. Groups are not hierarchical.
+- Incomplete songs are valid in an event repertoire. The reusable library accepts only songs with title, credit, and URL.
+- Preserve group and song order. Do not silently merge similar titles.
+- Use textContent for user content, validate URLs at boundaries, and handle localStorage failures safely.
+- Keep changes scoped, update README, and never merge to main without explicit approval.
