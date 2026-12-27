@@ -64,6 +64,7 @@ function renderGroups() {
     const count = document.createElement("span"); count.className = "count-badge"; count.textContent = String(group.songs.length) + " músicas";
     const actions = document.createElement("div");
     actions.append(iconButton("✎", "Editar nome do agrupamento", () => renameGroup(group.id)),
+      iconButton("⧉", "Clonar agrupamento com músicas", () => cloneGroup(group.id)),
       iconButton("↑", "Mover agrupamento para cima", () => moveGroup(groupIndex, -1), groupIndex === 0),
       iconButton("↓", "Mover agrupamento para baixo", () => moveGroup(groupIndex, 1), groupIndex === state.groups.length - 1),
       iconButton("×", "Excluir agrupamento", () => removeGroup(group.id)));
@@ -96,6 +97,24 @@ function renameGroup(groupId) {
   try {
     const updatedGroup = createGroup(newName, group.songs);
     group.name = updatedGroup.name;
+    render();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+function cloneGroup(groupId) {
+  const source = state.groups.find((item) => item.id === groupId);
+  if (!source) return;
+  const name = prompt("Nome do novo agrupamento:", source.name + " (cópia)");
+  if (name === null) return;
+  try {
+    const songs = source.songs.map((song) => ({
+      ...song,
+      id: crypto.randomUUID?.() ?? String(Date.now()) + Math.random().toString(36).slice(2)
+    }));
+    const clone = createGroup(name, songs);
+    const sourceIndex = state.groups.findIndex((item) => item.id === groupId);
+    state.groups.splice(sourceIndex + 1, 0, clone);
     render();
   } catch (error) {
     alert(error.message);
