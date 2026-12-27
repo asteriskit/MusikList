@@ -47,6 +47,26 @@ CREATE TABLE event_songs (
   CONSTRAINT event_songs_group_position_unique UNIQUE (group_id, position)
 );
 
+
+CREATE FUNCTION prevent_event_song_snapshot_change()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $
+BEGIN
+  IF NEW.song_id IS DISTINCT FROM OLD.song_id
+     OR NEW.snapshot_version IS DISTINCT FROM OLD.snapshot_version
+     OR NEW.snapshot IS DISTINCT FROM OLD.snapshot THEN
+    RAISE EXCEPTION 'Historical song snapshots cannot be changed';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER event_songs_snapshot_immutable
+BEFORE UPDATE ON event_songs
+FOR EACH ROW
+EXECUTE FUNCTION prevent_event_song_snapshot_change();
+
 CREATE INDEX events_start_date_idx ON events (event_start_date);
 CREATE INDEX events_created_at_idx ON events (created_at DESC);
 CREATE INDEX event_groups_event_id_idx ON event_groups (event_id);
