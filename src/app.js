@@ -217,14 +217,35 @@ function renderLibrary() {
     const meta = document.createElement("p"); meta.className = "history-date";
     meta.textContent = [song.composer || song.credit, song.version, song.arrangement, song.key, song.url].filter(Boolean).join(" · ");
     details.append(title, meta);
-    row.append(details, iconButton("+", "Escolher agrupamento para adicionar música", () => {
-      if (!state.groups.length) { alert("Crie um agrupamento antes de adicionar músicas."); return; }
-      const destination = prompt("Informe o nome exato do agrupamento:\n" + state.groups.map((group) => group.name).join("\n"));
-      const group = state.groups.find((item) => item.name === destination);
-      if (!group) { if (destination !== null) alert("Agrupamento não encontrado."); return; }
+    const actions = document.createElement("div");
+    actions.className = "library-add-actions";
+    const destination = document.createElement("select");
+    destination.setAttribute("aria-label", "Agrupamento de destino");
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Adicionar ao agrupamento...";
+    destination.append(placeholder);
+    state.groups.forEach((group, index) => {
+      const option = document.createElement("option");
+      option.value = group.id;
+      option.textContent = (index + 1) + " — " + group.name;
+      destination.append(option);
+    });
+    destination.disabled = !state.groups.length;
+    const addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.className = "icon-button";
+    addButton.textContent = "+";
+    addButton.setAttribute("aria-label", "Adicionar música ao agrupamento selecionado");
+    addButton.disabled = !state.groups.length;
+    addButton.addEventListener("click", () => {
+      const group = state.groups.find((item) => item.id === destination.value);
+      if (!group) { destination.focus(); return; }
       addSongToGroup({ ...song, id: crypto.randomUUID?.() ?? String(Date.now()) }, group.id);
       render();
-    }));
+    });
+    actions.append(destination, addButton);
+    row.append(details, actions);
     el.library.append(row);
   });
 }
