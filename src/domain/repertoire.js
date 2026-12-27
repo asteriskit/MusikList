@@ -182,8 +182,8 @@ export function formatWhatsAppMessage(title, groups) {
   groups.forEach((group) => {
     lines.push("", "━━━━━━━━━━━━━━", `*${group.name.toUpperCase()}*`);
     group.songs.forEach((song) => {
-      const details = [song.composer || song.credit, song.version, song.arrangement, song.key, song.notes].filter(Boolean).join(" — ");
-      lines.push(`🎵 *${song.title}*`);
+      const details = [song.composer || song.credit, song.version, song.arrangement, song.key, String(song.notes ?? "").toLocaleUpperCase("pt-BR")].filter(Boolean).join(" — ");
+      lines.push(`🎵 *${String(song.title ?? "").toLocaleUpperCase("pt-BR")}*`);
       if (details) lines.push(`_${details}_`);
       lines.push(song.url || "Material não disponível");
     });
