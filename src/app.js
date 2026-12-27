@@ -1,4 +1,4 @@
-import { createGroup, createRepertoire, createSong, findSimilarSongUsage, findSongUsage, formatWhatsAppMessage, isCompleteSong } from "./domain/repertoire.js";
+import { createGroup, createRepertoire, createSong, findSimilarSongUsage, findSongUsage, formatWhatsAppMessage, isCompleteSong, parseRepertoireText } from "./domain/repertoire.js";
 import { createRepertoireStorage } from "./services/repertoire-storage.js";
 
 const storage = createRepertoireStorage();
@@ -12,7 +12,7 @@ const el = {
   eventTitle: $("#event-title"), eventStartDate: $("#event-start-date"), eventEndDate: $("#event-end-date"), groupName: $("#group-name"), groupList: $("#group-list"),
   songForm: $("#song-form"), groupSelect: $("#song-group"), songTitle: $("#song-title"), songCredit: $("#song-credit"), songNotes: $("#song-notes"),
   songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
-  songCount: $("#song-count"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
+  songCount: $("#song-count"), importText: $("#repertoire-import"), importButton: $("#import-repertoire"), importFeedback: $("#import-feedback"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
   preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"),
   history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count")
 };
@@ -202,6 +202,20 @@ function render() {
   el.preview.textContent = hasContent ? message() : "Informe o evento e adicione músicas.";
   el.copy.disabled = !hasContent; el.whatsapp.disabled = !hasContent;
 }
+el.importButton.addEventListener("click", () => {
+  try {
+    if (!el.importText.value.trim()) throw new Error("Cole o texto do repertório antes de importar.");
+    if (state.groups.length && !confirm("A importação substituirá todas as cenas e músicas atuais. Deseja continuar?")) return;
+    state.groups = parseRepertoireText(el.importText.value);
+    resetSongForm();
+    el.importFeedback.textContent = state.groups.length + " cenas importadas.";
+    el.saveFeedback.textContent = "";
+    render();
+    syncLibrary();
+  } catch (error) {
+    el.importFeedback.textContent = error.message;
+  }
+});
 $("#add-group").addEventListener("click", () => {
   try { state.groups.push(createGroup(el.groupName.value)); el.groupName.value = ""; render(); }
   catch (error) { alert(error.message); }
