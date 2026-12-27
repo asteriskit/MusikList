@@ -15,7 +15,7 @@ const el = {
   songNotes: $("#song-notes"), songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
   songCount: $("#song-count"), importText: $("#repertoire-import"), importButton: $("#import-repertoire"), importFeedback: $("#import-feedback"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
   preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"),
-  history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count")
+  history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count"), librarySearch: $("#library-search")
 };
 
 function allSongs() { return state.groups.flatMap((group) => group.songs); }
@@ -199,9 +199,19 @@ function deleteRepertoire(id) {
   state.repertoires = storage.remove(id); renderHistory();
 }
 function renderLibrary() {
-  el.libraryCount.textContent = state.library.length + " músicas"; el.library.replaceChildren();
+  el.libraryCount.textContent = state.library.length + " músicas";
+  el.library.replaceChildren();
+  const query = el.librarySearch.value.trim().toLocaleLowerCase("pt-BR");
+  const filteredSongs = state.library.filter((song) =>
+    [song.title, song.composer, song.credit, song.version, song.arrangement, song.key]
+      .filter(Boolean)
+      .join(" ")
+      .toLocaleLowerCase("pt-BR")
+      .includes(query)
+  );
   if (!state.library.length) el.library.append(empty("Músicas completas aparecerão aqui."));
-  state.library.forEach((song) => {
+  else if (!filteredSongs.length) el.library.append(empty("Nenhuma música encontrada."));
+  filteredSongs.forEach((song) => {
     const row = document.createElement("article"); row.className = "history-item";
     const details = document.createElement("div"); const title = document.createElement("p"); title.className = "history-title"; title.textContent = String(song.title ?? "").toLocaleUpperCase("pt-BR");
     const meta = document.createElement("p"); meta.className = "history-date";
@@ -320,6 +330,7 @@ el.songForm.addEventListener("submit", (event) => {
 });
 el.cancelEdit.addEventListener("click", resetSongForm);
 el.songTitle.addEventListener("input", updateUsage);
+el.librarySearch.addEventListener("input", renderLibrary);
 el.eventTitle.addEventListener("input", render);
 el.save.addEventListener("click", () => {
   try {
