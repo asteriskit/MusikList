@@ -68,8 +68,8 @@ function renderGroups() {
     const actions = document.createElement("div");
     const addSongButton = document.createElement("button");
     addSongButton.type = "button";
-    addSongButton.className = "button button-secondary";
-    addSongButton.textContent = "+ Música";
+    addSongButton.className = "icon-button";
+    addSongButton.textContent = "♫";
     addSongButton.setAttribute("aria-label", "Incluir música em " + group.name);
     addSongButton.addEventListener("click", () => {
       renderGroupSelect(group.id);
