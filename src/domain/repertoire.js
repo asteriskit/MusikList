@@ -123,11 +123,11 @@ export function findSimilarSongUsage(title, repertoires, threshold = 0.72) {
 export function formatWhatsAppMessage(title, groups) {
   const lines = [`*${String(title).trim()}*`];
   groups.forEach((group) => {
-    if (!group.songs.length) return;
-    lines.push("", `*${group.name.toUpperCase()}*`);
+    lines.push("", "━━━━━━━━━━━━━━", `*${group.name.toUpperCase()}*`);
     group.songs.forEach((song) => {
       const details = [song.credit, song.notes].filter(Boolean).join(" — ");
-      lines.push(`*-> ${details ? `${song.title} (${details})` : song.title}*`);
+      lines.push(`🎵 *${song.title}*`);
+      if (details) lines.push(`_${details}_`);
       lines.push(song.url || "Material não disponível");
     });
   });
