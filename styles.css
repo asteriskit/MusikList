@@ -292,3 +292,47 @@ h1 { margin-bottom: 9px; font-size: clamp(29px, 4vw, 39px); letter-spacing: -1.4
     max-height: 240px;
   }
 }
+
+
+/* Evita que o seletor de destino sobreponha os cards da biblioteca. */
+#library-list .history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#library-list .library-add-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#library-list .library-add-actions select {
+  width: 190px;
+  max-width: 24vw;
+  min-width: 0;
+  height: 34px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #fff;
+  color: #35483b;
+  font: inherit;
+  font-size: 11px;
+}
+#library-list .library-add-actions .icon-button {
+  flex: 0 0 30px;
+}
+@media (max-width: 600px) {
+  #library-list .history-item {
+    flex-wrap: wrap;
+  }
+  #library-list .library-add-actions {
+    width: 100%;
+  }
+  #library-list .library-add-actions select {
+    width: 100%;
+    max-width: none;
+    flex: 1 1 auto;
+  }
+}
