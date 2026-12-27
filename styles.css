@@ -208,3 +208,87 @@ h1 { margin-bottom: 9px; font-size: clamp(29px, 4vw, 39px); letter-spacing: -1.4
     overflow-y: auto;
   }
 }
+
+
+/* Ajuste de largura e legibilidade dos painéis de consulta. */
+.page-shell {
+  max-width: 1600px;
+}
+.workspace {
+  grid-template-columns: minmax(0, 1.15fr) minmax(560px, 0.85fr);
+}
+.preview-panel {
+  min-width: 0;
+  overflow-x: hidden;
+}
+#library-list,
+#history-list {
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+#library-list .history-item,
+#history-list .history-item {
+  width: 100%;
+  min-width: 0;
+  align-items: flex-start;
+}
+#library-list .history-item > div:first-child,
+#history-list .history-item > div:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#library-list .history-title,
+#history-list .history-title {
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#library-list .history-date,
+#history-list .history-date {
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#library-list .icon-button,
+#history-list .icon-button {
+  flex: 0 0 30px;
+}
+@media (min-width: 1101px) {
+  .preview-panel {
+    overflow-y: auto;
+  }
+  #library-list {
+    min-height: 440px;
+    max-height: 520px;
+  }
+  #history-list {
+    min-height: 180px;
+    max-height: 240px;
+  }
+  #history-list .history-item {
+    min-height: 62px;
+    padding: 12px;
+  }
+}
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .preview-panel {
+    order: -1;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  #library-list {
+    min-height: 300px;
+    max-height: 420px;
+  }
+  #history-list {
+    min-height: 160px;
+    max-height: 240px;
+  }
+}
