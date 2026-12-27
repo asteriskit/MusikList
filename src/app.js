@@ -45,6 +45,7 @@ function resetSongForm() {
   el.songSubmit.textContent = "Adicionar música"; el.cancelEdit.hidden = true; el.songUsage.textContent = "";
 }
 function editSong(songId, groupId) {
+  renderGroupSelect(groupId);
   const song = state.groups.find((group) => group.id === groupId)?.songs.find((item) => item.id === songId);
   if (!song) return;
   state.editingSongId = songId; state.editingGroupId = groupId;
@@ -52,6 +53,7 @@ function editSong(songId, groupId) {
   el.songSubmit.textContent = "Salvar alterações"; el.cancelEdit.hidden = false; updateUsage(); el.songTitle.focus();
 }
 function renderGroups() {
+  renderGroupSelect();
   el.groupList.replaceChildren();
   if (!state.groups.length) el.groupList.append(empty("Crie um momento, cena ou ato para começar."));
   state.groups.forEach((group, groupIndex) => {
