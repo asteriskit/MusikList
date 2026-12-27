@@ -126,3 +126,30 @@ h1 { margin-bottom: 9px; font-size: clamp(29px, 4vw, 39px); letter-spacing: -1.4
     scrollbar-width: thin;
   }
 }
+
+
+/* Área lateral fixa; a rolagem fica restrita às listas de conteúdo. */
+@media (min-width: 851px) {
+  .preview-panel {
+    height: calc(100vh - 32px);
+    max-height: calc(100vh - 32px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .message-preview {
+    flex: 1 1 auto;
+    min-height: 120px;
+    max-height: none;
+  }
+
+  #library-list,
+  #history-list {
+    max-height: 150px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+    scrollbar-width: thin;
+  }
+}
