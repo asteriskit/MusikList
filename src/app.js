@@ -63,7 +63,8 @@ function renderGroups() {
     const name = document.createElement("h3"); name.textContent = group.name;
     const count = document.createElement("span"); count.className = "count-badge"; count.textContent = String(group.songs.length) + " músicas";
     const actions = document.createElement("div");
-    actions.append(iconButton("↑", "Mover agrupamento para cima", () => moveGroup(groupIndex, -1), groupIndex === 0),
+    actions.append(iconButton("✎", "Editar nome do agrupamento", () => renameGroup(group.id)),
+      iconButton("↑", "Mover agrupamento para cima", () => moveGroup(groupIndex, -1), groupIndex === 0),
       iconButton("↓", "Mover agrupamento para baixo", () => moveGroup(groupIndex, 1), groupIndex === state.groups.length - 1),
       iconButton("×", "Excluir agrupamento", () => removeGroup(group.id)));
     heading.append(name, count, actions); section.append(heading);
@@ -86,6 +87,19 @@ function renderGroups() {
     el.groupList.append(section);
   });
   const count = allSongs().length; el.songCount.textContent = count + (count === 1 ? " música" : " músicas");
+}
+function renameGroup(groupId) {
+  const group = state.groups.find((item) => item.id === groupId);
+  if (!group) return;
+  const newName = prompt("Novo nome do agrupamento:", group.name);
+  if (newName === null) return;
+  try {
+    const updatedGroup = createGroup(newName, group.songs);
+    group.name = updatedGroup.name;
+    render();
+  } catch (error) {
+    alert(error.message);
+  }
 }
 function moveGroup(index, offset) {
   const target = index + offset; if (target < 0 || target >= state.groups.length) return;
