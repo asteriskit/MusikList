@@ -34,7 +34,7 @@ function renderGroupSelect(selectedId = el.groupSelect.value) {
   state.groups.forEach((group) => {
     const option = document.createElement("option");
     option.value = group.id;
-    option.textContent = group.name;
+    option.textContent = group.name.toLocaleUpperCase("pt-BR");
     el.groupSelect.append(option);
   });
   el.groupSelect.disabled = !state.groups.length;
@@ -63,7 +63,7 @@ function renderGroups() {
   state.groups.forEach((group, groupIndex) => {
     const section = document.createElement("section"); section.className = "group-card";
     const heading = document.createElement("div"); heading.className = "group-heading";
-    const name = document.createElement("h3"); name.textContent = group.name;
+    const name = document.createElement("h3"); name.textContent = group.name.toLocaleUpperCase("pt-BR");
     const count = document.createElement("span"); count.className = "count-badge"; count.textContent = String(group.songs.length) + " músicas";
     const actions = document.createElement("div");
     actions.append(iconButton("✎", "Editar nome do agrupamento", () => renameGroup(group.id)),
@@ -76,9 +76,9 @@ function renderGroups() {
     group.songs.forEach((song, index) => {
       const row = document.createElement("article"); row.className = "song-item";
       const details = document.createElement("div"); details.className = "song-details";
-      const title = document.createElement("p"); title.className = "song-name"; title.textContent = song.title;
+      const title = document.createElement("p"); title.className = "song-name"; title.textContent = String(song.title ?? "").toLocaleUpperCase("pt-BR");
       const meta = document.createElement("p"); meta.className = "song-meta";
-      meta.textContent = [song.composer || song.credit, song.version, song.arrangement, song.key, song.notes].filter(Boolean).join(" · ") || "Sem observações";
+      meta.textContent = [song.composer || song.credit, song.version, song.arrangement, song.key, String(song.notes ?? "").toLocaleUpperCase("pt-BR")].filter(Boolean).join(" · ") || "Sem observações";
       details.append(title, meta);
       if (song.url) { const link = document.createElement("a"); link.className = "song-link"; link.href = song.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir material"; details.append(link); }
       else { const missing = document.createElement("p"); missing.className = "song-meta"; missing.textContent = "Material não disponível"; details.append(missing); }
@@ -170,7 +170,7 @@ function renderLibrary() {
   if (!state.library.length) el.library.append(empty("Músicas completas aparecerão aqui."));
   state.library.forEach((song) => {
     const row = document.createElement("article"); row.className = "history-item";
-    const details = document.createElement("div"); const title = document.createElement("p"); title.className = "history-title"; title.textContent = song.title;
+    const details = document.createElement("div"); const title = document.createElement("p"); title.className = "history-title"; title.textContent = String(song.title ?? "").toLocaleUpperCase("pt-BR");
     const meta = document.createElement("p"); meta.className = "history-date";
     meta.textContent = [song.composer || song.credit, song.version, song.arrangement, song.key, song.url].filter(Boolean).join(" · ");
     details.append(title, meta);
