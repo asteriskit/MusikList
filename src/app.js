@@ -1,6 +1,7 @@
 import {
   createRepertoire,
   createSong,
+  findSimilarSongUsage,
   findSongUsage,
   formatWhatsAppMessage
 } from "./domain/repertoire.js";
@@ -9,7 +10,8 @@ import { createRepertoireStorage } from "./services/repertoire-storage.js";
 const storage = createRepertoireStorage();
 const state = {
   songs: [],
-  repertoires: storage.readAll()
+  repertoires: storage.readAll(),
+  editingSongId: null
 };
 
 const elements = {
@@ -22,6 +24,8 @@ const elements = {
   songNotes: document.querySelector("#song-notes"),
   songUrl: document.querySelector("#song-url"),
   songUsage: document.querySelector("#song-usage"),
+  songSubmitButton: document.querySelector("#song-submit-button"),
+  cancelSongEdit: document.querySelector("#cancel-song-edit"),
   songList: document.querySelector("#song-list"),
   songCount: document.querySelector("#song-count"),
   saveRepertoire: document.querySelector("#save-repertoire"),
@@ -78,6 +82,7 @@ function renderSongList() {
     const controls = document.createElement("div");
     controls.className = "song-controls";
     controls.append(
+      createIconButton("✎", `Editar ${song.title}`, () => editSong(song.id)),
       createIconButton("↑", "Mover para cima", () => moveSong(index, -1), index === 0),
       createIconButton("↓", "Mover para baixo", () => moveSong(index, 1), index === state.songs.length - 1),
       createIconButton("×", "Remover música", () => removeSong(song.id))
@@ -106,6 +111,30 @@ function createEmptyState(message) {
   return empty;
 }
 
+function resetSongForm() {
+  state.editingSongId = null;
+  elements.songForm.reset();
+  elements.songSubmitButton.textContent = "Adicionar música";
+  elements.cancelSongEdit.hidden = true;
+  elements.songUsage.textContent = "";
+}
+
+function editSong(songId) {
+  const song = state.songs.find((item) => item.id === songId);
+  if (!song) return;
+
+  state.editingSongId = song.id;
+  elements.songTitle.value = song.title;
+  elements.songCredit.value = song.credit;
+  elements.songNotes.value = song.notes;
+  elements.songUrl.value = song.url;
+  elements.songSubmitButton.textContent = "Salvar alterações";
+  elements.cancelSongEdit.hidden = false;
+  updateSongUsage();
+  elements.songTitle.focus();
+  elements.songForm.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 function moveSong(index, offset) {
   const targetIndex = index + offset;
   if (targetIndex < 0 || targetIndex >= state.songs.length) return;
@@ -115,6 +144,7 @@ function moveSong(index, offset) {
 
 function removeSong(songId) {
   state.songs = state.songs.filter((song) => song.id !== songId);
+  if (state.editingSongId === songId) resetSongForm();
   render();
 }
 
@@ -168,10 +198,24 @@ function render() {
 }
 
 function updateSongUsage() {
-  const matches = findSongUsage(elements.songTitle.value, state.repertoires);
-  elements.songUsage.textContent = matches.length
-    ? `Já utilizada em: ${matches.map((match) => match.repertoireTitle).join(", ")}.`
-    : "";
+  const title = elements.songTitle.value;
+  const exactMatches = findSongUsage(title, state.repertoires);
+  const similarMatches = findSimilarSongUsage(title, state.repertoires);
+  const messages = [];
+
+  if (exactMatches.length) {
+    const events = [...new Set(exactMatches.map((match) => match.repertoireTitle))];
+    messages.push(`Já utilizada em: ${events.join(", ")}.`);
+  }
+
+  if (similarMatches.length) {
+    const suggestions = similarMatches
+      .slice(0, 3)
+      .map((match) => `"${match.songTitle}" (${match.repertoireTitle})`);
+    messages.push(`Títulos semelhantes: ${suggestions.join("; ")}.`);
+  }
+
+  elements.songUsage.textContent = messages.join(" ");
 }
 
 function deleteRepertoire(repertoireId) {
@@ -192,10 +236,15 @@ elements.songForm.addEventListener("submit", (event) => {
       url: elements.songUrl.value
     });
 
-    state.songs.push(song);
-    elements.songForm.reset();
+    if (state.editingSongId) {
+      const index = state.songs.findIndex((item) => item.id === state.editingSongId);
+      if (index !== -1) state.songs[index] = { ...song, id: state.editingSongId };
+    } else {
+      state.songs.push(song);
+    }
+
+    resetSongForm();
     elements.songTitle.focus();
-    elements.songUsage.textContent = "";
     elements.saveFeedback.textContent = "";
     render();
   } catch (error) {
@@ -203,6 +252,7 @@ elements.songForm.addEventListener("submit", (event) => {
   }
 });
 
+elements.cancelSongEdit.addEventListener("click", resetSongForm);
 elements.songTitle.addEventListener("input", updateSongUsage);
 elements.eventTitle.addEventListener("input", renderPreview);
 
