@@ -60,7 +60,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$function$;
 
 CREATE TRIGGER event_songs_snapshot_immutable
 BEFORE UPDATE ON event_songs
