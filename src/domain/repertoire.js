@@ -78,6 +78,50 @@ export function findSongUsage(title, repertoires) {
   );
 }
 
+function getBigrams(value) {
+  return Array.from({ length: value.length - 1 }, (_, index) => value.slice(index, index + 2));
+}
+
+function calculateSimilarity(first, second) {
+  const firstBigrams = getBigrams(first);
+  const secondBigrams = getBigrams(second);
+  if (!firstBigrams.length || !secondBigrams.length) return 0;
+
+  const remaining = [...secondBigrams];
+  let matches = 0;
+
+  firstBigrams.forEach((bigram) => {
+    const index = remaining.indexOf(bigram);
+    if (index === -1) return;
+    matches += 1;
+    remaining.splice(index, 1);
+  });
+
+  return (2 * matches) / (firstBigrams.length + secondBigrams.length);
+}
+
+export function findSimilarSongUsage(title, repertoires, threshold = 0.72) {
+  const normalizedTitle = normalizeSongTitle(title);
+  if (normalizedTitle.length < 3) return [];
+
+  const matches = repertoires.flatMap((repertoire) =>
+    repertoire.songs
+      .map((song) => ({
+        repertoireId: repertoire.id,
+        repertoireTitle: repertoire.title,
+        eventDate: repertoire.eventDate,
+        songTitle: song.title,
+        similarity: calculateSimilarity(normalizedTitle, normalizeSongTitle(song.title))
+      }))
+      .filter((match) =>
+        normalizeSongTitle(match.songTitle) !== normalizedTitle &&
+        match.similarity >= threshold
+      )
+  );
+
+  return matches.sort((first, second) => second.similarity - first.similarity);
+}
+
 export function formatWhatsAppMessage(title, songs) {
   const lines = [`*${String(title).trim()}*`];
 
