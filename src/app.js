@@ -185,8 +185,8 @@ function renderLibrary() {
   });
 }
 function normalizeIdentityPart(value) {
-  return String(value ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
-    .toLocaleLowerCase("pt-BR").trim().replace(/\\s+/g, " ");
+  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR").trim().replace(/\s+/g, " ");
 }
 function getSongIdentity(song) {
   return [
