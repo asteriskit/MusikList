@@ -41,7 +41,8 @@ function renderGroupSelect(selectedId = el.groupSelect.value) {
   else if (state.groups.length) el.groupSelect.value = state.groups[state.groups.length - 1].id;
 }
 function resetSongForm() {
-  state.editingSongId = null; state.editingGroupId = null; el.songForm.reset();\n  renderGroupSelect(state.groups[state.groups.length - 1]?.id);
+  state.editingSongId = null; state.editingGroupId = null; el.songForm.reset();
+  renderGroupSelect(state.groups[state.groups.length - 1]?.id);
   el.songSubmit.textContent = "Adicionar música"; el.cancelEdit.hidden = true; el.songUsage.textContent = "";
 }
 function editSong(songId, groupId) {
