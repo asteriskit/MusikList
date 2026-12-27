@@ -9,7 +9,7 @@ const libraryStorage = {
 const state = { groups: [], repertoires: storage.readAll(), library: libraryStorage.read(), editingSongId: null, editingGroupId: null };
 const $ = (selector) => document.querySelector(selector);
 const el = {
-  eventTitle: $("#event-title"), eventDate: $("#event-date"), groupName: $("#group-name"), groupList: $("#group-list"),
+  eventTitle: $("#event-title"), eventStartDate: $("#event-start-date"), eventEndDate: $("#event-end-date"), groupName: $("#group-name"), groupList: $("#group-list"),
   songForm: $("#song-form"), groupSelect: $("#song-group"), songTitle: $("#song-title"), songCredit: $("#song-credit"), songNotes: $("#song-notes"),
   songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
   songCount: $("#song-count"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
@@ -145,7 +145,12 @@ function renderHistory() {
     const row = document.createElement("article"); row.className = "history-item";
     const title = document.createElement("p"); title.className = "history-title"; title.textContent = item.title;
     const total = item.groups ? item.groups.reduce((sum, group) => sum + group.songs.length, 0) : item.songs.length;
-    const meta = document.createElement("p"); meta.className = "history-date"; meta.textContent = (item.eventDate || "Data não informada") + " · " + total + " músicas";
+    const meta = document.createElement("p"); meta.className = "history-date";
+    const startDate = item.eventStartDate || item.eventDate || "";
+    const dateLabel = startDate && item.eventEndDate && item.eventEndDate !== startDate
+      ? startDate + " a " + item.eventEndDate
+      : startDate || "Data não informada";
+    meta.textContent = dateLabel + " · " + total + " músicas";
     const details = document.createElement("div"); details.append(title, meta);
     row.append(details, iconButton("×", "Excluir repertório", () => deleteRepertoire(item.id))); el.history.append(row);
   });
@@ -227,7 +232,7 @@ el.songTitle.addEventListener("input", updateUsage);
 el.eventTitle.addEventListener("input", render);
 el.save.addEventListener("click", () => {
   try {
-    const repertoire = createRepertoire({ title: el.eventTitle.value, eventDate: el.eventDate.value, groups: state.groups });
+    const repertoire = createRepertoire({ title: el.eventTitle.value, eventStartDate: el.eventStartDate.value, eventEndDate: el.eventEndDate.value, groups: state.groups });
     state.repertoires = storage.save(repertoire); el.saveFeedback.textContent = "Repertório salvo no histórico."; renderHistory();
   } catch (error) { el.saveFeedback.textContent = error.message; }
 });
