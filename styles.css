@@ -105,3 +105,24 @@ h1 { margin-bottom: 9px; font-size: clamp(29px, 4vw, 39px); letter-spacing: -1.4
 .group-card .empty-state { padding: 10px; }
 
 #group-name, #song-title, #song-notes { text-transform: uppercase; }
+
+
+/* Desktop: mantém a prévia e a biblioteca acessíveis enquanto a lista de músicas rola. */
+@media (min-width: 851px) {
+  .preview-panel {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  #group-list {
+    max-height: 360px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 5px;
+    scrollbar-width: thin;
+  }
+}
