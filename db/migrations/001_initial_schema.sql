@@ -51,7 +51,7 @@ CREATE TABLE event_songs (
 CREATE FUNCTION prevent_event_song_snapshot_change()
 RETURNS TRIGGER
 LANGUAGE plpgsql
-AS $
+AS $function$
 BEGIN
   IF NEW.song_id IS DISTINCT FROM OLD.song_id
      OR NEW.snapshot_version IS DISTINCT FROM OLD.snapshot_version
