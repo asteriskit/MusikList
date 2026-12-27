@@ -1,15 +1,26 @@
 const STORAGE_KEY = "musiklist.repertoires.v1";
 
+function readArray(storage, key, label) {
+  const value = storage.getItem(key);
+  if (value === null) return [];
+
+  let parsed;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw new Error(`Os dados de ${label} estão inválidos. Nenhuma gravação foi realizada. Exporte ou recupere um backup antes de continuar.`);
+  }
+
+  if (!Array.isArray(parsed)) {
+    throw new Error(`A estrutura de ${label} é inválida. Nenhuma gravação foi realizada.`);
+  }
+
+  return parsed;
+}
+
 export function createRepertoireStorage(storage = globalThis.localStorage) {
   function readAll() {
-    try {
-      const value = storage.getItem(STORAGE_KEY);
-      if (!value) return [];
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
+    return readArray(storage, STORAGE_KEY, "histórico");
   }
 
   function save(repertoire) {
