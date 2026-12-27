@@ -54,14 +54,20 @@ export function createGroup(name, songs = []) {
   return { id: createId(), name: normalizedName, songs: songs.map((song) => ({ ...song })) };
 }
 
-export function createRepertoire({ title, eventDate = "", groups = [] }) {
+export function createRepertoire({ title, eventStartDate = "", eventEndDate = "", eventDate = "", groups = [] }) {
   const normalizedTitle = String(title ?? "").trim();
+  const startDate = eventStartDate || eventDate;
   if (!normalizedTitle) throw new Error("Informe o nome do evento.");
+  if (startDate && eventEndDate && eventEndDate < startDate) {
+    throw new Error("A data final não pode ser anterior à data inicial.");
+  }
   if (!groups.some((group) => group.songs.length)) throw new Error("Adicione pelo menos uma música.");
   return {
     id: createId(),
     title: normalizedTitle,
-    eventDate,
+    eventDate: startDate,
+    eventStartDate: startDate,
+    eventEndDate,
     savedAt: new Date().toISOString(),
     groups: groups.map((group) => ({ ...group, songs: group.songs.map((song) => ({ ...song })) }))
   };
@@ -82,7 +88,7 @@ export function findSongUsage(title, repertoires) {
   if (!normalizedTitle) return [];
   return repertoires.flatMap((repertoire) => getSongs(repertoire)
     .filter((song) => normalizeSongTitle(song.title) === normalizedTitle)
-    .map((song) => ({ repertoireId: repertoire.id, repertoireTitle: repertoire.title, eventDate: repertoire.eventDate, songTitle: song.title })));
+    .map((song) => ({ repertoireId: repertoire.id, repertoireTitle: repertoire.title, eventDate: repertoire.eventStartDate || repertoire.eventDate, songTitle: song.title })));
 }
 
 function getBigrams(value) {
@@ -107,7 +113,7 @@ export function findSimilarSongUsage(title, repertoires, threshold = 0.72) {
   if (normalizedTitle.length < 3) return [];
   return repertoires.flatMap((repertoire) => getSongs(repertoire)
     .map((song) => ({
-      repertoireId: repertoire.id, repertoireTitle: repertoire.title, eventDate: repertoire.eventDate,
+      repertoireId: repertoire.id, repertoireTitle: repertoire.title, eventDate: repertoire.eventStartDate || repertoire.eventDate,
       songTitle: song.title, similarity: calculateSimilarity(normalizedTitle, normalizeSongTitle(song.title))
     }))
     .filter((match) => normalizeSongTitle(match.songTitle) !== normalizedTitle && match.similarity >= threshold))
