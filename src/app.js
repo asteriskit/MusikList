@@ -2,11 +2,33 @@ import { createGroup, createRepertoire, createSong, findSimilarSongUsage, findSo
 import { createRepertoireStorage } from "./services/repertoire-storage.js";
 
 const storage = createRepertoireStorage();
+const storageErrors = [];
+function readInitialData(read) {
+  try { return read(); }
+  catch (error) { storageErrors.push(error.message); return []; }
+}
 const libraryStorage = {
-  read() { try { return JSON.parse(localStorage.getItem("musiklist.library.v1") || "[]"); } catch { return []; } },
-  write(songs) { localStorage.setItem("musiklist.library.v1", JSON.stringify(songs)); }
+  read() {
+    const raw = localStorage.getItem("musiklist.library.v1");
+    if (raw === null) return [];
+    let songs;
+    try { songs = JSON.parse(raw); }
+    catch { throw new Error("Os dados da biblioteca estão inválidos. Nenhuma gravação foi realizada."); }
+    if (!Array.isArray(songs)) throw new Error("A estrutura da biblioteca está inválida. Nenhuma gravação foi realizada.");
+    return songs;
+  },
+  write(songs) {
+    this.read();
+    localStorage.setItem("musiklist.library.v1", JSON.stringify(songs));
+  }
 };
-const state = { groups: [], repertoires: storage.readAll(), library: libraryStorage.read(), editingSongId: null, editingGroupId: null };
+const state = {
+  groups: [],
+  repertoires: readInitialData(() => storage.readAll()),
+  library: readInitialData(() => libraryStorage.read()),
+  editingSongId: null,
+  editingGroupId: null
+};
 const $ = (selector) => document.querySelector(selector);
 const el = {
   eventTitle: $("#event-title"), eventStartDate: $("#event-start-date"), eventEndDate: $("#event-end-date"), groupName: $("#group-name"), groupList: $("#group-list"),
@@ -158,7 +180,12 @@ function renderHistory() {
 function deleteRepertoire(id) {
   const item = state.repertoires.find((entry) => entry.id === id);
   if (!item || !confirm('Excluir "' + item.title + '" do histórico?')) return;
-  state.repertoires = storage.remove(id); renderHistory();
+  try {
+    state.repertoires = storage.remove(id);
+    renderHistory();
+  } catch (error) {
+    el.saveFeedback.textContent = error.message;
+  }
 }
 function renderLibrary() {
   el.libraryCount.textContent = state.library.length + " músicas"; el.library.replaceChildren();
