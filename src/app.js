@@ -6,7 +6,7 @@ const libraryStorage = {
   read() { try { return JSON.parse(localStorage.getItem("musiklist.library.v1") || "[]"); } catch { return []; } },
   write(songs) { localStorage.setItem("musiklist.library.v1", JSON.stringify(songs)); }
 };
-const state = { groups: [], repertoires: storage.readAll(), library: libraryStorage.read(), editingSongId: null, editingGroupId: null };
+const state = { groups: [], repertoires: storage.readAll(), library: libraryStorage.read(), editingSongId: null, editingGroupId: null, editingRepertoireId: null };
 const $ = (selector) => document.querySelector(selector);
 const el = {
   eventTitle: $("#event-title"), eventStartDate: $("#event-start-date"), eventEndDate: $("#event-end-date"), groupName: $("#group-name"), groupList: $("#group-list"),
@@ -143,6 +143,30 @@ function removeSong(groupId, songId) {
   group.songs = group.songs.filter((song) => song.id !== songId);
   if (state.editingSongId === songId) resetSongForm(); render();
 }
+function isEventEditable(item) {
+  const startDate = item.eventStartDate || item.eventDate || "";
+  if (!startDate) return true;
+  const today = new Date();
+  const localToday = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+  return startDate > localToday;
+}
+function loadRepertoireForEditing(id) {
+  const item = state.repertoires.find((entry) => entry.id === id);
+  if (!item || !isEventEditable(item)) return;
+  state.editingRepertoireId = item.id;
+  el.eventTitle.value = item.title || "";
+  el.eventStartDate.value = item.eventStartDate || item.eventDate || "";
+  el.eventEndDate.value = item.eventEndDate || "";
+  state.groups = (item.groups || []).map((group) => ({
+    ...group,
+    songs: (group.songs || []).map((song) => ({ ...song }))
+  }));
+  resetSongForm();
+  el.save.textContent = "Atualizar evento";
+  el.saveFeedback.textContent = "Editando evento salvo. As alterações substituirão este registro.";
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 function renderHistory() {
   el.historyCount.textContent = state.repertoires.length + " eventos"; el.history.replaceChildren();
   if (!state.repertoires.length) el.history.append(empty("Os repertórios salvos aparecerão aqui."));
@@ -157,7 +181,16 @@ function renderHistory() {
       : startDate || "Data não informada";
     meta.textContent = dateLabel + " · " + total + " músicas";
     const details = document.createElement("div"); details.append(title, meta);
-    row.append(details, iconButton("×", "Excluir repertório", () => deleteRepertoire(item.id))); el.history.append(row);
+    const actions = document.createElement("div");
+    if (isEventEditable(item)) actions.append(iconButton("✎", "Editar evento", () => loadRepertoireForEditing(item.id)));
+    else {
+      const locked = document.createElement("span");
+      locked.className = "history-date";
+      locked.textContent = "Iniciado · bloqueado";
+      actions.append(locked);
+    }
+    actions.append(iconButton("×", "Excluir repertório", () => deleteRepertoire(item.id)));
+    row.append(details, actions); el.history.append(row);
   });
 }
 function deleteRepertoire(id) {
@@ -222,6 +255,16 @@ function updateUsage() {
   if (similar.length) messages.push("Títulos semelhantes: " + similar.slice(0, 3).map((item) => '"' + item.songTitle + '" (' + item.repertoireTitle + ')').join("; ") + ".");
   el.songUsage.textContent = messages.join(" ");
 }
+function resetEventEditor() {
+  state.editingRepertoireId = null;
+  el.eventTitle.value = "";
+  el.eventStartDate.value = "";
+  el.eventEndDate.value = "";
+  state.groups = [];
+  el.save.textContent = "Salvar repertório no histórico";
+  resetSongForm();
+  render();
+}
 function render() {
   renderGroups(); renderHistory(); renderLibrary();
   const hasContent = Boolean(el.eventTitle.value.trim() && allSongs().length);
@@ -280,8 +323,26 @@ el.songTitle.addEventListener("input", updateUsage);
 el.eventTitle.addEventListener("input", render);
 el.save.addEventListener("click", () => {
   try {
-    const repertoire = createRepertoire({ title: el.eventTitle.value, eventStartDate: el.eventStartDate.value, eventEndDate: el.eventEndDate.value, groups: state.groups });
-    state.repertoires = storage.save(repertoire); el.saveFeedback.textContent = "Repertório salvo no histórico."; renderHistory();
+    if (state.editingRepertoireId) {
+      const existing = state.repertoires.find((item) => item.id === state.editingRepertoireId);
+      if (!existing || !isEventEditable(existing)) throw new Error("Este evento já começou e não pode mais ser editado.");
+      const updated = createRepertoire({
+        title: el.eventTitle.value,
+        eventStartDate: el.eventStartDate.value,
+        eventEndDate: el.eventEndDate.value,
+        groups: state.groups
+      });
+      updated.id = existing.id;
+      updated.savedAt = existing.savedAt;
+      state.repertoires = storage.update(updated);
+      el.saveFeedback.textContent = "Evento atualizado.";
+    } else {
+      const repertoire = createRepertoire({ title: el.eventTitle.value, eventStartDate: el.eventStartDate.value, eventEndDate: el.eventEndDate.value, groups: state.groups });
+      state.repertoires = storage.save(repertoire);
+      el.saveFeedback.textContent = "Repertório salvo no histórico.";
+    }
+    renderHistory();
+    render();
   } catch (error) { el.saveFeedback.textContent = error.message; }
 });
 el.copy.addEventListener("click", async () => {
