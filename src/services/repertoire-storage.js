@@ -19,11 +19,20 @@ export function createRepertoireStorage(storage = globalThis.localStorage) {
     return repertoires;
   }
 
+  function update(repertoire) {
+    const repertoires = readAll();
+    const index = repertoires.findIndex((item) => item.id === repertoire.id);
+    if (index === -1) throw new Error("Evento não encontrado no histórico.");
+    repertoires[index] = repertoire;
+    storage.setItem(STORAGE_KEY, JSON.stringify(repertoires));
+    return repertoires;
+  }
+
   function remove(repertoireId) {
     const repertoires = readAll().filter((item) => item.id !== repertoireId);
     storage.setItem(STORAGE_KEY, JSON.stringify(repertoires));
     return repertoires;
   }
 
-  return { readAll, save, remove };
+  return { readAll, save, update, remove };
 }
