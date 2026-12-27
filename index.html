@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="Organize repertórios musicais e gere mensagens prontas para o WhatsApp.">
+  <title>MusikList — Gerador de repertórios</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="./" aria-label="MusikList início">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>MusikList</span>
+    </a>
+    <span class="header-caption">Gerador de repertórios</span>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-intro">
+      <p class="eyebrow">ORGANIZAÇÃO MUSICAL</p>
+      <h1>Monte seu repertório.</h1>
+      <p>Organize as músicas e gere uma mensagem pronta para compartilhar no WhatsApp.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel editor-panel" aria-labelledby="event-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">01 / EVENTO</p>
+            <h2 id="event-heading">Identificação</h2>
+          </div>
+        </div>
+
+        <form id="event-form" class="form-grid">
+          <label class="field field-wide" for="event-title">
+            <span>Nome do evento</span>
+            <input id="event-title" name="eventTitle" type="text" placeholder="Ex.: Concerto da Primavera 2026" required>
+          </label>
+          <label class="field field-wide" for="event-date">
+            <span>Data do evento <small>(opcional)</small></span>
+            <input id="event-date" name="eventDate" type="date">
+          </label>
+        </form>
+
+        <div class="section-divider"></div>
+
+        <div class="panel-heading song-heading">
+          <div>
+            <p class="eyebrow">02 / REPERTÓRIO</p>
+            <h2>Músicas</h2>
+          </div>
+          <span id="song-count" class="count-badge">0 músicas</span>
+        </div>
+
+        <form id="song-form" class="form-grid">
+          <label class="field field-wide" for="song-title">
+            <span>Nome da música</span>
+            <input id="song-title" name="songTitle" type="text" placeholder="Ex.: Glory Overture" required>
+            <span id="song-usage" class="field-hint" aria-live="polite"></span>
+          </label>
+          <label class="field" for="song-credit">
+            <span>Compositor / intérprete <small>(opcional)</small></span>
+            <input id="song-credit" name="songCredit" type="text" placeholder="Ex.: Michael W. Smith">
+          </label>
+          <label class="field" for="song-notes">
+            <span>Observação <small>(opcional)</small></span>
+            <input id="song-notes" name="songNotes" type="text" placeholder="Ex.: versão 2024">
+          </label>
+          <label class="field field-wide" for="song-url">
+            <span>Link do material</span>
+            <input id="song-url" name="songUrl" type="url" placeholder="https://..." required>
+          </label>
+          <div class="field-wide form-actions">
+            <button class="button button-primary" type="submit">Adicionar música</button>
+          </div>
+        </form>
+
+        <div id="song-list" class="song-list" aria-live="polite">
+          <div class="empty-state">As músicas adicionadas aparecerão aqui.</div>
+        </div>
+
+        <div class="save-row">
+          <button id="save-repertoire" class="button button-secondary" type="button">Salvar repertório no histórico</button>
+          <p id="save-feedback" class="feedback" role="status"></p>
+        </div>
+      </section>
+
+      <aside class="panel preview-panel" aria-labelledby="preview-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">03 / COMPARTILHAMENTO</p>
+            <h2 id="preview-heading">Mensagem gerada</h2>
+          </div>
+          <span class="whatsapp-label">WhatsApp</span>
+        </div>
+        <p class="preview-description">O texto é atualizado automaticamente conforme você monta o repertório.</p>
+        <pre id="message-preview" class="message-preview" aria-label="Prévia da mensagem">O texto do repertório aparecerá aqui.</pre>
+        <div class="preview-actions">
+          <button id="copy-message" class="button button-primary" type="button" disabled>Copiar mensagem</button>
+          <button id="open-whatsapp" class="button button-whatsapp" type="button" disabled>Abrir no WhatsApp</button>
+        </div>
+        <p id="copy-feedback" class="feedback" role="status"></p>
+
+        <div class="section-divider"></div>
+
+        <div class="history-heading">
+          <div>
+            <p class="eyebrow">CONSULTA</p>
+            <h3>Histórico de repertórios</h3>
+          </div>
+          <span id="history-count" class="count-badge">0 eventos</span>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="empty-state">Os repertórios salvos aparecerão aqui.</p>
+        </div>
+      </aside>
+    </div>
+    <footer class="page-footer">MusikList <span>·</span> Seus dados ficam salvos neste navegador.</footer>
+  </main>
+</body>
+</html>
