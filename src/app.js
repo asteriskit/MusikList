@@ -66,6 +66,17 @@ function renderGroups() {
     const name = document.createElement("h3"); name.textContent = group.name.toLocaleUpperCase("pt-BR");
     const count = document.createElement("span"); count.className = "count-badge"; count.textContent = String(group.songs.length) + " músicas";
     const actions = document.createElement("div");
+    const addSongButton = document.createElement("button");
+    addSongButton.type = "button";
+    addSongButton.className = "button button-secondary";
+    addSongButton.textContent = "+ Música";
+    addSongButton.setAttribute("aria-label", "Incluir música em " + group.name);
+    addSongButton.addEventListener("click", () => {
+      renderGroupSelect(group.id);
+      el.songTitle.focus();
+      el.songForm.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    actions.append(addSongButton);
     actions.append(iconButton("✎", "Editar nome do agrupamento", () => renameGroup(group.id)),
       iconButton("⧉", "Clonar agrupamento com músicas", () => cloneGroup(group.id)),
       iconButton("↑", "Mover agrupamento para cima", () => moveGroup(groupIndex, -1), groupIndex === 0),
