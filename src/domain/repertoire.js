@@ -122,6 +122,19 @@ export function normalizeSongTitle(title) {
     .toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+function normalizeIdentityPart(value) {
+  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR").trim().replace(/\s+/g, " ");
+}
+
+export function getSongIdentity(song) {
+  return [
+    normalizeIdentityPart(song.title),
+    normalizeIdentityPart(song.key),
+    normalizeIdentityPart(song.arrangement)
+  ].join("|");
+}
+
 function getSongs(repertoire) {
   if (Array.isArray(repertoire.groups)) return repertoire.groups.flatMap((group) => group.songs ?? []);
   return repertoire.songs ?? [];
