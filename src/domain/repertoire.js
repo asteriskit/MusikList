@@ -21,9 +21,11 @@
 
 const createId = () => globalThis.crypto?.randomUUID?.() ?? `item-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
-export function createSong({ title, credit = "", notes = "", url = "" }) {
-  const normalizedTitle = String(title ?? "").trim();
+export function createSong({ title, credit = "", composer = "", version = "", arrangement = "", key = "", notes = "", url = "" }) {
+  const normalizedTitle = String(title ?? "").trim().toLocaleUpperCase("pt-BR");
   const normalizedUrl = String(url ?? "").trim();
+  const normalizedComposer = String(composer || credit || "").trim();
+  const normalizedNotes = String(notes ?? "").trim().toLocaleUpperCase("pt-BR");
   if (!normalizedTitle) throw new Error("Informe o nome da música.");
 
   let safeUrl = "";
@@ -38,8 +40,12 @@ export function createSong({ title, credit = "", notes = "", url = "" }) {
   return {
     id: createId(),
     title: normalizedTitle,
-    credit: String(credit ?? "").trim(),
-    notes: String(notes ?? "").trim(),
+    composer: normalizedComposer,
+    credit: normalizedComposer,
+    version: String(version ?? "").trim(),
+    arrangement: String(arrangement ?? "").trim(),
+    key: String(key ?? "").trim().toLocaleUpperCase("pt-BR"),
+    notes: normalizedNotes,
     url: safeUrl
   };
 }
@@ -49,7 +55,7 @@ export function isCompleteSong(song) {
 }
 
 export function createGroup(name, songs = []) {
-  const normalizedName = String(name ?? "").trim();
+  const normalizedName = String(name ?? "").trim().toLocaleUpperCase("pt-BR");
   if (!normalizedName) throw new Error("Informe o nome do momento, cena ou ato.");
   return { id: createId(), name: normalizedName, songs: songs.map((song) => ({ ...song })) };
 }
@@ -163,7 +169,7 @@ export function formatWhatsAppMessage(title, groups) {
   groups.forEach((group) => {
     lines.push("", "━━━━━━━━━━━━━━", `*${group.name.toUpperCase()}*`);
     group.songs.forEach((song) => {
-      const details = [song.credit, song.notes].filter(Boolean).join(" — ");
+      const details = [song.composer || song.credit, song.version, song.arrangement, song.key, song.notes].filter(Boolean).join(" — ");
       lines.push(`🎵 *${song.title}*`);
       if (details) lines.push(`_${details}_`);
       lines.push(song.url || "Material não disponível");
