@@ -10,8 +10,9 @@ const state = { groups: [], repertoires: storage.readAll(), library: libraryStor
 const $ = (selector) => document.querySelector(selector);
 const el = {
   eventTitle: $("#event-title"), eventStartDate: $("#event-start-date"), eventEndDate: $("#event-end-date"), groupName: $("#group-name"), groupList: $("#group-list"),
-  songForm: $("#song-form"), groupSelect: $("#song-group"), songTitle: $("#song-title"), songCredit: $("#song-credit"), songNotes: $("#song-notes"),
-  songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
+  songForm: $("#song-form"), groupSelect: $("#song-group"), songTitle: $("#song-title"), songCredit: $("#song-credit"),
+  songVersion: $("#song-version"), songArrangement: $("#song-arrangement"), songKey: $("#song-key"),
+  songNotes: $("#song-notes"), songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
   songCount: $("#song-count"), importText: $("#repertoire-import"), importButton: $("#import-repertoire"), importFeedback: $("#import-feedback"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
   preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"),
   history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count")
@@ -50,7 +51,9 @@ function editSong(songId, groupId) {
   const song = state.groups.find((group) => group.id === groupId)?.songs.find((item) => item.id === songId);
   if (!song) return;
   state.editingSongId = songId; state.editingGroupId = groupId;
-  el.songTitle.value = song.title; el.songCredit.value = song.credit; el.songNotes.value = song.notes; el.songUrl.value = song.url;
+  el.songTitle.value = song.title; el.songCredit.value = song.composer || song.credit || "";
+  el.songVersion.value = song.version || ""; el.songArrangement.value = song.arrangement || "";
+  el.songKey.value = song.key || ""; el.songNotes.value = song.notes || ""; el.songUrl.value = song.url || "";
   el.songSubmit.textContent = "Salvar alterações"; el.cancelEdit.hidden = false; updateUsage(); el.songTitle.focus();
 }
 function renderGroups() {
@@ -74,7 +77,8 @@ function renderGroups() {
       const row = document.createElement("article"); row.className = "song-item";
       const details = document.createElement("div"); details.className = "song-details";
       const title = document.createElement("p"); title.className = "song-name"; title.textContent = song.title;
-      const meta = document.createElement("p"); meta.className = "song-meta"; meta.textContent = [song.credit, song.notes].filter(Boolean).join(" · ") || "Sem observações";
+      const meta = document.createElement("p"); meta.className = "song-meta";
+      meta.textContent = [song.composer || song.credit, song.version, song.arrangement, song.key, song.notes].filter(Boolean).join(" · ") || "Sem observações";
       details.append(title, meta);
       if (song.url) { const link = document.createElement("a"); link.className = "song-link"; link.href = song.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir material"; details.append(link); }
       else { const missing = document.createElement("p"); missing.className = "song-meta"; missing.textContent = "Material não disponível"; details.append(missing); }
@@ -166,7 +170,8 @@ function renderLibrary() {
   state.library.forEach((song) => {
     const row = document.createElement("article"); row.className = "history-item";
     const details = document.createElement("div"); const title = document.createElement("p"); title.className = "history-title"; title.textContent = song.title;
-    const meta = document.createElement("p"); meta.className = "history-date"; meta.textContent = song.credit + " · " + song.url;
+    const meta = document.createElement("p"); meta.className = "history-date";
+    meta.textContent = [song.composer || song.credit, song.version, song.arrangement, song.key, song.url].filter(Boolean).join(" · ");
     details.append(title, meta);
     row.append(details, iconButton("+", "Escolher agrupamento para adicionar música", () => {
       if (!state.groups.length) { alert("Crie um agrupamento antes de adicionar músicas."); return; }
@@ -179,12 +184,40 @@ function renderLibrary() {
     el.library.append(row);
   });
 }
+function normalizeIdentityPart(value) {
+  return String(value ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR").trim().replace(/\\s+/g, " ");
+}
+function getSongIdentity(song) {
+  return [
+    normalizeIdentityPart(song.title),
+    normalizeIdentityPart(song.key),
+    normalizeIdentityPart(song.arrangement)
+  ].join("|");
+}
 function syncLibrary() {
-  const known = new Set(state.library.map((song) => song.id));
+  const uniqueLibrary = new Map();
+  state.library.forEach((song) => {
+    const identity = getSongIdentity(song);
+    if (identity !== "||" && !uniqueLibrary.has(identity)) uniqueLibrary.set(identity, song);
+  });
+  state.library = [...uniqueLibrary.values()];
+
   allSongs().filter(isCompleteSong).forEach((song) => {
-    if (!state.library.some((item) => item.title.toLocaleLowerCase("pt-BR") === song.title.toLocaleLowerCase("pt-BR") && item.credit === song.credit && item.url === song.url)) {
-      state.library.push({ ...song });
+    const identity = getSongIdentity(song);
+    const existingIndex = state.library.findIndex((item) => getSongIdentity(item) === identity);
+    if (existingIndex === -1) {
+      state.library.push({ ...song, composer: song.composer || song.credit || "" });
+      return;
     }
+    const existing = state.library[existingIndex];
+    state.library[existingIndex] = {
+      ...existing,
+      ...song,
+      id: existing.id,
+      composer: song.composer || song.credit || "",
+      credit: song.composer || song.credit || ""
+    };
   });
   libraryStorage.write(state.library); renderLibrary();
 }
@@ -223,7 +256,15 @@ $("#add-group").addEventListener("click", () => {
 el.songForm.addEventListener("submit", (event) => {
   event.preventDefault();
   try {
-    const song = createSong({ title: el.songTitle.value, credit: el.songCredit.value, notes: el.songNotes.value, url: el.songUrl.value });
+    const song = createSong({
+      title: el.songTitle.value,
+      composer: el.songCredit.value,
+      version: el.songVersion.value,
+      arrangement: el.songArrangement.value,
+      key: el.songKey.value,
+      notes: el.songNotes.value,
+      url: el.songUrl.value
+    });
     const targetGroup = state.groups.find((item) => item.id === el.groupSelect.value);
     if (!targetGroup) throw new Error("Crie um agrupamento antes de adicionar músicas.");
     if (state.editingSongId) {
