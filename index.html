@@ -27,6 +27,10 @@
         <label class="field" for="group-name"><span>Nome do agrupamento</span><input id="group-name" type="text" placeholder="Ex.: Dízimo, Abertura, Cena 1"></label>
         <div class="field form-actions"><span>&nbsp;</span><button id="add-group" class="button button-secondary" type="button">Adicionar agrupamento</button></div>
       </div>
+      <div class="form-grid">
+        <label class="field field-wide" for="repertoire-import"><span>Importar repertório de um texto</span><textarea id="repertoire-import" rows="7" placeholder="# ABERTURA&#10;- Awesome God&#10;&#10;# 1. CENA INICIAL&#10;- Agnus Dei"></textarea><small>Uma cena por título; coloque as músicas nas linhas seguintes. Aceita títulos em maiúsculas, cenas numeradas ou títulos iniciados por #.</small></label>
+        <div class="field-wide form-actions"><button id="import-repertoire" class="button button-secondary" type="button">Importar texto</button><p id="import-feedback" class="feedback" role="status"></p></div>
+      </div>
       <div id="group-list" class="song-list"><p class="empty-state">Crie um momento, cena ou ato para começar.</p></div>
       <div class="section-divider"></div>
       <div class="panel-heading"><div><p class="eyebrow">03 / MÚSICA</p><h2>Adicionar ou mover música</h2></div></div>
