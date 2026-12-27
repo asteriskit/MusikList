@@ -1,289 +1,183 @@
-import {
-  createRepertoire,
-  createSong,
-  findSimilarSongUsage,
-  findSongUsage,
-  formatWhatsAppMessage
-} from "./domain/repertoire.js";
+import { createGroup, createRepertoire, createSong, findSimilarSongUsage, findSongUsage, formatWhatsAppMessage, isCompleteSong } from "./domain/repertoire.js";
 import { createRepertoireStorage } from "./services/repertoire-storage.js";
 
 const storage = createRepertoireStorage();
-const state = {
-  songs: [],
-  repertoires: storage.readAll(),
-  editingSongId: null
+const libraryStorage = {
+  read() { try { return JSON.parse(localStorage.getItem("musiklist.library.v1") || "[]"); } catch { return []; } },
+  write(songs) { localStorage.setItem("musiklist.library.v1", JSON.stringify(songs)); }
+};
+const state = { groups: [], repertoires: storage.readAll(), library: libraryStorage.read(), editingSongId: null, editingGroupId: null };
+const $ = (selector) => document.querySelector(selector);
+const el = {
+  eventTitle: $("#event-title"), eventDate: $("#event-date"), groupName: $("#group-name"), groupList: $("#group-list"),
+  songForm: $("#song-form"), songTitle: $("#song-title"), songCredit: $("#song-credit"), songNotes: $("#song-notes"),
+  songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
+  songCount: $("#song-count"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
+  preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"),
+  history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count")
 };
 
-const elements = {
-  eventForm: document.querySelector("#event-form"),
-  eventTitle: document.querySelector("#event-title"),
-  eventDate: document.querySelector("#event-date"),
-  songForm: document.querySelector("#song-form"),
-  songTitle: document.querySelector("#song-title"),
-  songCredit: document.querySelector("#song-credit"),
-  songNotes: document.querySelector("#song-notes"),
-  songUrl: document.querySelector("#song-url"),
-  songUsage: document.querySelector("#song-usage"),
-  songSubmitButton: document.querySelector("#song-submit-button"),
-  cancelSongEdit: document.querySelector("#cancel-song-edit"),
-  songList: document.querySelector("#song-list"),
-  songCount: document.querySelector("#song-count"),
-  saveRepertoire: document.querySelector("#save-repertoire"),
-  saveFeedback: document.querySelector("#save-feedback"),
-  messagePreview: document.querySelector("#message-preview"),
-  copyMessage: document.querySelector("#copy-message"),
-  openWhatsApp: document.querySelector("#open-whatsapp"),
-  copyFeedback: document.querySelector("#copy-feedback"),
-  historyList: document.querySelector("#history-list"),
-  historyCount: document.querySelector("#history-count")
-};
-
-function getMessage() {
-  return formatWhatsAppMessage(elements.eventTitle.value, state.songs);
+function allSongs() { return state.groups.flatMap((group) => group.songs); }
+function message() { return formatWhatsAppMessage(el.eventTitle.value, state.groups); }
+function empty(message) { const p = document.createElement("p"); p.className = "empty-state"; p.textContent = message; return p; }
+function iconButton(label, name, action, disabled = false) {
+  const button = document.createElement("button"); button.type = "button"; button.className = "icon-button";
+  button.textContent = label; button.setAttribute("aria-label", name); button.disabled = disabled; button.addEventListener("click", action); return button;
 }
-
-function renderSongList() {
-  elements.songCount.textContent = `${state.songs.length} ${state.songs.length === 1 ? "música" : "músicas"}`;
-  elements.songList.replaceChildren();
-
-  if (!state.songs.length) {
-    elements.songList.append(createEmptyState("As músicas adicionadas aparecerão aqui."));
-    return;
-  }
-
-  state.songs.forEach((song, index) => {
-    const item = document.createElement("article");
-    item.className = "song-item";
-
-    const number = document.createElement("span");
-    number.className = "song-number";
-    number.textContent = String(index + 1);
-
-    const details = document.createElement("div");
-    details.className = "song-details";
-
-    const title = document.createElement("p");
-    title.className = "song-name";
-    title.textContent = song.title;
-
-    const metadata = document.createElement("p");
-    metadata.className = "song-meta";
-    metadata.textContent = [song.credit, song.notes].filter(Boolean).join(" · ") || "Sem observações";
-
-    const link = document.createElement("a");
-    link.className = "song-link";
-    link.href = song.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Abrir material";
-
-    details.append(title, metadata, link);
-
-    const controls = document.createElement("div");
-    controls.className = "song-controls";
-    controls.append(
-      createIconButton("✎", `Editar ${song.title}`, () => editSong(song.id)),
-      createIconButton("↑", "Mover para cima", () => moveSong(index, -1), index === 0),
-      createIconButton("↓", "Mover para baixo", () => moveSong(index, 1), index === state.songs.length - 1),
-      createIconButton("×", "Remover música", () => removeSong(song.id))
-    );
-
-    item.append(number, details, controls);
-    elements.songList.append(item);
-  });
+function addSongToGroup(song, groupId) {
+  const group = state.groups.find((item) => item.id === groupId);
+  if (group) group.songs.push(song);
 }
-
-function createIconButton(label, accessibleName, onClick, disabled = false) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "icon-button";
-  button.textContent = label;
-  button.setAttribute("aria-label", accessibleName);
-  button.disabled = disabled;
-  button.addEventListener("click", onClick);
-  return button;
-}
-
-function createEmptyState(message) {
-  const empty = document.createElement("p");
-  empty.className = "empty-state";
-  empty.textContent = message;
-  return empty;
-}
-
 function resetSongForm() {
-  state.editingSongId = null;
-  elements.songForm.reset();
-  elements.songSubmitButton.textContent = "Adicionar música";
-  elements.cancelSongEdit.hidden = true;
-  elements.songUsage.textContent = "";
+  state.editingSongId = null; state.editingGroupId = null; el.songForm.reset();
+  el.songSubmit.textContent = "Adicionar música"; el.cancelEdit.hidden = true; el.songUsage.textContent = "";
 }
-
-function editSong(songId) {
-  const song = state.songs.find((item) => item.id === songId);
+function editSong(songId, groupId) {
+  const song = state.groups.find((group) => group.id === groupId)?.songs.find((item) => item.id === songId);
   if (!song) return;
-
-  state.editingSongId = song.id;
-  elements.songTitle.value = song.title;
-  elements.songCredit.value = song.credit;
-  elements.songNotes.value = song.notes;
-  elements.songUrl.value = song.url;
-  elements.songSubmitButton.textContent = "Salvar alterações";
-  elements.cancelSongEdit.hidden = false;
-  updateSongUsage();
-  elements.songTitle.focus();
-  elements.songForm.scrollIntoView({ behavior: "smooth", block: "center" });
+  state.editingSongId = songId; state.editingGroupId = groupId;
+  el.songTitle.value = song.title; el.songCredit.value = song.credit; el.songNotes.value = song.notes; el.songUrl.value = song.url;
+  el.songSubmit.textContent = "Salvar alterações"; el.cancelEdit.hidden = false; updateUsage(); el.songTitle.focus();
 }
-
-function moveSong(index, offset) {
-  const targetIndex = index + offset;
-  if (targetIndex < 0 || targetIndex >= state.songs.length) return;
-  [state.songs[index], state.songs[targetIndex]] = [state.songs[targetIndex], state.songs[index]];
-  render();
+function renderGroups() {
+  el.groupList.replaceChildren();
+  if (!state.groups.length) el.groupList.append(empty("Crie um momento, cena ou ato para começar."));
+  state.groups.forEach((group, groupIndex) => {
+    const section = document.createElement("section"); section.className = "group-card";
+    const heading = document.createElement("div"); heading.className = "group-heading";
+    const name = document.createElement("h3"); name.textContent = group.name;
+    const count = document.createElement("span"); count.className = "count-badge"; count.textContent = String(group.songs.length) + " músicas";
+    const actions = document.createElement("div");
+    actions.append(iconButton("↑", "Mover agrupamento para cima", () => moveGroup(groupIndex, -1), groupIndex === 0),
+      iconButton("↓", "Mover agrupamento para baixo", () => moveGroup(groupIndex, 1), groupIndex === state.groups.length - 1),
+      iconButton("×", "Excluir agrupamento", () => removeGroup(group.id)));
+    heading.append(name, count, actions); section.append(heading);
+    if (!group.songs.length) section.append(empty("Nenhuma música neste agrupamento."));
+    group.songs.forEach((song, index) => {
+      const row = document.createElement("article"); row.className = "song-item";
+      const details = document.createElement("div"); details.className = "song-details";
+      const title = document.createElement("p"); title.className = "song-name"; title.textContent = song.title;
+      const meta = document.createElement("p"); meta.className = "song-meta"; meta.textContent = [song.credit, song.notes].filter(Boolean).join(" · ") || "Sem observações";
+      details.append(title, meta);
+      if (song.url) { const link = document.createElement("a"); link.className = "song-link"; link.href = song.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir material"; details.append(link); }
+      else { const missing = document.createElement("p"); missing.className = "song-meta"; missing.textContent = "Material não disponível"; details.append(missing); }
+      const controls = document.createElement("div"); controls.className = "song-controls";
+      controls.append(iconButton("✎", "Editar música", () => editSong(song.id, group.id)),
+        iconButton("↑", "Mover música para cima", () => moveSong(group.id, index, -1), index === 0),
+        iconButton("↓", "Mover música para baixo", () => moveSong(group.id, index, 1), index === group.songs.length - 1),
+        iconButton("×", "Remover música", () => removeSong(group.id, song.id)));
+      row.append(details, controls); section.append(row);
+    });
+    el.groupList.append(section);
+  });
+  const count = allSongs().length; el.songCount.textContent = count + (count === 1 ? " música" : " músicas");
 }
-
-function removeSong(songId) {
-  state.songs = state.songs.filter((song) => song.id !== songId);
-  if (state.editingSongId === songId) resetSongForm();
-  render();
+function moveGroup(index, offset) {
+  const target = index + offset; if (target < 0 || target >= state.groups.length) return;
+  [state.groups[index], state.groups[target]] = [state.groups[target], state.groups[index]]; render();
 }
-
-function renderPreview() {
-  const hasContent = Boolean(elements.eventTitle.value.trim() && state.songs.length);
-  elements.messagePreview.textContent = hasContent
-    ? getMessage()
-    : "Informe o nome do evento e adicione músicas para gerar a mensagem.";
-  elements.copyMessage.disabled = !hasContent;
-  elements.openWhatsApp.disabled = !hasContent;
+function removeGroup(groupId) {
+  if (state.editingGroupId === groupId) resetSongForm();
+  state.groups = state.groups.filter((group) => group.id !== groupId); render();
 }
-
+function moveSong(groupId, index, offset) {
+  const group = state.groups.find((item) => item.id === groupId); const target = index + offset;
+  if (!group || target < 0 || target >= group.songs.length) return;
+  [group.songs[index], group.songs[target]] = [group.songs[target], group.songs[index]]; render();
+}
+function removeSong(groupId, songId) {
+  const group = state.groups.find((item) => item.id === groupId); if (!group) return;
+  group.songs = group.songs.filter((song) => song.id !== songId);
+  if (state.editingSongId === songId) resetSongForm(); render();
+}
 function renderHistory() {
-  elements.historyCount.textContent = `${state.repertoires.length} ${state.repertoires.length === 1 ? "evento" : "eventos"}`;
-  elements.historyList.replaceChildren();
-
-  if (!state.repertoires.length) {
-    elements.historyList.append(createEmptyState("Os repertórios salvos aparecerão aqui."));
-    return;
-  }
-
-  state.repertoires.forEach((repertoire) => {
-    const item = document.createElement("article");
-    item.className = "history-item";
-
-    const details = document.createElement("div");
-    const title = document.createElement("p");
-    title.className = "history-title";
-    title.textContent = repertoire.title;
-
-    const date = document.createElement("p");
-    date.className = "history-date";
-    date.textContent = `${formatDate(repertoire.eventDate)} · ${repertoire.songs.length} músicas`;
-
-    details.append(title, date);
-    item.append(details, createIconButton("×", `Excluir histórico de ${repertoire.title}`, () => deleteRepertoire(repertoire.id)));
-    elements.historyList.append(item);
+  el.historyCount.textContent = state.repertoires.length + " eventos"; el.history.replaceChildren();
+  if (!state.repertoires.length) el.history.append(empty("Os repertórios salvos aparecerão aqui."));
+  state.repertoires.forEach((item) => {
+    const row = document.createElement("article"); row.className = "history-item";
+    const title = document.createElement("p"); title.className = "history-title"; title.textContent = item.title;
+    const total = item.groups ? item.groups.reduce((sum, group) => sum + group.songs.length, 0) : item.songs.length;
+    const meta = document.createElement("p"); meta.className = "history-date"; meta.textContent = (item.eventDate || "Data não informada") + " · " + total + " músicas";
+    const details = document.createElement("div"); details.append(title, meta);
+    row.append(details, iconButton("×", "Excluir repertório", () => deleteRepertoire(item.id))); el.history.append(row);
   });
 }
-
-function formatDate(value) {
-  if (!value) return "Data não informada";
-  const [year, month, day] = value.split("-");
-  return `${day}/${month}/${year}`;
+function deleteRepertoire(id) {
+  const item = state.repertoires.find((entry) => entry.id === id);
+  if (!item || !confirm('Excluir "' + item.title + '" do histórico?')) return;
+  state.repertoires = storage.remove(id); renderHistory();
 }
-
-function render() {
-  renderSongList();
-  renderPreview();
-  renderHistory();
+function renderLibrary() {
+  el.libraryCount.textContent = state.library.length + " músicas"; el.library.replaceChildren();
+  if (!state.library.length) el.library.append(empty("Músicas completas aparecerão aqui."));
+  state.library.forEach((song) => {
+    const row = document.createElement("article"); row.className = "history-item";
+    const details = document.createElement("div"); const title = document.createElement("p"); title.className = "history-title"; title.textContent = song.title;
+    const meta = document.createElement("p"); meta.className = "history-date"; meta.textContent = song.credit + " · " + song.url;
+    details.append(title, meta);
+    row.append(details, iconButton("+", "Adicionar ao agrupamento atual", () => {
+      const group = state.groups[state.groups.length - 1];
+      if (!group) { alert("Crie um agrupamento antes de adicionar músicas."); return; }
+      addSongToGroup({ ...song, id: crypto.randomUUID?.() ?? String(Date.now()) }, group.id); render();
+    }));
+    el.library.append(row);
+  });
 }
-
-function updateSongUsage() {
-  const title = elements.songTitle.value;
-  const exactMatches = findSongUsage(title, state.repertoires);
-  const similarMatches = findSimilarSongUsage(title, state.repertoires);
-  const messages = [];
-
-  if (exactMatches.length) {
-    const events = [...new Set(exactMatches.map((match) => match.repertoireTitle))];
-    messages.push(`Já utilizada em: ${events.join(", ")}.`);
-  }
-
-  if (similarMatches.length) {
-    const suggestions = similarMatches
-      .slice(0, 3)
-      .map((match) => `"${match.songTitle}" (${match.repertoireTitle})`);
-    messages.push(`Títulos semelhantes: ${suggestions.join("; ")}.`);
-  }
-
-  elements.songUsage.textContent = messages.join(" ");
-}
-
-function deleteRepertoire(repertoireId) {
-  const repertoire = state.repertoires.find((item) => item.id === repertoireId);
-  if (!repertoire || !window.confirm(`Excluir "${repertoire.title}" do histórico?`)) return;
-  state.repertoires = storage.remove(repertoireId);
-  renderHistory();
-}
-
-elements.songForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  try {
-    const song = createSong({
-      title: elements.songTitle.value,
-      credit: elements.songCredit.value,
-      notes: elements.songNotes.value,
-      url: elements.songUrl.value
-    });
-
-    if (state.editingSongId) {
-      const index = state.songs.findIndex((item) => item.id === state.editingSongId);
-      if (index !== -1) state.songs[index] = { ...song, id: state.editingSongId };
-    } else {
-      state.songs.push(song);
+function syncLibrary() {
+  const known = new Set(state.library.map((song) => song.id));
+  allSongs().filter(isCompleteSong).forEach((song) => {
+    if (!state.library.some((item) => item.title.toLocaleLowerCase("pt-BR") === song.title.toLocaleLowerCase("pt-BR") && item.credit === song.credit && item.url === song.url)) {
+      state.library.push({ ...song });
     }
-
-    resetSongForm();
-    elements.songTitle.focus();
-    elements.saveFeedback.textContent = "";
-    render();
-  } catch (error) {
-    window.alert(error.message);
-  }
+  });
+  libraryStorage.write(state.library); renderLibrary();
+}
+function updateUsage() {
+  const exact = findSongUsage(el.songTitle.value, state.repertoires);
+  const similar = findSimilarSongUsage(el.songTitle.value, state.repertoires);
+  const messages = [];
+  if (exact.length) messages.push("Já utilizada em: " + [...new Set(exact.map((item) => item.repertoireTitle))].join(", ") + ".");
+  if (similar.length) messages.push("Títulos semelhantes: " + similar.slice(0, 3).map((item) => '"' + item.songTitle + '" (' + item.repertoireTitle + ')').join("; ") + ".");
+  el.songUsage.textContent = messages.join(" ");
+}
+function render() {
+  renderGroups(); renderHistory(); renderLibrary();
+  const hasContent = Boolean(el.eventTitle.value.trim() && allSongs().length);
+  el.preview.textContent = hasContent ? message() : "Informe o evento e adicione músicas.";
+  el.copy.disabled = !hasContent; el.whatsapp.disabled = !hasContent;
+}
+$("#add-group").addEventListener("click", () => {
+  try { state.groups.push(createGroup(el.groupName.value)); el.groupName.value = ""; render(); }
+  catch (error) { alert(error.message); }
 });
-
-elements.cancelSongEdit.addEventListener("click", resetSongForm);
-elements.songTitle.addEventListener("input", updateSongUsage);
-elements.eventTitle.addEventListener("input", renderPreview);
-
-elements.saveRepertoire.addEventListener("click", () => {
+el.songForm.addEventListener("submit", (event) => {
+  event.preventDefault();
   try {
-    const repertoire = createRepertoire({
-      title: elements.eventTitle.value,
-      eventDate: elements.eventDate.value,
-      songs: state.songs
-    });
-
-    state.repertoires = storage.save(repertoire);
-    elements.saveFeedback.textContent = "Repertório salvo no histórico.";
-    renderHistory();
-  } catch (error) {
-    elements.saveFeedback.textContent = error.message;
-  }
+    const song = createSong({ title: el.songTitle.value, credit: el.songCredit.value, notes: el.songNotes.value, url: el.songUrl.value });
+    if (state.editingSongId) {
+      const group = state.groups.find((item) => item.id === state.editingGroupId);
+      const index = group?.songs.findIndex((item) => item.id === state.editingSongId) ?? -1;
+      if (group && index >= 0) group.songs[index] = { ...song, id: state.editingSongId };
+    } else {
+      const group = state.groups[state.groups.length - 1];
+      if (!group) throw new Error("Crie um agrupamento antes de adicionar músicas.");
+      addSongToGroup(song, group.id);
+    }
+    resetSongForm(); el.saveFeedback.textContent = ""; render(); syncLibrary();
+  } catch (error) { alert(error.message); }
 });
-
-elements.copyMessage.addEventListener("click", async () => {
+el.cancelEdit.addEventListener("click", resetSongForm);
+el.songTitle.addEventListener("input", updateUsage);
+el.eventTitle.addEventListener("input", render);
+el.save.addEventListener("click", () => {
   try {
-    await navigator.clipboard.writeText(getMessage());
-    elements.copyFeedback.textContent = "Mensagem copiada.";
-  } catch {
-    elements.copyFeedback.textContent = "Não foi possível copiar automaticamente neste navegador.";
-  }
+    const repertoire = createRepertoire({ title: el.eventTitle.value, eventDate: el.eventDate.value, groups: state.groups });
+    state.repertoires = storage.save(repertoire); el.saveFeedback.textContent = "Repertório salvo no histórico."; renderHistory();
+  } catch (error) { el.saveFeedback.textContent = error.message; }
 });
-
-elements.openWhatsApp.addEventListener("click", () => {
-  const url = `https://wa.me/?text=${encodeURIComponent(getMessage())}`;
-  window.open(url, "_blank", "noopener,noreferrer");
+el.copy.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(message()); el.copyFeedback.textContent = "Mensagem copiada."; }
+  catch { el.copyFeedback.textContent = "Não foi possível copiar neste navegador."; }
 });
-
+el.whatsapp.addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(message()), "_blank", "noopener,noreferrer"));
 render();
