@@ -300,4 +300,5 @@ el.copy.addEventListener("click", async () => {
   catch { el.copyFeedback.textContent = "Não foi possível copiar neste navegador."; }
 });
 el.whatsapp.addEventListener("click", () => window.open("https://wa.me/?text=" + encodeURIComponent(message()), "_blank", "noopener,noreferrer"));
+syncLibrary();
 render();
