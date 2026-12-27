@@ -101,7 +101,8 @@ function renameGroup(groupId) {
   try {
     const updatedGroup = createGroup(newName, group.songs);
     group.name = updatedGroup.name;
-    render();
+    syncLibrary();
+render();
   } catch (error) {
     alert(error.message);
   }
@@ -199,7 +200,10 @@ function syncLibrary() {
   const uniqueLibrary = new Map();
   state.library.forEach((song) => {
     const identity = getSongIdentity(song);
-    if (identity !== "||" && !uniqueLibrary.has(identity)) uniqueLibrary.set(identity, song);
+    if (identity !== "||") {
+      const previous = uniqueLibrary.get(identity);
+      uniqueLibrary.set(identity, previous ? { ...previous, ...song, id: previous.id } : song);
+    }
   });
   state.library = [...uniqueLibrary.values()];
 
