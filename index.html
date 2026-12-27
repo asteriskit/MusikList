@@ -54,6 +54,10 @@
       <p class="preview-description">Somente músicas com título, compositor/intérprete e link entram na biblioteca.</p>
       <div id="library-list" class="history-list"><p class="empty-state">Músicas completas aparecerão aqui.</p></div>
       <div class="section-divider"></div>
+      <div class="history-heading"><div><p class="eyebrow">SEGURANÇA</p><h3>Backup e restauração</h3></div></div>
+      <div class="preview-actions"><button id="backup-export" class="button button-secondary" type="button">Exportar backup JSON</button><button id="backup-import" class="button button-secondary" type="button">Restaurar backup JSON</button><input id="backup-file" type="file" accept="application/json,.json" hidden></div>
+      <p id="backup-feedback" class="feedback" role="status"></p>
+      <div class="section-divider"></div>
       <div class="history-heading"><div><p class="eyebrow">CONSULTA</p><h3>Histórico de repertórios</h3></div><span id="history-count" class="count-badge">0 eventos</span></div>
       <div id="history-list" class="history-list"><p class="empty-state">Os repertórios salvos aparecerão aqui.</p></div>
     </aside>
