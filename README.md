@@ -5,12 +5,13 @@ Aplicação web simples para montar repertórios musicais e gerar mensagens form
 ## MVP
 
 - Cadastro do evento e data.
-- Inclusão de músicas com crédito, observação e link.
-- Reordenação e remoção de músicas.
+- Inclusão, edição, reordenação e remoção de músicas.
+- Dados de compositor/intérprete, observação e link do material.
 - Prévia automática da mensagem no formato do WhatsApp.
 - Cópia do texto e abertura do WhatsApp com a mensagem preenchida.
 - Histórico local de repertórios.
 - Consulta de uso anterior por título normalizado (ignora maiúsculas, acentos e pontuação).
+- Sugestões de títulos parecidos, sem alterar ou mesclar registros automaticamente.
 
 ## Tecnologias
 
@@ -39,6 +40,5 @@ Os repertórios são armazenados no localStorage do navegador. Eles não são si
 
 ## Próximas evoluções
 
-- Melhorar consulta de títulos semelhantes.
 - Importar/exportar backup dos repertórios.
-- Evoluir para uma biblioteca musical com critérios de catalogação definidos.
+- Avaliar necessidade de uma biblioteca musical estruturada.
