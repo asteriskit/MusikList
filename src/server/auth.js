@@ -32,10 +32,20 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: false,
     sendResetPassword: async ({ user, url }) => {
+      // Better Auth gera um endpoint de API com o token no último segmento.
+      // O usuário deve abrir a página estática, que envia o token no POST
+      // /api/auth/reset-password, em vez de navegar para o endpoint da API.
+      const generatedUrl = new URL(url);
+      const token = generatedUrl.pathname.split("/").filter(Boolean).at(-1);
+      if (!token) throw new Error("Não foi possível extrair o token de redefinição.");
+
+      const resetPageUrl = new URL("/reset-password.html", process.env.BETTER_AUTH_URL);
+      resetPageUrl.searchParams.set("token", token);
+
       await sendAuthEmail({
         to: user.email,
         subject: "Redefinição de senha — MusikList",
-        text: `Foi solicitada a redefinição da sua senha. Acesse este link para continuar: ${url}\n\nSe você não solicitou, ignore este e-mail.`
+        text: `Foi solicitada a redefinição da sua senha. Acesse este link para continuar: ${resetPageUrl.toString()}\n\nSe você não solicitou, ignore este e-mail.`
       });
     }
   },
