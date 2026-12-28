@@ -15,6 +15,11 @@
   <section class="page-intro"><p class="eyebrow">ORGANIZAÇÃO MUSICAL</p><h1>Monte seu repertório.</h1><p>Organize as músicas por momentos, cenas ou atos e compartilhe no WhatsApp.</p></section>
   <div class="workspace">
     <section class="panel editor-panel">
+      <nav class="admin-tabs" aria-label="Configurações administrativas">
+        <button class="admin-tab is-active" type="button" data-tab="repertoire">Repertório</button>
+        <button class="admin-tab" type="button" data-tab="message-settings">Mensagem inicial</button>
+      </nav>
+      <section id="repertoire-tab" class="admin-tab-panel">
       <div class="panel-heading"><div><p class="eyebrow">01 / EVENTO</p><h2>Identificação</h2></div></div>
       <div class="form-grid">
         <label class="field field-wide" for="event-title"><span>Nome do evento</span><input id="event-title" type="text" placeholder="Ex.: Culto de celebração"></label>
@@ -43,6 +48,12 @@
         <div class="field-wide form-actions"><button id="song-submit-button" class="button button-primary" type="submit">Adicionar música</button><button id="cancel-song-edit" class="button button-secondary" type="button" hidden>Cancelar edição</button></div>
       </form>
       <div class="save-row"><button id="save-repertoire" class="button button-secondary" type="button">Salvar repertório no histórico</button><p id="save-feedback" class="feedback" role="status"></p></div>
+      </section>
+      <section id="message-settings-tab" class="admin-tab-panel" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">CONFIGURAÇÃO</p><h2>Mensagem inicial</h2></div></div>
+        <label class="field field-wide" for="initial-message"><span>Texto de abertura</span><textarea id="initial-message" rows="8" placeholder="Ex.: Olá! Segue o repertório preparado para nosso encontro."></textarea><small>Esse texto será exibido antes do nome do evento e das músicas. Deixe em branco para não incluir uma abertura.</small></label>
+        <p id="initial-message-feedback" class="feedback" role="status" aria-live="polite"></p>
+      </section>
     </section>
     <aside class="panel preview-panel">
       <div class="panel-heading"><div><p class="eyebrow">04 / COMPARTILHAMENTO</p><h2>Mensagem gerada</h2></div><span class="whatsapp-label">WhatsApp</span></div>
