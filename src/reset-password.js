@@ -1,5 +1,10 @@
-import { createAuthClient } from "@neon/auth";
+import { createAuthClient } from "https://esm.sh/better-auth@1.7.12/client?bundle";
+import { twoFactorClient } from "https://esm.sh/better-auth@1.7.12/client/plugins?bundle";
 
+const auth = createAuthClient({
+  baseURL: window.location.origin,
+  plugins: [twoFactorClient()]
+});
 const form = document.querySelector("#reset-password-form");
 const feedback = document.querySelector("#reset-feedback");
 const token = new URLSearchParams(window.location.search).get("token");
@@ -27,12 +32,6 @@ form.addEventListener("submit", async (event) => {
   button.disabled = true;
   showMessage("Atualizando senha...");
   try {
-    const configResponse = await fetch("/api/auth-config", { cache: "no-store" });
-    const config = await configResponse.json();
-    if (!configResponse.ok || !config.authUrl) {
-      throw new Error(config.error || "Autenticação indisponível.");
-    }
-    const auth = createAuthClient(config.authUrl);
     const result = await auth.resetPassword({ newPassword: password, token });
     if (result?.error) throw new Error(result.error.message || "Não foi possível redefinir a senha.");
     form.reset();
