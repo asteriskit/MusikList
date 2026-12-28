@@ -13,8 +13,20 @@ export default async function handler(request, response) {
 
   try {
     const sql = neon(connectionString);
-    await sql`SELECT 1 AS connected`;
-    return response.status(200).json({ status: "ok", database: "connected" });
+    const [databaseRole] = await sql`
+      SELECT
+        current_user AS db_user,
+        rolsuper,
+        rolbypassrls
+      FROM pg_roles
+      WHERE rolname = current_user
+    `;
+
+    return response.status(200).json({
+      status: "ok",
+      database: "connected",
+      role: databaseRole,
+    });
   } catch {
     return response.status(503).json({ error: "Database connection failed" });
   }
