@@ -114,9 +114,11 @@ loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   setBusy(loginForm, true);
   showMessage("Validando e-mail e senha...");
+  let authStage = "inicialização";
   try {
     const { getAuthClient } = await loadAuthModule();
     const auth = await getAuthClient();
+    authStage = "signIn.email";
     const result = await auth.signIn.email({
       email: loginForm.elements.email.value.trim(),
       password: loginForm.elements.password.value,
@@ -134,6 +136,7 @@ loginForm.addEventListener("submit", async (event) => {
       switchButton.hidden = true;
       title.textContent = "Verificação por e-mail";
       description.textContent = "Enviamos um código de segurança para " + pendingEmail + ".";
+      authStage = "twoFactor.sendOtp";
       const sent = await auth.twoFactor.sendOtp({ trustDevice: false });
       if (sent?.error) throw new Error(sent.error.message || "Não foi possível enviar o código.");
       showMessage("Informe o código recebido por e-mail. Ele expira em 5 minutos.");
@@ -144,7 +147,7 @@ loginForm.addEventListener("submit", async (event) => {
     await auth.signOut();
     throw new Error("A conta ainda não está configurada para autenticação em dois fatores. Solicite suporte.");
   } catch (error) {
-    showMessage(error.message || "Não foi possível entrar. Verifique e-mail e senha.", "error");
+    showMessage("Falha em " + authStage + ": " + (error.message || "erro não identificado."), "error");
   } finally {
     setBusy(loginForm, false);
   }
