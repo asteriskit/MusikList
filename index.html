@@ -91,7 +91,7 @@
       if (typeof config.cabecalho === "string") eyebrow.textContent = config.cabecalho;
       if (typeof config.titulo === "string") {
         title.replaceChildren();
-        config.titulo.split(/\\r?\\n/).forEach((line, index) => {
+        config.titulo.split(/\r?\n/).forEach((line, index) => {
           if (index) title.append(document.createElement("br"));
           title.append(document.createTextNode(line));
         });
