@@ -1,4 +1,14 @@
-import { getAuthClient, checkAdmin } from "./auth.js";
+let authModulePromise;
+
+function loadAuthModule() {
+  if (!authModulePromise) {
+    authModulePromise = import("./auth.js").catch(() => {
+      authModulePromise = null;
+      throw new Error("Não foi possível carregar a autenticação. Verifique a conexão e tente novamente.");
+    });
+  }
+  return authModulePromise;
+}
 
 const loginForm = document.querySelector("#login-form");
 const signupForm = document.querySelector("#signup-form");
@@ -31,6 +41,7 @@ loginForm.addEventListener("submit", async (event) => {
   setBusy(loginForm, true);
   showMessage("Validando acesso...");
   try {
+    const { getAuthClient, checkAdmin } = await loadAuthModule();
     const auth = await getAuthClient();
     await auth.signIn.email({
       email: loginForm.elements.email.value.trim(),
@@ -59,6 +70,7 @@ signupForm.addEventListener("submit", async (event) => {
   setBusy(signupForm, true);
   showMessage("Criando conta...");
   try {
+    const { getAuthClient } = await loadAuthModule();
     const auth = await getAuthClient();
     const result = await auth.signUp.email({
       name: signupForm.elements.name.value.trim(),
@@ -66,11 +78,6 @@ signupForm.addEventListener("submit", async (event) => {
       password: signupForm.elements.password.value
     });
     const userId = result?.data?.user?.id || result?.data?.id;
-    showMessage(
-      userId
-        ? "Conta criada. ID do usuário: " + userId + ". Para liberar a administração, esse ID precisa ser cadastrado na tabela app_admins do Neon."
-        : "Conta criada. O usuário ainda precisa ser autorizado na tabela app_admins do Neon."
-    );
     signupForm.reset();
     showSignup(false);
     showMessage(userId
@@ -83,7 +90,6 @@ signupForm.addEventListener("submit", async (event) => {
   }
 });
 
-const params = new URLSearchParams(window.location.search);
-if (params.get("error") === "not-admin") {
+if (new URLSearchParams(window.location.search).get("error") === "not-admin") {
   showMessage("Sua conta não está autorizada para acessar a administração.", "error");
 }
