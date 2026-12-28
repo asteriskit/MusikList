@@ -69,10 +69,15 @@
       </section>
       <section id="message-settings-tab" class="admin-tab-panel" hidden>
         <div class="panel-heading"><div><p class="eyebrow">CONFIGURAÇÃO</p><h2>Mensagem inicial</h2></div></div>
-        <label class="field field-wide" for="initial-message"><span>Texto de abertura</span><textarea id="initial-message" rows="8" placeholder="Ex.: Olá! Segue o repertório preparado para nosso encontro."></textarea><small>Esse texto será exibido antes do nome do evento e das músicas. Deixe em branco para não incluir uma abertura.</small></label>
+        <div class="form-grid initial-message-fields">
+          <label class="field field-wide" for="initial-header"><span>Cabeçalho</span><input id="initial-header" type="text" placeholder="Música • Encontros • Comunidade"></label>
+          <label class="field field-wide" for="initial-title"><span>Título</span><textarea id="initial-title" rows="2" placeholder="Cada encontro tem&#10;uma trilha especial."></textarea></label>
+          <label class="field field-wide" for="initial-description"><span>Descrição</span><textarea id="initial-description" rows="3" placeholder="Acesse os repertórios dos próximos eventos..."></textarea></label>
+        </div>
+        <small>Esses campos controlam exclusivamente o cabeçalho, título e descrição da página inicial.</small>
         <div class="initial-message-actions">
           <button id="save-initial-message" class="button button-primary" type="button">Salvar / Atualizar mensagem</button>
-          <p id="initial-message-feedback" class="feedback" role="status" aria-live="polite" data-status="saved">Salvo neste navegador. Ainda não publicado.</p>
+          <p id="initial-message-feedback" class="feedback" role="status" aria-live="polite" data-status="saved">Carregando configuração publicada...</p>
         </div>
       </section>
     </section>
