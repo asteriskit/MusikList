@@ -1,6 +1,14 @@
 import { createGroup, createRepertoire, createSong, findSimilarSongUsage, findSongUsage, formatWhatsAppMessage, isCompleteSong, parseRepertoireText } from "./domain/repertoire.js";
 import { createRepertoireStorage } from "./services/repertoire-storage.js";
 import { createBackup, restoreBackup } from "./services/backup.js";
+import { requireAdmin, signOut } from "./auth.js";
+
+await requireAdmin();
+document.querySelector("#admin-user-email").textContent = window.adminSession?.user?.email || "Administrador";
+document.querySelector("#admin-sign-out").addEventListener("click", async () => {
+  await signOut();
+  window.location.replace("./login.html");
+});
 
 const storage = createRepertoireStorage();
 const storageErrors = [];
