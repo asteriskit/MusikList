@@ -12,6 +12,8 @@ function loadAuthModule() {
 
 const loginForm = document.querySelector("#login-form");
 const signupForm = document.querySelector("#signup-form");
+const resetRequestForm = document.querySelector("#reset-request-form");
+const forgotPasswordWrap = document.querySelector("#forgot-password-wrap");
 const feedback = document.querySelector("#login-feedback");
 const switchButton = document.querySelector("#login-switch");
 const title = document.querySelector("#login-title");
@@ -27,6 +29,8 @@ function setBusy(form, busy) {
 function showSignup(enabled) {
   loginForm.hidden = enabled;
   signupForm.hidden = !enabled;
+  resetRequestForm.hidden = true;
+  forgotPasswordWrap.hidden = enabled;
   title.textContent = enabled ? "Criar conta" : "Acesso administrativo";
   description.textContent = enabled
     ? "Crie sua conta. O acesso administrativo será liberado separadamente."
@@ -34,6 +38,46 @@ function showSignup(enabled) {
   switchButton.textContent = enabled ? "Já tenho uma conta. Entrar" : "Primeiro acesso? Criar conta";
   feedback.textContent = "";
 }
+
+document.querySelector("#forgot-password-open").addEventListener("click", () => {
+  loginForm.hidden = true;
+  signupForm.hidden = true;
+  resetRequestForm.hidden = false;
+  forgotPasswordWrap.hidden = true;
+  title.textContent = "Redefinir senha";
+  description.textContent = "Informe seu e-mail para receber o link de redefinição.";
+  resetRequestForm.elements.email.value = loginForm.elements.email.value.trim();
+  feedback.textContent = "";
+});
+
+document.querySelector("#reset-request-back").addEventListener("click", () => {
+  resetRequestForm.hidden = true;
+  loginForm.hidden = false;
+  forgotPasswordWrap.hidden = false;
+  title.textContent = "Acesso administrativo";
+  description.textContent = "Entre com seu e-mail e senha para acessar a administração.";
+  feedback.textContent = "";
+});
+
+resetRequestForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  setBusy(resetRequestForm, true);
+  showMessage("Solicitando envio do e-mail...");
+  try {
+    const { getAuthClient } = await loadAuthModule();
+    const auth = await getAuthClient();
+    const result = await auth.requestPasswordReset({
+      email: resetRequestForm.elements.email.value.trim(),
+      redirectTo: new URL("./reset-password.html", window.location.href).toString()
+    });
+    if (result?.error) throw new Error(result.error.message || "Não foi possível solicitar a redefinição.");
+    showMessage("Se o endereço estiver cadastrado, você receberá um e-mail com o link para redefinir a senha.");
+  } catch (error) {
+    showMessage(error.message || "Não foi possível solicitar a redefinição.", "error");
+  } finally {
+    setBusy(resetRequestForm, false);
+  }
+});
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
