@@ -68,13 +68,30 @@ async function createInstallationToken() {
   return payload.token;
 }
 
-export async function publishInitialMessage({ cabecalho, titulo, descricao, ativo }) {
+export async function getInitialMessage() {
+  const branch = process.env.VERCEL_GIT_COMMIT_REF;
+  if (!branch) throw new Error("Não foi possível identificar a branch deste ambiente.");
+  const token = await createInstallationToken();
+  const fileUrl = `${GITHUB_API}/repos/${REPOSITORY}/contents/${FILE_PATH}?ref=${encodeURIComponent(branch)}`;
+  const file = await githubRequest(fileUrl, token);
+  return JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
+}
+
+export async function publishInitialMessage({ cabecalho, titulo, descricao, ativo, cores }) {
   const fields = { cabecalho, titulo, descricao };
   if (Object.values(fields).some((value) => typeof value !== "string" || value.length > 1000)) {
     throw new Error("Cabeçalho, título e descrição devem ser textos de até 1.000 caracteres cada.");
   }
   if (typeof ativo !== "boolean") {
     throw new Error("O campo ativo deve ser booleano.");
+  }
+  const colorKeys = ["fundo", "cabecalho", "titulo", "descricao", "detalhe"];
+  const safeColors = {};
+  if (cores !== undefined && (!cores || typeof cores !== "object" || Array.isArray(cores))) throw new Error("Configuração de cores inválida.");
+  for (const key of colorKeys) {
+    const value = cores?.[key];
+    if (value !== undefined && (typeof value !== "string" || !/^#[0-9a-f]{6}$/i.test(value))) throw new Error(`Cor inválida: ${key}.`);
+    safeColors[key] = value || ({ fundo: "#102d25", cabecalho: "#d7bd83", titulo: "#ffffff", descricao: "#d5dfd8", detalhe: "#c7a96b" })[key];
   }
 
   if (process.env.VERCEL_ENV !== "preview") {
@@ -112,6 +129,7 @@ export async function publishInitialMessage({ cabecalho, titulo, descricao, ativ
     cabecalho: cabecalho.trim(),
     titulo: titulo.trim(),
     descricao: descricao.trim(),
+    cores: safeColors,
     ativo,
     atualizadoEm: new Date().toISOString()
   };
