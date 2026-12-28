@@ -1,5 +1,14 @@
 import { neon } from "@neondatabase/serverless";
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { auth } from "../../src/server/auth.js";
+
+function toHeaders(source) {
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(source || {})) {
+    if (Array.isArray(value)) headers.set(key, value.join(", "));
+    else if (value !== undefined) headers.set(key, String(value));
+  }
+  return headers;
+}
 
 export default async function handler(request, response) {
   response.setHeader("Cache-Control", "no-store");
@@ -8,48 +17,35 @@ export default async function handler(request, response) {
     return response.status(405).json({ error: "Method not allowed" });
   }
 
-  const token = request.headers.authorization?.replace(/^Bearer\s+/i, "");
-  if (!token) return response.status(401).json({ error: "Authentication required" });
-
-  const jwksUrl = process.env.NEON_AUTH_JWKS_URL;
-  const authBaseUrl = process.env.NEON_AUTH_BASE_URL;
-  const databaseUrl = process.env.DATABASE_URL_TEST;
-  if (!jwksUrl || !authBaseUrl || !databaseUrl) {
-    return response.status(503).json({ error: "NEON_AUTH_BASE_URL, NEON_AUTH_JWKS_URL e DATABASE_URL_TEST precisam estar configuradas no Preview." });
-  }
+  const databaseUrl = process.env.DATABASE_URL_TEST || process.env.DATABASE_URL_AUTH;
+  if (!databaseUrl) return response.status(503).json({ error: "Database is not configured." });
 
   try {
-    const jwks = createRemoteJWKSet(new URL(jwksUrl));
-    const { payload } = await jwtVerify(token, jwks, { issuer: authBaseUrl });
-    if (typeof payload.sub !== "string" || !payload.sub) {
-      return response.status(401).json({ error: "Invalid user identity" });
+    const session = await auth.api.getSession({ headers: toHeaders(request.headers) });
+    if (!session?.user) return response.status(401).json({ error: "Authentication required" });
+    if (session.user.twoFactorEnabled !== true) {
+      return response.status(403).json({ error: "Two-factor authentication is not enabled for this account." });
     }
 
     const sql = neon(databaseUrl);
     const [access] = await sql`
       SELECT EXISTS (
-        SELECT 1
-        FROM public.app_admins
-        WHERE user_id = ${payload.sub}
-          AND is_active = TRUE
+        SELECT 1 FROM public.app_admins
+        WHERE user_id = ${session.user.id} AND is_active = TRUE
       ) AS is_admin
     `;
     if (!access?.is_admin) return response.status(403).json({ error: "Administrative access not granted" });
 
-    return response.status(200).json({ isAdmin: true, userId: payload.sub });
+    return response.status(200).json({
+      isAdmin: true,
+      userId: session.user.id,
+      email: session.user.email
+    });
   } catch (error) {
-    console.error("[admin/me] validation failed", {
+    console.error("[admin/me] session validation failed", {
       name: error?.name || "UnknownError",
       code: error?.code || "NO_CODE"
     });
-    if (
-      error.code === "ERR_JWT_EXPIRED" ||
-      error.code === "ERR_JWS_INVALID" ||
-      error.code === "ERR_JWT_INVALID" ||
-      error.code === "ERR_JWT_CLAIM_VALIDATION_FAILED"
-    ) {
-      return response.status(401).json({ error: "Invalid or expired session" });
-    }
     return response.status(503).json({ error: "Could not validate administrative access" });
   }
 }
