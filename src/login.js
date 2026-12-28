@@ -86,10 +86,20 @@ resetRequestForm.addEventListener("submit", async (event) => {
   }
 });
 
+function returnToLogin() {
+  otpForm.hidden = true;
+  loginForm.hidden = false;
+  forgotPasswordWrap.hidden = false;
+  switchButton.hidden = false;
+  title.textContent = "Acesso administrativo";
+  description.textContent = "Entre com seu e-mail e senha para acessar a administração.";
+}
+
 async function finishAdminLogin(auth) {
   const response = await (await loadAuthModule()).checkAdmin();
   if (response.status === 403) {
     await auth.signOut();
+    returnToLogin();
     showMessage("Conta autenticada, mas sem permissão administrativa. Solicite a liberação ao administrador.", "error");
     return;
   }
@@ -158,6 +168,14 @@ otpForm.addEventListener("submit", async (event) => {
   } finally {
     setBusy(otpForm, false);
   }
+});
+
+document.querySelector("#otp-back").addEventListener("click", async () => {
+  const { getAuthClient } = await loadAuthModule();
+  const auth = await getAuthClient();
+  await auth.signOut();
+  returnToLogin();
+  showMessage("");
 });
 
 document.querySelector("#otp-resend").addEventListener("click", async () => {
