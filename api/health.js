@@ -6,9 +6,9 @@ export default async function handler(request, response) {
     return response.status(405).json({ error: "Method not allowed" });
   }
 
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = process.env.DATABASE_URL_TEST;
   if (!connectionString) {
-    return response.status(503).json({ error: "Database connection is not configured" });
+    return response.status(503).json({ error: "Test database connection is not configured" });
   }
 
   try {
