@@ -153,3 +153,94 @@ export async function publishInitialMessage({ cabecalho, titulo, descricao, ativ
     commit: result.commit?.sha || null
   };
 }
+
+
+const EVENTS_FILE_PATH = "events.json";
+
+async function readEventsFile(branch, token) {
+  const url = `${GITHUB_API}/repos/${REPOSITORY}/contents/${EVENTS_FILE_PATH}?ref=${encodeURIComponent(branch)}`;
+  const file = await githubRequest(url, token);
+  const parsed = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
+  const events = Array.isArray(parsed) ? parsed : parsed.events;
+  if (!Array.isArray(events)) throw new Error("O arquivo events.json possui uma estrutura inválida.");
+  return { url: url.split("?")[0], sha: file.sha, events };
+}
+
+async function writeEventsFile(branch, token, current, events, message) {
+  const document = { events };
+  const result = await githubRequest(current.url, token, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message,
+      content: Buffer.from(JSON.stringify(document, null, 2) + "\\n", "utf8").toString("base64"),
+      sha: current.sha,
+      branch
+    })
+  });
+  return { commit: result.commit?.sha || null, count: events.length };
+}
+
+function requirePreviewBranch() {
+  if (process.env.VERCEL_ENV !== "preview") {
+    const error = new Error("A publicação de eventos está habilitada somente no ambiente Preview.");
+    error.status = 403;
+    throw error;
+  }
+  const branch = process.env.VERCEL_GIT_COMMIT_REF;
+  if (!branch) throw new Error("Não foi possível identificar a branch deste Preview.");
+  return branch;
+}
+
+export async function getPublishedEvents() {
+  const branch = process.env.VERCEL_GIT_COMMIT_REF;
+  if (!branch) throw new Error("Não foi possível identificar a branch deste ambiente.");
+  const token = await createInstallationToken();
+  const current = await readEventsFile(branch, token);
+  return current.events;
+}
+
+export async function publishEvent(event) {
+  const branch = requirePreviewBranch();
+  if (!event || typeof event !== "object" || Array.isArray(event)
+    || typeof event.id !== "string" || !event.id.trim()
+    || typeof event.title !== "string" || !event.title.trim()
+    || !Array.isArray(event.groups) || !event.groups.length) {
+    throw new Error("Salve um repertório válido antes de publicar.");
+  }
+  for (const group of event.groups) {
+    if (!group || typeof group.name !== "string" || !Array.isArray(group.songs)) {
+      throw new Error("O repertório contém um agrupamento inválido.");
+    }
+    if (group.songs.some(song => !song || typeof song.title !== "string" || !song.title.trim())) {
+      throw new Error("O repertório contém uma música inválida.");
+    }
+  }
+
+  const token = await createInstallationToken();
+  const current = await readEventsFile(branch, token);
+  const snapshot = JSON.parse(JSON.stringify({
+    id: event.id,
+    title: event.title.trim(),
+    eventDate: event.eventDate || event.eventStartDate || "",
+    eventStartDate: event.eventStartDate || event.eventDate || "",
+    eventEndDate: event.eventEndDate || "",
+    savedAt: event.savedAt || new Date().toISOString(),
+    groups: event.groups
+  }));
+  const events = current.events.filter(item => String(item.id) !== String(snapshot.id));
+  events.push(snapshot);
+  return { branch, ...(await writeEventsFile(branch, token, current, events, "feat: publicar repertório " + snapshot.title)) };
+}
+
+export async function unpublishEvent(eventId) {
+  const branch = requirePreviewBranch();
+  if (typeof eventId !== "string" || !eventId.trim()) throw new Error("Identificador do evento inválido.");
+  const token = await createInstallationToken();
+  const current = await readEventsFile(branch, token);
+  const events = current.events.filter(item => String(item.id) !== eventId);
+  if (events.length === current.events.length) {
+    return { branch, count: events.length, unchanged: true, commit: null };
+  }
+  return { branch, ...(await writeEventsFile(branch, token, current, events, "chore: despublicar repertório " + eventId)) };
+}
