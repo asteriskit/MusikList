@@ -18,6 +18,11 @@
     .hero-preview-frame{display:block;width:100%;height:390px;border:1px solid #d8ded5;border-radius:9px;background:#fff}
     .hero-preview-note{margin:9px 0 0;color:#667268;font-size:12px;line-height:1.5}
     .initial-message-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
+    .hero-color-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+    .hero-color-field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e0e4dc;border-radius:9px;background:#fff}
+    .hero-color-field span{font-size:13px;font-weight:650}
+    .hero-color-field input[type=color]{width:48px;height:38px;padding:3px;border:1px solid #d9ded5;border-radius:7px;background:#fff;cursor:pointer}
+    @media(max-width:600px){.hero-preview-frame{height:340px}.hero-color-grid{grid-template-columns:1fr}}
     @media(max-width:600px){.hero-preview-frame{height:340px}}
   </style>
   <script>
@@ -80,6 +85,15 @@
           <label class="field field-wide" for="initial-header"><span>1. Texto pequeno acima do título (cabeçalho)</span><input id="initial-header" type="text" placeholder="Ex.: Música • Encontros • Comunidade"></label>
           <label class="field field-wide" for="initial-title"><span>2. Título principal</span><textarea id="initial-title" rows="2" placeholder="Ex.: Cada encontro tem&#10;uma trilha especial."></textarea><small>Para quebrar a linha, pressione Enter.</small></label>
           <label class="field field-wide" for="initial-description"><span>3. Descrição abaixo do título</span><textarea id="initial-description" rows="3" placeholder="Explique em uma frase o que as pessoas encontram nesta página."></textarea></label>
+        </div>
+        <h3 class="section-subtitle">4. Cores do hero</h3>
+        <p class="preview-description">Escolha as cores do topo da página. A prévia muda na hora.</p>
+        <div class="hero-color-grid">
+          <label class="hero-color-field"><span>Fundo</span><input id="hero-color-background" type="color" value="#102d25" aria-label="Cor de fundo do hero"></label>
+          <label class="hero-color-field"><span>Cabeçalho</span><input id="hero-color-eyebrow" type="color" value="#d7bd83" aria-label="Cor do cabeçalho"></label>
+          <label class="hero-color-field"><span>Título</span><input id="hero-color-title" type="color" value="#ffffff" aria-label="Cor do título"></label>
+          <label class="hero-color-field"><span>Descrição</span><input id="hero-color-description" type="color" value="#d5dfd8" aria-label="Cor da descrição"></label>
+          <label class="hero-color-field"><span>Detalhe / linha</span><input id="hero-color-accent" type="color" value="#c7a96b" aria-label="Cor do detalhe"></label>
         </div>
         <div class="initial-message-actions">
           <button id="refresh-hero-preview" class="button button-secondary" type="button">Atualizar prévia</button>
