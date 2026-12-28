@@ -1,5 +1,6 @@
 import { createGroup, createRepertoire, createSong, findSimilarSongUsage, findSongUsage, formatWhatsAppMessage, isCompleteSong, parseRepertoireText } from "./domain/repertoire.js";
 import { createRepertoireStorage } from "./services/repertoire-storage.js";
+import { listRepertoires, saveRepertoire, syncRepertoires, deleteRepertoire as deleteRemoteRepertoire } from "./services/repertoire-api.js";
 import { createBackup, restoreBackup } from "./services/backup.js";
 import { requireAdmin, signOut } from "./auth.js";
 
@@ -40,7 +41,8 @@ const state = {
   editingSongId: null,
   editingGroupId: null,
   publishedEventIds: new Set(),
-  publicationLoaded: false
+  publicationLoaded: false,
+  repertoiresLoaded: false
 };
 const $ = (selector) => document.querySelector(selector);
 const el = {
@@ -80,6 +82,33 @@ async function importBackup(file) {
     state.repertoires = result.repertoires;
     state.library = result.library;
     render();
+el.save.disabled = true;
+async function loadRepertoires() {
+  try {
+    const localItems = storage.readAll();
+    let remoteItems = await listRepertoires();
+    const remoteIds = new Set(remoteItems.map(item => String(item.id)));
+    const legacyItems = localItems.filter(item => !remoteIds.has(String(item.id)));
+    if (legacyItems.length) {
+      await syncRepertoires(legacyItems);
+      remoteItems = await listRepertoires();
+    }
+    state.repertoires = remoteItems;
+    storage.replaceAll(remoteItems);
+    state.repertoiresLoaded = true;
+    el.save.disabled = false;
+    el.saveFeedback.textContent = legacyItems.length
+      ? legacyItems.length + " repertório(s) local(is) migrado(s) para o Neon. Histórico sincronizado."
+      : "Histórico sincronizado com o Neon.";
+    renderHistory();
+  } catch (error) {
+    state.repertoiresLoaded = false;
+    el.save.disabled = true;
+    el.saveFeedback.textContent = "Banco de dados indisponível. Nenhuma alteração foi gravada. " + error.message;
+    renderHistory();
+  }
+}
+loadRepertoires();
     el.backupFeedback.textContent = "Restauração concluída. Cópia anterior preservada: " + result.backupKey;
   } catch (error) {
     el.backupFeedback.textContent = "Restauração cancelada: " + error.message;
@@ -325,14 +354,20 @@ async function unpublishRepertoire(item) {
   }
 }
 
-function deleteRepertoire(id) {
+async function deleteRepertoire(id) {
   const item = state.repertoires.find((entry) => entry.id === id);
-  if (!item || !confirm('Excluir "' + item.title + '" do histórico?')) return;
+  if (!item || !confirm('Excluir "' + item.title + '" do histórico no banco de dados?')) return;
+  const buttons = [...el.history.querySelectorAll("button")];
+  buttons.forEach(button => button.disabled = true);
   try {
-    state.repertoires = storage.remove(id);
+    await deleteRemoteRepertoire(id);
+    state.repertoires = state.repertoires.filter(entry => entry.id !== id);
+    storage.replaceAll(state.repertoires);
+    el.saveFeedback.textContent = "Repertório excluído do Neon.";
     renderHistory();
   } catch (error) {
-    el.saveFeedback.textContent = error.message;
+    el.saveFeedback.textContent = "Falha ao excluir: " + error.message;
+    renderHistory();
   }
 }
 function renderLibrary() {
@@ -506,11 +541,24 @@ document.querySelectorAll("[data-tab]").forEach((tab) => {
     $("#message-settings-tab").hidden = tab.dataset.tab !== "message-settings";
   });
 });
-el.save.addEventListener("click", () => {
+el.save.addEventListener("click", async () => {
+  if (!state.repertoiresLoaded) {
+    el.saveFeedback.textContent = "Aguarde a conexão com o banco de dados.";
+    return;
+  }
+  el.save.disabled = true;
   try {
     const repertoire = createRepertoire({ title: el.eventTitle.value, eventStartDate: el.eventStartDate.value, eventEndDate: el.eventEndDate.value, groups: state.groups });
-    state.repertoires = storage.save(repertoire); el.saveFeedback.textContent = "Repertório salvo no histórico."; renderHistory();
-  } catch (error) { el.saveFeedback.textContent = error.message; }
+    const saved = await saveRepertoire(repertoire);
+    state.repertoires = [saved, ...state.repertoires.filter(item => item.id !== saved.id)];
+    storage.replaceAll(state.repertoires);
+    el.saveFeedback.textContent = "Repertório salvo no banco de dados Neon.";
+    renderHistory();
+  } catch (error) {
+    el.saveFeedback.textContent = "Falha ao salvar no Neon: " + error.message;
+  } finally {
+    el.save.disabled = !state.repertoiresLoaded;
+  }
 });
 el.copy.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(message()); el.copyFeedback.textContent = "Mensagem copiada."; }
