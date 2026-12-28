@@ -38,7 +38,16 @@ export default async function handler(request, response) {
 
     return response.status(200).json({ isAdmin: true, userId: payload.sub });
   } catch (error) {
-    if (error.code === "ERR_JWT_EXPIRED" || error.code === "ERR_JWS_INVALID" || error.code === "ERR_JWT_INVALID") {
+    console.error("[admin/me] validation failed", {
+      name: error?.name || "UnknownError",
+      code: error?.code || "NO_CODE"
+    });
+    if (
+      error.code === "ERR_JWT_EXPIRED" ||
+      error.code === "ERR_JWS_INVALID" ||
+      error.code === "ERR_JWT_INVALID" ||
+      error.code === "ERR_JWT_CLAIM_VALIDATION_FAILED"
+    ) {
       return response.status(401).json({ error: "Invalid or expired session" });
     }
     return response.status(503).json({ error: "Could not validate administrative access" });
