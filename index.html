@@ -12,13 +12,13 @@
     .topbar{height:76px;padding:0 max(24px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff20;background:#102d25;color:#fff}
     .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-size:18px;font-weight:800;letter-spacing:-.5px}.brand-mark{width:35px;height:35px;display:grid;place-items:center;border:1px solid #c7a96b;border-radius:11px;color:#e4c98d;font-family:Georgia,serif;font-size:22px}
     .top-link{color:#e3e9e3;text-decoration:none;font-size:12px;font-weight:650}.top-link:hover{color:#e4c98d}
-    .hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 85% 10%,#315c49 0,transparent 42%),linear-gradient(120deg,#102d25,#173b30 65%,#244b3a);color:#fff}
+    .hero{position:relative;overflow:hidden;background:var(--hero-background,radial-gradient(ellipse at 85% 10%,#315c49 0,transparent 42%),linear-gradient(120deg,#102d25,#173b30 65%,#244b3a));color:var(--hero-title-color,#fff)}
     .hero:after{content:"";position:absolute;width:390px;height:390px;border:1px solid #ffffff12;border-radius:50%;right:-90px;bottom:-270px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05}
     .hero-inner{position:relative;z-index:1;max-width:1160px;margin:auto;padding:76px 24px 83px}
-    .eyebrow{margin:0 0 15px;color:#d7bd83;font-size:10px;font-weight:800;letter-spacing:2.1px;text-transform:uppercase}
+    .eyebrow{margin:0 0 15px;color:var(--hero-eyebrow-color,#d7bd83);font-size:10px;font-weight:800;letter-spacing:2.1px;text-transform:uppercase}
     h1{max-width:680px;margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(42px,6vw,68px);font-weight:500;line-height:1.03;letter-spacing:-1.8px}
-    .hero-copy{max-width:490px;margin:20px 0 0;color:#d5dfd8;font-size:15px;line-height:1.7}
-    .hero-rule{width:52px;height:2px;margin-top:29px;background:#c7a96b}
+    .hero-copy{max-width:490px;margin:20px 0 0;color:var(--hero-description-color,#d5dfd8);font-size:15px;line-height:1.7}
+    .hero-rule{width:52px;height:2px;margin-top:29px;background:var(--hero-accent-color,#c7a96b)}
     main{max-width:1160px;margin:auto;padding:46px 24px 70px}
     .section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:23px}
     .section-kicker{margin:0 0 7px;color:#7b896f;font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
@@ -97,6 +97,14 @@
         });
       }
       if (typeof config.descricao === "string") copy.textContent = config.descricao;
+      const colors = config.cores && typeof config.cores === "object" ? config.cores : {};
+      const root = document.documentElement;
+      const validColor = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+      if (validColor(colors.fundo)) document.querySelector(".hero").style.setProperty("--hero-background", colors.fundo);
+      if (validColor(colors.cabecalho)) root.style.setProperty("--hero-eyebrow-color", colors.cabecalho);
+      if (validColor(colors.titulo)) root.style.setProperty("--hero-title-color", colors.titulo);
+      if (validColor(colors.descricao)) root.style.setProperty("--hero-description-color", colors.descricao);
+      if (validColor(colors.detalhe)) root.style.setProperty("--hero-accent-color", colors.detalhe);
     }
     window.addEventListener("message", (event) => {
       if (event.origin !== location.origin || event.data?.type !== "orquestraahava:hero-preview") return;
@@ -142,7 +150,8 @@
     }
     async function loadInitialMessage() {
       try {
-        const response = await fetch("./initial-message.json", { cache: "no-store" });
+        let response = await fetch("/api/initial-message", { cache: "no-store" });
+        if (!response.ok) response = await fetch("./initial-message.json?v=" + Date.now(), { cache: "no-store" });
         if (!response.ok) return;
         const config = await response.json();
         if (config.ativo !== true) return;
