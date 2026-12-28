@@ -77,7 +77,7 @@ async function importBackup(file) {
   try {
     const backup = JSON.parse(await file.text());
     const preview = restoreBackupPreview(backup);
-    if (!confirm("O arquivo contém " + preview.repertoires + " eventos e " + preview.library + " músicas na biblioteca. A restauração substituirá os dados locais atuais. Uma cópia automática será criada antes. Continuar?")) return;
+    if (!confirm("O arquivo contém " + preview.repertoires + " eventos e " + preview.library + " músicas na biblioteca. A restauração substituirá os dados locais e, quando conectado, o histórico do Neon. Uma cópia automática será criada antes. Continuar?")) return;
     const result = restoreBackup(backup);
     state.repertoires = result.repertoires;
     state.library = result.library;
@@ -89,7 +89,7 @@ async function importBackup(file) {
     render();
     el.backupFeedback.textContent = "Restauração concluída" + (state.repertoiresLoaded ? " e sincronizada com o Neon" : " localmente") + ". Cópia anterior preservada: " + result.backupKey;
   } catch (error) {
-    el.backupFeedback.textContent = "Restauração cancelada: " + error.message;
+    el.backupFeedback.textContent = "Falha na restauração/sincronização: " + error.message;
   } finally {
     el.backupFile.value = "";
   }
