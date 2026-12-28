@@ -36,7 +36,7 @@ const el = {
   songForm: $("#song-form"), groupSelect: $("#song-group"), songTitle: $("#song-title"), songCredit: $("#song-credit"), songNotes: $("#song-notes"),
   songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
   songCount: $("#song-count"), importText: $("#repertoire-import"), importButton: $("#import-repertoire"), importFeedback: $("#import-feedback"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
-  preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"), initialMessage: $("#initial-message"), initialMessageFeedback: $("#initial-message-feedback"),
+  preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"), initialMessage: $("#initial-message"), initialMessageFeedback: $("#initial-message-feedback"), saveInitialMessage: $("#save-initial-message"),
   history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count"), backupExport: $("#backup-export"), backupImport: $("#backup-import"), backupFile: $("#backup-file"), backupFeedback: $("#backup-feedback")
 };
 
@@ -325,9 +325,38 @@ el.cancelEdit.addEventListener("click", resetSongForm);
 el.songTitle.addEventListener("input", updateUsage);
 el.eventTitle.addEventListener("input", render);
 el.initialMessage.value = initialMessageStorage.read();
+let initialMessageSavedValue = el.initialMessage.value;
+function setInitialMessageStatus(status, message) {
+  el.initialMessageFeedback.dataset.status = status;
+  el.initialMessageFeedback.textContent = message;
+  el.saveInitialMessage.disabled = status === "saving";
+  el.saveInitialMessage.textContent = status === "saving" ? "Salvando..." : "Salvar / Atualizar mensagem";
+}
 el.initialMessage.addEventListener("input", () => {
-  try { initialMessageStorage.write(el.initialMessage.value); el.initialMessageFeedback.textContent = "Mensagem inicial salva neste navegador."; render(); }
-  catch { el.initialMessageFeedback.textContent = "Não foi possível salvar a configuração neste navegador."; }
+  try {
+    initialMessageStorage.write(el.initialMessage.value);
+    setInitialMessageStatus("dirty", "Não salvo no JSON. Alterações mantidas como rascunho neste navegador.");
+    render();
+  } catch {
+    setInitialMessageStatus("error", "Não foi possível salvar o rascunho neste navegador.");
+  }
+});
+el.saveInitialMessage.addEventListener("click", async () => {
+  const value = el.initialMessage.value;
+  setInitialMessageStatus("saving", "Salvando configuração...");
+  try {
+    const response = await fetch("/api/initial-message", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensagem: value, ativo: true })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Não foi possível atualizar o JSON.");
+    initialMessageSavedValue = value;
+    setInitialMessageStatus("saved", "Salvo e publicado no JSON.");
+  } catch (error) {
+    setInitialMessageStatus("error", error.message || "Erro ao salvar. Tente novamente.");
+  }
 });
 document.querySelectorAll("[data-tab]").forEach((tab) => {
   tab.addEventListener("click", () => {
