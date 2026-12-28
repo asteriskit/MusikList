@@ -36,7 +36,7 @@ const el = {
   songForm: $("#song-form"), groupSelect: $("#song-group"), songTitle: $("#song-title"), songCredit: $("#song-credit"), songNotes: $("#song-notes"),
   songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
   songCount: $("#song-count"), importText: $("#repertoire-import"), importButton: $("#import-repertoire"), importFeedback: $("#import-feedback"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
-  preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"),
+  preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"), initialMessage: $("#initial-message"), initialMessageFeedback: $("#initial-message-feedback"),
   history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count"), backupExport: $("#backup-export"), backupImport: $("#backup-import"), backupFile: $("#backup-file"), backupFeedback: $("#backup-feedback")
 };
 
@@ -88,7 +88,12 @@ function restoreBackupPreview(backup) {
 }
 
 function allSongs() { return state.groups.flatMap((group) => group.songs); }
-function message() { return formatWhatsAppMessage(el.eventTitle.value, state.groups); }
+const INITIAL_MESSAGE_KEY = "musiklist.initial-message.v1";
+const initialMessageStorage = {
+  read() { return localStorage.getItem(INITIAL_MESSAGE_KEY) || ""; },
+  write(value) { localStorage.setItem(INITIAL_MESSAGE_KEY, value); }
+};
+function message() { return formatWhatsAppMessage(el.eventTitle.value, state.groups, initialMessageStorage.read()); }
 function empty(message) { const p = document.createElement("p"); p.className = "empty-state"; p.textContent = message; return p; }
 function iconButton(label, name, action, disabled = false) {
   const button = document.createElement("button"); button.type = "button"; button.className = "icon-button";
@@ -319,6 +324,18 @@ el.songForm.addEventListener("submit", (event) => {
 el.cancelEdit.addEventListener("click", resetSongForm);
 el.songTitle.addEventListener("input", updateUsage);
 el.eventTitle.addEventListener("input", render);
+el.initialMessage.value = initialMessageStorage.read();
+el.initialMessage.addEventListener("input", () => {
+  try { initialMessageStorage.write(el.initialMessage.value); el.initialMessageFeedback.textContent = "Mensagem inicial salva neste navegador."; render(); }
+  catch { el.initialMessageFeedback.textContent = "Não foi possível salvar a configuração neste navegador."; }
+});
+document.querySelectorAll("[data-tab]").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("is-active", item === tab));
+    $("#repertoire-tab").hidden = tab.dataset.tab !== "repertoire";
+    $("#message-settings-tab").hidden = tab.dataset.tab !== "message-settings";
+  });
+});
 el.save.addEventListener("click", () => {
   try {
     const repertoire = createRepertoire({ title: el.eventTitle.value, eventStartDate: el.eventStartDate.value, eventEndDate: el.eventEndDate.value, groups: state.groups });
