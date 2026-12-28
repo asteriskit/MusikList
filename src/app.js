@@ -38,7 +38,9 @@ const state = {
   repertoires: readInitialData(() => storage.readAll()),
   library: readInitialData(() => libraryStorage.read()),
   editingSongId: null,
-  editingGroupId: null
+  editingGroupId: null,
+  publishedEventIds: new Set(),
+  publicationLoaded: false
 };
 const $ = (selector) => document.querySelector(selector);
 const el = {
@@ -232,9 +234,89 @@ function renderHistory() {
       : startDate || "Data não informada";
     meta.textContent = dateLabel + " · " + total + " músicas";
     const details = document.createElement("div"); details.append(title, meta);
-    row.append(details, iconButton("×", "Excluir repertório", () => deleteRepertoire(item.id))); el.history.append(row);
+    const actions = document.createElement("div");
+    actions.className = "history-actions";
+    const published = state.publishedEventIds.has(String(item.id));
+    const publishButton = document.createElement("button");
+    publishButton.type = "button";
+    publishButton.className = "button " + (published ? "button-secondary" : "button-primary");
+    publishButton.textContent = published ? "Despublicar" : "Publicar";
+    publishButton.disabled = !state.publicationLoaded;
+    publishButton.addEventListener("click", () => published ? unpublishRepertoire(item) : publishRepertoire(item));
+    actions.append(publishButton);
+    if (published) {
+      const link = document.createElement("a");
+      link.className = "history-public-link";
+      link.href = "./evento.html?id=" + encodeURIComponent(item.id);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Abrir página pública ↗";
+      actions.append(link);
+    }
+    actions.append(iconButton("×", "Excluir repertório", () => deleteRepertoire(item.id)));
+    row.append(details, actions); el.history.append(row);
   });
 }
+
+async function loadPublicationStatus() {
+  try {
+    const response = await fetch("/api/events", { cache: "no-store", credentials: "same-origin" });
+    if (!response.ok) throw new Error("Não foi possível consultar os eventos publicados.");
+    const data = await response.json();
+    const events = Array.isArray(data) ? data : data.events;
+    if (!Array.isArray(events)) throw new Error("Resposta de eventos inválida.");
+    state.publishedEventIds = new Set(events.map(event => String(event.id)));
+    state.publicationLoaded = true;
+    renderHistory();
+  } catch (error) {
+    state.publicationLoaded = false;
+    el.saveFeedback.textContent = "Publicação indisponível: " + error.message;
+    renderHistory();
+  }
+}
+async function publishRepertoire(item) {
+  if (!confirm('Publicar "' + item.title + '" no site da Orquestra AHAVA?')) return;
+  const buttons = [...el.history.querySelectorAll("button")];
+  buttons.forEach(button => button.disabled = true);
+  try {
+    const response = await fetch("/api/events", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "publish", event: item })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Não foi possível publicar o repertório.");
+    state.publishedEventIds.add(String(item.id));
+    el.saveFeedback.textContent = "Repertório publicado na branch " + result.branch + ". O site será atualizado após o deploy.";
+    renderHistory();
+  } catch (error) {
+    el.saveFeedback.textContent = "Falha ao publicar: " + error.message;
+    renderHistory();
+  }
+}
+async function unpublishRepertoire(item) {
+  if (!confirm('Despublicar "' + item.title + '"? O repertório continuará salvo no histórico deste navegador.')) return;
+  const buttons = [...el.history.querySelectorAll("button")];
+  buttons.forEach(button => button.disabled = true);
+  try {
+    const response = await fetch("/api/events", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "unpublish", eventId: String(item.id) })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Não foi possível despublicar o repertório.");
+    state.publishedEventIds.delete(String(item.id));
+    el.saveFeedback.textContent = "Evento despublicado. O histórico local foi preservado; o site será atualizado após o deploy.";
+    renderHistory();
+  } catch (error) {
+    el.saveFeedback.textContent = "Falha ao despublicar: " + error.message;
+    renderHistory();
+  }
+}
+
 function deleteRepertoire(id) {
   const item = state.repertoires.find((entry) => entry.id === id);
   if (!item || !confirm('Excluir "' + item.title + '" do histórico?')) return;
@@ -408,6 +490,7 @@ el.saveInitialMessage.addEventListener("click", async () => {
   }
 });
 loadInitialMessageSettings();
+loadPublicationStatus();
 document.querySelectorAll("[data-tab]").forEach((tab) => {
   tab.addEventListener("click", () => {
     document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("is-active", item === tab));
