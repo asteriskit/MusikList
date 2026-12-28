@@ -55,7 +55,9 @@ export const auth = betterAuth({
     twoFactor({
       issuer: "MusikList",
       otpOptions: {
-        period: 300,
+        period: 5,
+        storeOTP: "hashed",
+        allowedAttempts: 5,
         async sendOTP({ user, otp }) {
           await sendAuthEmail({
             to: user.email,
