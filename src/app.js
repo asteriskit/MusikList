@@ -46,7 +46,7 @@ const el = {
   songForm: $("#song-form"), groupSelect: $("#song-group"), songTitle: $("#song-title"), songCredit: $("#song-credit"), songNotes: $("#song-notes"),
   songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
   songCount: $("#song-count"), importText: $("#repertoire-import"), importButton: $("#import-repertoire"), importFeedback: $("#import-feedback"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
-  preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"), initialMessage: $("#initial-message"), initialMessageFeedback: $("#initial-message-feedback"), saveInitialMessage: $("#save-initial-message"),
+  preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"), initialHeader: $("#initial-header"), initialTitle: $("#initial-title"), initialDescription: $("#initial-description"), initialMessageFeedback: $("#initial-message-feedback"), saveInitialMessage: $("#save-initial-message"),
   history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count"), backupExport: $("#backup-export"), backupImport: $("#backup-import"), backupFile: $("#backup-file"), backupFeedback: $("#backup-feedback")
 };
 
@@ -98,12 +98,7 @@ function restoreBackupPreview(backup) {
 }
 
 function allSongs() { return state.groups.flatMap((group) => group.songs); }
-const INITIAL_MESSAGE_KEY = "musiklist.initial-message.v1";
-const initialMessageStorage = {
-  read() { return localStorage.getItem(INITIAL_MESSAGE_KEY) || ""; },
-  write(value) { localStorage.setItem(INITIAL_MESSAGE_KEY, value); }
-};
-function message() { return formatWhatsAppMessage(el.eventTitle.value, state.groups, initialMessageStorage.read()); }
+function message() { return formatWhatsAppMessage(el.eventTitle.value, state.groups, ""); }
 function empty(message) { const p = document.createElement("p"); p.className = "empty-state"; p.textContent = message; return p; }
 function iconButton(label, name, action, disabled = false) {
   const button = document.createElement("button"); button.type = "button"; button.className = "icon-button";
@@ -334,40 +329,50 @@ el.songForm.addEventListener("submit", (event) => {
 el.cancelEdit.addEventListener("click", resetSongForm);
 el.songTitle.addEventListener("input", updateUsage);
 el.eventTitle.addEventListener("input", render);
-el.initialMessage.value = initialMessageStorage.read();
-let initialMessageSavedValue = el.initialMessage.value;
 function setInitialMessageStatus(status, message) {
   el.initialMessageFeedback.dataset.status = status;
   el.initialMessageFeedback.textContent = message;
   el.saveInitialMessage.disabled = status === "saving";
   el.saveInitialMessage.textContent = status === "saving" ? "Salvando..." : "Salvar / Atualizar mensagem";
 }
-el.initialMessage.addEventListener("input", () => {
+async function loadInitialMessageSettings() {
   try {
-    initialMessageStorage.write(el.initialMessage.value);
-    setInitialMessageStatus("dirty", "Não salvo no JSON. Alterações mantidas como rascunho neste navegador.");
-    render();
+    const response = await fetch("./initial-message.json", { cache: "no-store" });
+    if (!response.ok) return;
+    const data = await response.json();
+    el.initialHeader.value = data.cabecalho || "";
+    el.initialTitle.value = data.titulo || "";
+    el.initialDescription.value = data.descricao || "";
+    setInitialMessageStatus("saved", "Configuração publicada carregada.");
   } catch {
-    setInitialMessageStatus("error", "Não foi possível salvar o rascunho neste navegador.");
+    setInitialMessageStatus("error", "Não foi possível carregar a configuração publicada.");
   }
+}
+[el.initialHeader, el.initialTitle, el.initialDescription].forEach((field) => {
+  field.addEventListener("input", () => setInitialMessageStatus("dirty", "Alterações ainda não publicadas."));
 });
 el.saveInitialMessage.addEventListener("click", async () => {
-  const value = el.initialMessage.value;
-  setInitialMessageStatus("saving", "Salvando configuração...");
+  const payload = {
+    cabecalho: el.initialHeader.value.trim(),
+    titulo: el.initialTitle.value.trim(),
+    descricao: el.initialDescription.value.trim(),
+    ativo: true
+  };
+  setInitialMessageStatus("saving", "Publicando mensagem da página inicial...");
   try {
     const response = await fetch("/api/initial-message", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mensagem: value, ativo: true })
+      body: JSON.stringify(payload)
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "Não foi possível atualizar o JSON.");
-    initialMessageSavedValue = value;
-    setInitialMessageStatus("saved", "Salvo e publicado no JSON.");
+    setInitialMessageStatus("saved", "Mensagem da página inicial publicada.");
   } catch (error) {
-    setInitialMessageStatus("error", error.message || "Erro ao salvar. Tente novamente.");
+    setInitialMessageStatus("error", error.message || "Erro ao publicar. Tente novamente.");
   }
 });
+loadInitialMessageSettings();
 document.querySelectorAll("[data-tab]").forEach((tab) => {
   tab.addEventListener("click", () => {
     document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("is-active", item === tab));
