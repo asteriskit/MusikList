@@ -24,6 +24,12 @@
         <label class="field">Senha<input name="password" type="password" autocomplete="current-password" required></label>
         <button class="button button-primary" type="submit">Entrar</button>
       </form>
+      <p class="login-switch" id="forgot-password-wrap"><button id="forgot-password-open" type="button">Esqueci minha senha</button></p>
+      <form id="reset-request-form" class="login-form" hidden>
+        <label class="field">E-mail<input name="email" type="email" autocomplete="email" required></label>
+        <button class="button button-primary" type="submit">Enviar link de redefinição</button>
+        <p class="login-switch"><button id="reset-request-back" type="button">Voltar ao login</button></p>
+      </form>
       <form id="signup-form" class="login-form" hidden>
         <label class="field">Nome<input name="name" type="text" autocomplete="name" required></label>
         <label class="field">E-mail<input name="email" type="email" autocomplete="email" required></label>
@@ -34,26 +40,5 @@
       <p class="login-switch"><button id="login-switch" type="button">Primeiro acesso? Criar conta</button></p>
     </section>
   </main>
-  <script>
-    (() => {
-      const login = document.querySelector("#login-form");
-      const signup = document.querySelector("#signup-form");
-      const button = document.querySelector("#login-switch");
-      const title = document.querySelector("#login-title");
-      const description = document.querySelector("#login-description");
-      const feedback = document.querySelector("#login-feedback");
-      button.addEventListener("click", () => {
-        const enabled = login.hidden === false;
-        login.hidden = enabled;
-        signup.hidden = !enabled;
-        title.textContent = enabled ? "Criar conta" : "Acesso administrativo";
-        description.textContent = enabled
-          ? "Crie sua conta. O acesso administrativo será liberado separadamente."
-          : "Entre com seu e-mail e senha para acessar a administração.";
-        button.textContent = enabled ? "Já tenho uma conta. Entrar" : "Primeiro acesso? Criar conta";
-        feedback.textContent = "";
-      });
-    })();
-  </script>
 </body>
 </html>
