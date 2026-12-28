@@ -1,5 +1,4 @@
-import { neon } from "@neondatabase/serverless";
-import { auth } from "../../src/server/auth.js";
+import { auth, pool } from "../../src/server/auth.js";
 
 function toHeaders(source) {
   const headers = new Headers();
@@ -17,9 +16,6 @@ export default async function handler(request, response) {
     return response.status(405).json({ error: "Method not allowed" });
   }
 
-  const databaseUrl = process.env.DATABASE_URL_TEST || process.env.DATABASE_URL_AUTH;
-  if (!databaseUrl) return response.status(503).json({ error: "Database is not configured." });
-
   try {
     const session = await auth.api.getSession({ headers: toHeaders(request.headers) });
     if (!session?.user) return response.status(401).json({ error: "Authentication required" });
@@ -27,14 +23,13 @@ export default async function handler(request, response) {
       return response.status(403).json({ error: "Two-factor authentication is not enabled for this account." });
     }
 
-    const sql = neon(databaseUrl);
-    const [access] = await sql`
-      SELECT EXISTS (
-        SELECT 1 FROM public.app_admins
-        WHERE user_id = ${session.user.id} AND is_active = TRUE
-      ) AS is_admin
-    `;
-    if (!access?.is_admin) return response.status(403).json({ error: "Administrative access not granted" });
+    const access = await pool.query(
+      "SELECT EXISTS (SELECT 1 FROM public.app_admins WHERE user_id = $1 AND is_active = TRUE) AS is_admin",
+      [session.user.id]
+    );
+    if (!access.rows[0]?.is_admin) {
+      return response.status(403).json({ error: "Administrative access not granted" });
+    }
 
     return response.status(200).json({
       isAdmin: true,
