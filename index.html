@@ -120,20 +120,17 @@
         const response = await fetch("./initial-message.json", { cache: "no-store" });
         if (!response.ok) return;
         const config = await response.json();
-        if (config.ativo !== true || typeof config.mensagem !== "string") return;
-        const blocks = config.mensagem.trim().split(/\\n\\s*\\n/).map(block =>
-          block.split("\\n").filter(line => !/^={3,}$/.test(line.trim())).join("\\n").trim()
-        ).filter(Boolean);
-        if (blocks[0]) document.querySelector("#hero-eyebrow").textContent = blocks[0];
-        if (blocks[1]) {
+        if (config.ativo !== true) return;
+        if (typeof config.cabecalho === "string") document.querySelector("#hero-eyebrow").textContent = config.cabecalho;
+        if (typeof config.titulo === "string") {
           const title = document.querySelector("#hero-title");
           title.replaceChildren();
-          blocks[1].split("\\n").forEach((line, index) => {
+          config.titulo.split("\\n").forEach((line, index) => {
             if (index) title.append(document.createElement("br"));
             title.append(document.createTextNode(line));
           });
         }
-        if (blocks[2]) document.querySelector("#hero-copy").textContent = blocks.slice(2).join(" ");
+        if (typeof config.descricao === "string") document.querySelector("#hero-copy").textContent = config.descricao;
       } catch (error) {
         console.warn("Não foi possível carregar a mensagem inicial publicada.", error);
       }
