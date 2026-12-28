@@ -68,9 +68,10 @@ async function createInstallationToken() {
   return payload.token;
 }
 
-export async function publishInitialMessage({ mensagem, ativo }) {
-  if (typeof mensagem !== "string" || mensagem.length > 5000) {
-    throw new Error("A mensagem deve ser um texto de até 5.000 caracteres.");
+export async function publishInitialMessage({ cabecalho, titulo, descricao, ativo }) {
+  const fields = { cabecalho, titulo, descricao };
+  if (Object.values(fields).some((value) => typeof value !== "string" || value.length > 1000)) {
+    throw new Error("Cabeçalho, título e descrição devem ser textos de até 1.000 caracteres cada.");
   }
   if (typeof ativo !== "boolean") {
     throw new Error("O campo ativo deve ser booleano.");
@@ -108,7 +109,9 @@ export async function publishInitialMessage({ mensagem, ativo }) {
   }
 
   const document = {
-    mensagem: mensagem.trim(),
+    cabecalho: cabecalho.trim(),
+    titulo: titulo.trim(),
+    descricao: descricao.trim(),
     ativo,
     atualizadoEm: new Date().toISOString()
   };
