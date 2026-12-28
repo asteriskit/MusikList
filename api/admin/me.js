@@ -18,6 +18,12 @@ export default async function handler(request, response) {
 
   try {
     const session = await auth.api.getSession({ headers: toHeaders(request.headers) });
+    console.info("[admin/me] session check", {
+      cookiePresent: Boolean(request.headers.cookie),
+      sessionFound: Boolean(session),
+      userFound: Boolean(session?.user),
+      twoFactorEnabled: session?.user?.twoFactorEnabled === true
+    });
     if (!session?.user) return response.status(401).json({ error: "Authentication required" });
     if (session.user.twoFactorEnabled !== true) {
       return response.status(403).json({ error: "Two-factor authentication is not enabled for this account." });
