@@ -46,7 +46,7 @@ const el = {
   songForm: $("#song-form"), groupSelect: $("#song-group"), songTitle: $("#song-title"), songCredit: $("#song-credit"), songNotes: $("#song-notes"),
   songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
   songCount: $("#song-count"), importText: $("#repertoire-import"), importButton: $("#import-repertoire"), importFeedback: $("#import-feedback"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
-  preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"), initialHeader: $("#initial-header"), initialTitle: $("#initial-title"), initialDescription: $("#initial-description"), initialMessageFeedback: $("#initial-message-feedback"), saveInitialMessage: $("#save-initial-message"), heroPreviewFrame: $("#hero-preview-frame"), refreshHeroPreview: $("#refresh-hero-preview"),
+  preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"), initialHeader: $("#initial-header"), initialTitle: $("#initial-title"), initialDescription: $("#initial-description"), heroColorBackground: $("#hero-color-background"), heroColorEyebrow: $("#hero-color-eyebrow"), heroColorTitle: $("#hero-color-title"), heroColorDescription: $("#hero-color-description"), heroColorAccent: $("#hero-color-accent"), initialMessageFeedback: $("#initial-message-feedback"), saveInitialMessage: $("#save-initial-message"), heroPreviewFrame: $("#hero-preview-frame"), refreshHeroPreview: $("#refresh-hero-preview"),
   history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count"), backupExport: $("#backup-export"), backupImport: $("#backup-import"), backupFile: $("#backup-file"), backupFeedback: $("#backup-feedback")
 };
 
@@ -333,16 +333,20 @@ function initialHeroPayload() {
   return {
     cabecalho: el.initialHeader.value,
     titulo: el.initialTitle.value,
-    descricao: el.initialDescription.value
+    descricao: el.initialDescription.value,
+    cores: {
+      fundo: el.heroColorBackground.value,
+      cabecalho: el.heroColorEyebrow.value,
+      titulo: el.heroColorTitle.value,
+      descricao: el.heroColorDescription.value,
+      detalhe: el.heroColorAccent.value
+    }
   };
 }
 function refreshHeroPreview() {
   const frame = el.heroPreviewFrame;
   if (!frame?.contentWindow) return;
-  frame.contentWindow.postMessage({
-    type: "orquestraahava:hero-preview",
-    payload: initialHeroPayload()
-  }, location.origin);
+  frame.contentWindow.postMessage({ type: "orquestraahava:hero-preview", payload: initialHeroPayload() }, location.origin);
 }
 function setInitialMessageStatus(status, message) {
   el.initialMessageFeedback.dataset.status = status;
@@ -352,24 +356,31 @@ function setInitialMessageStatus(status, message) {
 }
 async function loadInitialMessageSettings() {
   try {
-    const response = await fetch("./initial-message.json", { cache: "no-store" });
+    let response = await fetch("/api/initial-message", { cache: "no-store" });
+    if (!response.ok) response = await fetch("./initial-message.json?v=" + Date.now(), { cache: "no-store" });
     if (!response.ok) throw new Error("Não foi possível ler o conteúdo publicado.");
     const data = await response.json();
     el.initialHeader.value = data.cabecalho || "";
     el.initialTitle.value = data.titulo || "";
     el.initialDescription.value = data.descricao || "";
-    setInitialMessageStatus("saved", "Conteúdo publicado carregado. Edite e confira a prévia.");
+    const colors = data.cores || {};
+    const defaults = { fundo: "#102d25", cabecalho: "#d7bd83", titulo: "#ffffff", descricao: "#d5dfd8", detalhe: "#c7a96b" };
+    el.heroColorBackground.value = colors.fundo || defaults.fundo;
+    el.heroColorEyebrow.value = colors.cabecalho || defaults.cabecalho;
+    el.heroColorTitle.value = colors.titulo || defaults.titulo;
+    el.heroColorDescription.value = colors.descricao || defaults.descricao;
+    el.heroColorAccent.value = colors.detalhe || defaults.detalhe;
+    setInitialMessageStatus("saved", "Configuração publicada carregada. Edite e confira a prévia.");
     refreshHeroPreview();
   } catch (error) {
     setInitialMessageStatus("error", error.message || "Não foi possível carregar a configuração publicada.");
   }
 }
-[el.initialHeader, el.initialTitle, el.initialDescription].forEach((field) => {
-  field.addEventListener("input", () => {
-    setInitialMessageStatus("dirty", "Prévia atualizada. Ainda não foi publicado.");
-    refreshHeroPreview();
-  });
-});
+const heroFields = [el.initialHeader, el.initialTitle, el.initialDescription, el.heroColorBackground, el.heroColorEyebrow, el.heroColorTitle, el.heroColorDescription, el.heroColorAccent];
+heroFields.forEach((field) => field.addEventListener("input", () => {
+  setInitialMessageStatus("dirty", "Prévia atualizada. Ainda não foi publicado.");
+  refreshHeroPreview();
+}));
 el.heroPreviewFrame?.addEventListener("load", refreshHeroPreview);
 el.refreshHeroPreview?.addEventListener("click", () => {
   refreshHeroPreview();
@@ -381,7 +392,7 @@ el.saveInitialMessage.addEventListener("click", async () => {
     setInitialMessageStatus("error", "Preencha o título e a descrição antes de publicar.");
     return;
   }
-  if (!confirm("Publicar este conteúdo na página inicial? A versão atual será substituída.")) return;
+  if (!confirm("Publicar este conteúdo e estas cores na página inicial? A versão atual será substituída.")) return;
   setInitialMessageStatus("saving", "Publicando na página inicial...");
   try {
     const response = await fetch("/api/initial-message", {
@@ -391,7 +402,7 @@ el.saveInitialMessage.addEventListener("click", async () => {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "Não foi possível publicar o conteúdo.");
-    setInitialMessageStatus("saved", "Publicado na branch de Preview. Aguarde o novo deploy para ver no endereço público de Preview.");
+    setInitialMessageStatus("saved", "Publicado. A página inicial já pode consultar a nova versão; atualize-a para conferir.");
   } catch (error) {
     setInitialMessageStatus("error", error.message || "Erro ao publicar. Tente novamente.");
   }
