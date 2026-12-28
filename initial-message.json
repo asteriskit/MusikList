@@ -2,6 +2,13 @@
   "cabecalho": "Ministério . Comunhão . Música",
   "titulo": "Auto de Páscoa 2027 \nA Palavra",
   "descricao": "Já começamos os preparativos para o auto de páscoa deste ano, fique atento as comunicações nos grupo. Participe!!!",
+  "cores": {
+    "fundo": "#3c7b90",
+    "cabecalho": "#d7bd83",
+    "titulo": "#ffffff",
+    "descricao": "#d5dfd8",
+    "detalhe": "#c7a96b"
+  },
   "ativo": true,
-  "atualizadoEm": "2026-12-28T19:32:04.826Z"
+  "atualizadoEm": "2026-12-28T20:24:19.485Z"
 }
