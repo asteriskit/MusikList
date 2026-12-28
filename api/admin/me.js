@@ -12,14 +12,15 @@ export default async function handler(request, response) {
   if (!token) return response.status(401).json({ error: "Authentication required" });
 
   const jwksUrl = process.env.NEON_AUTH_JWKS_URL;
+  const authBaseUrl = process.env.NEON_AUTH_BASE_URL;
   const databaseUrl = process.env.DATABASE_URL_TEST;
-  if (!jwksUrl || !databaseUrl) {
-    return response.status(503).json({ error: "NEON_AUTH_JWKS_URL e DATABASE_URL_TEST precisam estar configuradas no Preview." });
+  if (!jwksUrl || !authBaseUrl || !databaseUrl) {
+    return response.status(503).json({ error: "NEON_AUTH_BASE_URL, NEON_AUTH_JWKS_URL e DATABASE_URL_TEST precisam estar configuradas no Preview." });
   }
 
   try {
     const jwks = createRemoteJWKSet(new URL(jwksUrl));
-    const { payload } = await jwtVerify(token, jwks);
+    const { payload } = await jwtVerify(token, jwks, { issuer: authBaseUrl });
     if (typeof payload.sub !== "string" || !payload.sub) {
       return response.status(401).json({ error: "Invalid user identity" });
     }
