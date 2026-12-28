@@ -50,7 +50,9 @@ export default async function handler(request, response) {
     }
 
     const result = await publishInitialMessage({
-      mensagem: body.mensagem,
+      cabecalho: body.cabecalho,
+      titulo: body.titulo,
+      descricao: body.descricao,
       ativo: body.ativo
     });
 
