@@ -46,7 +46,7 @@ const el = {
   songForm: $("#song-form"), groupSelect: $("#song-group"), songTitle: $("#song-title"), songCredit: $("#song-credit"), songNotes: $("#song-notes"),
   songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
   songCount: $("#song-count"), importText: $("#repertoire-import"), importButton: $("#import-repertoire"), importFeedback: $("#import-feedback"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
-  preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"), initialHeader: $("#initial-header"), initialTitle: $("#initial-title"), initialDescription: $("#initial-description"), initialMessageFeedback: $("#initial-message-feedback"), saveInitialMessage: $("#save-initial-message"),
+  preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"), initialHeader: $("#initial-header"), initialTitle: $("#initial-title"), initialDescription: $("#initial-description"), initialMessageFeedback: $("#initial-message-feedback"), saveInitialMessage: $("#save-initial-message"), heroPreviewFrame: $("#hero-preview-frame"), refreshHeroPreview: $("#refresh-hero-preview"),
   history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count"), backupExport: $("#backup-export"), backupImport: $("#backup-import"), backupFile: $("#backup-file"), backupFeedback: $("#backup-feedback")
 };
 
@@ -329,36 +329,60 @@ el.songForm.addEventListener("submit", (event) => {
 el.cancelEdit.addEventListener("click", resetSongForm);
 el.songTitle.addEventListener("input", updateUsage);
 el.eventTitle.addEventListener("input", render);
+function initialHeroPayload() {
+  return {
+    cabecalho: el.initialHeader.value,
+    titulo: el.initialTitle.value,
+    descricao: el.initialDescription.value
+  };
+}
+function refreshHeroPreview() {
+  const frame = el.heroPreviewFrame;
+  if (!frame?.contentWindow) return;
+  frame.contentWindow.postMessage({
+    type: "orquestraahava:hero-preview",
+    payload: initialHeroPayload()
+  }, location.origin);
+}
 function setInitialMessageStatus(status, message) {
   el.initialMessageFeedback.dataset.status = status;
   el.initialMessageFeedback.textContent = message;
   el.saveInitialMessage.disabled = status === "saving";
-  el.saveInitialMessage.textContent = status === "saving" ? "Salvando..." : "Salvar / Atualizar mensagem";
+  el.saveInitialMessage.textContent = status === "saving" ? "Publicando..." : "Publicar na página inicial";
 }
 async function loadInitialMessageSettings() {
   try {
     const response = await fetch("./initial-message.json", { cache: "no-store" });
-    if (!response.ok) return;
+    if (!response.ok) throw new Error("Não foi possível ler o conteúdo publicado.");
     const data = await response.json();
     el.initialHeader.value = data.cabecalho || "";
     el.initialTitle.value = data.titulo || "";
     el.initialDescription.value = data.descricao || "";
-    setInitialMessageStatus("saved", "Configuração publicada carregada.");
-  } catch {
-    setInitialMessageStatus("error", "Não foi possível carregar a configuração publicada.");
+    setInitialMessageStatus("saved", "Conteúdo publicado carregado. Edite e confira a prévia.");
+    refreshHeroPreview();
+  } catch (error) {
+    setInitialMessageStatus("error", error.message || "Não foi possível carregar a configuração publicada.");
   }
 }
 [el.initialHeader, el.initialTitle, el.initialDescription].forEach((field) => {
-  field.addEventListener("input", () => setInitialMessageStatus("dirty", "Alterações ainda não publicadas."));
+  field.addEventListener("input", () => {
+    setInitialMessageStatus("dirty", "Prévia atualizada. Ainda não foi publicado.");
+    refreshHeroPreview();
+  });
+});
+el.heroPreviewFrame?.addEventListener("load", refreshHeroPreview);
+el.refreshHeroPreview?.addEventListener("click", () => {
+  refreshHeroPreview();
+  setInitialMessageStatus("dirty", "Prévia atualizada. Ainda não foi publicado.");
 });
 el.saveInitialMessage.addEventListener("click", async () => {
-  const payload = {
-    cabecalho: el.initialHeader.value.trim(),
-    titulo: el.initialTitle.value.trim(),
-    descricao: el.initialDescription.value.trim(),
-    ativo: true
-  };
-  setInitialMessageStatus("saving", "Publicando mensagem da página inicial...");
+  const payload = { ...initialHeroPayload(), ativo: true };
+  if (!payload.titulo.trim() || !payload.descricao.trim()) {
+    setInitialMessageStatus("error", "Preencha o título e a descrição antes de publicar.");
+    return;
+  }
+  if (!confirm("Publicar este conteúdo na página inicial? A versão atual será substituída.")) return;
+  setInitialMessageStatus("saving", "Publicando na página inicial...");
   try {
     const response = await fetch("/api/initial-message", {
       method: "POST",
@@ -366,8 +390,8 @@ el.saveInitialMessage.addEventListener("click", async () => {
       body: JSON.stringify(payload)
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || "Não foi possível atualizar o JSON.");
-    setInitialMessageStatus("saved", "Mensagem da página inicial publicada.");
+    if (!response.ok) throw new Error(result.error || "Não foi possível publicar o conteúdo.");
+    setInitialMessageStatus("saved", "Publicado na branch de Preview. Aguarde o novo deploy para ver no endereço público de Preview.");
   } catch (error) {
     setInitialMessageStatus("error", error.message || "Erro ao publicar. Tente novamente.");
   }
