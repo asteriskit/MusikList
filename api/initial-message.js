@@ -1,5 +1,5 @@
 import { auth, pool } from "../src/server/auth.js";
-import { publishInitialMessage } from "../src/server/github-app.js";
+import { getInitialMessage, publishInitialMessage } from "../src/server/github-app.js";
 
 function toHeaders(source) {
   const headers = new Headers();
@@ -13,19 +13,22 @@ function toHeaders(source) {
 export default async function handler(request, response) {
   response.setHeader("Cache-Control", "no-store");
 
-  if (request.method !== "POST") {
-    response.setHeader("Allow", "POST");
+  if (!["GET", "POST"].includes(request.method)) {
+    response.setHeader("Allow", "GET, POST");
     return response.status(405).json({ error: "Method not allowed" });
   }
 
-  const host = request.headers.host;
-  const requestOrigin = new URL(request.url, `https://${host || "localhost"}`).origin;
-  const origin = request.headers.origin;
-  if (!host || (origin && origin !== requestOrigin)) {
-    return response.status(403).json({ error: "Origem da solicitação não autorizada." });
-  }
-
   try {
+    if (request.method === "GET") {
+      const config = await getInitialMessage();
+      return response.status(200).json(config);
+    }
+    const host = request.headers.host;
+    const requestOrigin = new URL(request.url, `https://${host || "localhost"}`).origin;
+    const origin = request.headers.origin;
+    if (!host || (origin && origin !== requestOrigin)) {
+      return response.status(403).json({ error: "Origem da solicitação não autorizada." });
+    }
     const session = await auth.api.getSession({ headers: toHeaders(request.headers) });
     if (!session?.user) return response.status(401).json({ error: "Autenticação necessária." });
     if (session.user.twoFactorEnabled !== true) {
@@ -53,7 +56,8 @@ export default async function handler(request, response) {
       cabecalho: body.cabecalho,
       titulo: body.titulo,
       descricao: body.descricao,
-      ativo: body.ativo
+      ativo: body.ativo,
+      cores: body.cores
     });
 
     return response.status(200).json({
