@@ -250,7 +250,7 @@ export default async function handler(request, response) {
   } catch (error) {
     const status = Number.isInteger(error?.status) && error.status >= 400 && error.status < 600
       ? error.status : 503;
-    console.error("[repertoires] request failed", { status, name: error?.name || "UnknownError", code: error?.code || "NO_CODE" });
+    console.error("[repertoires] request failed", { status, name: error?.name || "UnknownError", code: error?.code || "NO_CODE", table: error?.table || null, constraint: error?.constraint || null, column: error?.column || null });
     return response.status(status).json({
       error: status === 503 ? "Não foi possível acessar os repertórios no banco de dados." : error.message
     });
