@@ -217,6 +217,16 @@ export default async function handler(request, response) {
       });
       return response.status(200).json({ ok: true, imported });
     }
+    if (body.action === "replace") {
+      if (!Array.isArray(body.repertoires) || body.repertoires.length > 500) {
+        return response.status(400).json({ error: "Lista de repertórios inválida ou acima do limite." });
+      }
+      await withTransaction(async client => {
+        await client.query("DELETE FROM public.events");
+        for (const item of body.repertoires) await writeRepertoire(client, item, true);
+      });
+      return response.status(200).json({ ok: true, replaced: body.repertoires.length });
+    }
     if (body.action === "delete") {
       if (!UUID_RE.test(String(body.id || ""))) return response.status(400).json({ error: "Identificador inválido." });
       const result = await pool.query("DELETE FROM public.events WHERE id = $1", [body.id]);
