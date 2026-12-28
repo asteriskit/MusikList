@@ -34,7 +34,6 @@ function showSignup(enabled) {
   switchButton.textContent = enabled ? "Já tenho uma conta. Entrar" : "Primeiro acesso? Criar conta";
   feedback.textContent = "";
 }
-switchButton.addEventListener("click", () => showSignup(loginForm.hidden));
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
