@@ -6,8 +6,10 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.2",
-    "jose": "^6.1.0"
+    "jose": "^6.1.0",
+    "better-auth": "^1.7.12",
+    "pg": "^8.16.3",
+    "kysely": "^0.28.2"
   },
   "scripts": {
     "test": "node --test"
