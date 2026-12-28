@@ -7,11 +7,27 @@
   <meta name="description" content="Organize repertórios musicais por momentos e compartilhe no WhatsApp.">
   <title>MusikList — Administração</title>
   <link rel="stylesheet" href="./styles.css">
-  <style>.auth-pending body{visibility:hidden}</style>
+  <style>
+    .auth-pending body > *:not(#auth-loading){visibility:hidden}
+    #auth-loading{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px system-ui;color:#252525}
+    .auth-pending #auth-loading{display:flex}
+    #auth-loading a{display:none;margin-top:16px;color:#2457a6}
+    #auth-loading.auth-error a{display:block}
+  </style>
+  <script>
+    window.setTimeout(() => {
+      if (!document.documentElement.classList.contains("auth-pending")) return;
+      const status = document.querySelector("#auth-loading");
+      if (!status) return;
+      status.classList.add("auth-error");
+      status.querySelector("[data-message]").textContent = "Não foi possível validar sua sessão. Acesse novamente pelo login administrativo.";
+    }, 10000);
+  </script>
   <script type="importmap">{"imports":{"@neon/auth":"https://esm.sh/@neon/auth@0.9.0?bundle"}}</script>
   <script type="module" src="./src/app.js"></script>
 </head>
 <body>
+<div id="auth-loading"><div><p data-message>Validando acesso administrativo…</p><a href="./login.html">Ir para o login</a></div></div>
 <header class="app-header"><a class="brand" href="./"><span class="brand-mark">M</span><span>MusikList</span></a><div class="admin-account"><span id="admin-user-email" class="header-caption"></span><button id="admin-sign-out" class="button button-secondary" type="button">Sair</button></div></header>
 <main class="page-shell">
   <section class="page-intro"><p class="eyebrow">ORGANIZAÇÃO MUSICAL</p><h1>Monte seu repertório.</h1><p>Organize as músicas por momentos, cenas ou atos e compartilhe no WhatsApp.</p></section>
