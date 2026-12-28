@@ -30,11 +30,17 @@ export function createRepertoireStorage(storage = globalThis.localStorage) {
     return repertoires;
   }
 
+  function replaceAll(repertoires) {
+    if (!Array.isArray(repertoires)) throw new Error("Histórico inválido.");
+    storage.setItem(STORAGE_KEY, JSON.stringify(repertoires));
+    return repertoires;
+  }
+
   function remove(repertoireId) {
     const repertoires = readAll().filter((item) => item.id !== repertoireId);
     storage.setItem(STORAGE_KEY, JSON.stringify(repertoires));
     return repertoires;
   }
 
-  return { readAll, save, remove };
+  return { readAll, save, remove, replaceAll };
 }
