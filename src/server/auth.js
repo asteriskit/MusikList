@@ -18,11 +18,19 @@ export const pool = new Pool({
   connectionTimeoutMillis: 10000
 });
 
+const trustedOrigins = [process.env.BETTER_AUTH_URL];
+
+// Preview deployments receive unique Vercel hostnames. Trust only this project's
+// deployment host pattern, and only in Preview; production stays exact-origin.
+if (process.env.VERCEL_ENV === "preview") {
+  trustedOrigins.push("https://musiklist-*-denisdmms-projects.vercel.app");
+}
+
 export const auth = betterAuth({
   appName: "MusikList",
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: [process.env.BETTER_AUTH_URL],
+  trustedOrigins,
   database: {
     dialect: new PostgresDialect({ pool }),
     type: "postgres",
