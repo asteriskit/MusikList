@@ -82,33 +82,6 @@ async function importBackup(file) {
     state.repertoires = result.repertoires;
     state.library = result.library;
     render();
-el.save.disabled = true;
-async function loadRepertoires() {
-  try {
-    const localItems = storage.readAll();
-    let remoteItems = await listRepertoires();
-    const remoteIds = new Set(remoteItems.map(item => String(item.id)));
-    const legacyItems = localItems.filter(item => !remoteIds.has(String(item.id)));
-    if (legacyItems.length) {
-      await syncRepertoires(legacyItems);
-      remoteItems = await listRepertoires();
-    }
-    state.repertoires = remoteItems;
-    storage.replaceAll(remoteItems);
-    state.repertoiresLoaded = true;
-    el.save.disabled = false;
-    el.saveFeedback.textContent = legacyItems.length
-      ? legacyItems.length + " repertório(s) local(is) migrado(s) para o Neon. Histórico sincronizado."
-      : "Histórico sincronizado com o Neon.";
-    renderHistory();
-  } catch (error) {
-    state.repertoiresLoaded = false;
-    el.save.disabled = true;
-    el.saveFeedback.textContent = "Banco de dados indisponível. Nenhuma alteração foi gravada. " + error.message;
-    renderHistory();
-  }
-}
-loadRepertoires();
     el.backupFeedback.textContent = "Restauração concluída. Cópia anterior preservada: " + result.backupKey;
   } catch (error) {
     el.backupFeedback.textContent = "Restauração cancelada: " + error.message;
@@ -569,3 +542,30 @@ el.backupExport.addEventListener("click", downloadBackup);
 el.backupImport.addEventListener("click", () => el.backupFile.click());
 el.backupFile.addEventListener("change", () => importBackup(el.backupFile.files[0]));
 render();
+el.save.disabled = true;
+async function loadRepertoires() {
+  try {
+    const localItems = storage.readAll();
+    let remoteItems = await listRepertoires();
+    const remoteIds = new Set(remoteItems.map(item => String(item.id)));
+    const legacyItems = localItems.filter(item => !remoteIds.has(String(item.id)));
+    if (legacyItems.length) {
+      await syncRepertoires(legacyItems);
+      remoteItems = await listRepertoires();
+    }
+    state.repertoires = remoteItems;
+    storage.replaceAll(remoteItems);
+    state.repertoiresLoaded = true;
+    el.save.disabled = false;
+    el.saveFeedback.textContent = legacyItems.length
+      ? legacyItems.length + " repertório(s) local(is) migrado(s) para o Neon. Histórico sincronizado."
+      : "Histórico sincronizado com o Neon.";
+    renderHistory();
+  } catch (error) {
+    state.repertoiresLoaded = false;
+    el.save.disabled = true;
+    el.saveFeedback.textContent = "Banco de dados indisponível. Nenhuma alteração foi gravada. " + error.message;
+    renderHistory();
+  }
+}
+loadRepertoires();
