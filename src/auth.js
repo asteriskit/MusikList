@@ -44,7 +44,7 @@ export async function requireAdmin() {
   const session = sessionResult?.data?.session;
   if (!session) {
     window.location.replace("./login.html");
-    return;
+    return false;
   }
 
   const response = await checkAdmin();
@@ -54,7 +54,7 @@ export async function requireAdmin() {
   }
   if (response.status === 403) {
     window.location.replace("./login.html?error=not-admin");
-    return;
+    return false;
   }
   if (!response.ok) {
     const detail = await response.json().catch(() => ({}));
@@ -66,4 +66,5 @@ export async function requireAdmin() {
     throw new Error(message.textContent);
   }
   window.adminSession = sessionResult.data;
+  return true;
 }
