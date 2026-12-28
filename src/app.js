@@ -1,6 +1,6 @@
 import { createGroup, createRepertoire, createSong, findSimilarSongUsage, findSongUsage, formatWhatsAppMessage, isCompleteSong, parseRepertoireText } from "./domain/repertoire.js";
 import { createRepertoireStorage } from "./services/repertoire-storage.js";
-import { listRepertoires, saveRepertoire, syncRepertoires, deleteRepertoire as deleteRemoteRepertoire } from "./services/repertoire-api.js";
+import { listRepertoires, saveRepertoire, syncRepertoires, replaceRepertoires, deleteRepertoire as deleteRemoteRepertoire } from "./services/repertoire-api.js";
 import { createBackup, restoreBackup } from "./services/backup.js";
 import { requireAdmin, signOut } from "./auth.js";
 
@@ -81,8 +81,13 @@ async function importBackup(file) {
     const result = restoreBackup(backup);
     state.repertoires = result.repertoires;
     state.library = result.library;
+    if (state.repertoiresLoaded) {
+      await replaceRepertoires(result.repertoires);
+      state.repertoires = await listRepertoires();
+      storage.replaceAll(state.repertoires);
+    }
     render();
-    el.backupFeedback.textContent = "Restauração concluída. Cópia anterior preservada: " + result.backupKey;
+    el.backupFeedback.textContent = "Restauração concluída" + (state.repertoiresLoaded ? " e sincronizada com o Neon" : " localmente") + ". Cópia anterior preservada: " + result.backupKey;
   } catch (error) {
     el.backupFeedback.textContent = "Restauração cancelada: " + error.message;
   } finally {
@@ -545,7 +550,9 @@ render();
 el.save.disabled = true;
 async function loadRepertoires() {
   try {
-    const localItems = storage.readAll();
+    let localItems = [];
+    try { localItems = storage.readAll(); }
+    catch { el.saveFeedback.textContent = "Cache local inválido; recuperando o histórico do Neon."; }
     let remoteItems = await listRepertoires();
     const remoteIds = new Set(remoteItems.map(item => String(item.id)));
     const legacyItems = localItems.filter(item => !remoteIds.has(String(item.id)));
