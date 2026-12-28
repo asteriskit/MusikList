@@ -110,3 +110,10 @@ h1 { margin-bottom: 9px; font-size: clamp(29px, 4vw, 39px); letter-spacing: -1.4
 .admin-tab.is-active { border-color: #dce2da; background: #eef3ee; color: var(--accent-dark); }
 .admin-tab-panel[hidden] { display: none; }
 #initial-message { width: 100%; min-height: 170px; padding: 12px; border: 1px solid #dfe3dc; border-radius: 8px; color: #20231f; font: 13px/1.5 inherit; resize: vertical; }
+
+.initial-message-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 15px; }
+#initial-message-feedback[data-status="dirty"] { color: #8a641c; }
+#initial-message-feedback[data-status="saving"] { color: #536b82; }
+#initial-message-feedback[data-status="error"] { color: #a33b35; }
+#initial-message-feedback[data-status="saved"] { color: var(--accent); }
+#initial-message-feedback { min-height: 0; }
