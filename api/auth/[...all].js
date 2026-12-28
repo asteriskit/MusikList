@@ -26,7 +26,14 @@ export default async function handler(req, res) {
     response.headers.forEach((value, key) => {
       if (key.toLowerCase() !== "set-cookie") res.setHeader(key, value);
     });
-    const cookies = response.headers.getSetCookie?.();
+    // Preserve every Set-Cookie header, including the temporary 2FA challenge
+    // cookie issued by sign-in. Some Fetch implementations expose only the
+    // combined header, so keep a fallback for runtimes without getSetCookie().
+    let cookies = response.headers.getSetCookie?.();
+    if (!cookies?.length) {
+      const cookieHeader = response.headers.get("set-cookie");
+      if (cookieHeader) cookies = [cookieHeader];
+    }
     if (cookies?.length) res.setHeader("Set-Cookie", cookies);
     const payload = await response.text();
     return res.end(payload);
