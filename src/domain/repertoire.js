@@ -158,8 +158,11 @@ export function findSimilarSongUsage(title, repertoires, threshold = 0.72) {
     .sort((first, second) => second.similarity - first.similarity);
 }
 
-export function formatWhatsAppMessage(title, groups) {
-  const lines = [`*${String(title).trim()}*`];
+export function formatWhatsAppMessage(title, groups, initialMessage = "") {
+  const opening = String(initialMessage ?? "").trim();
+  const lines = [];
+  if (opening) lines.push(opening, "");
+  lines.push(`*${String(title).trim()}*`);
   groups.forEach((group) => {
     lines.push("", "━━━━━━━━━━━━━━", `*${group.name.toUpperCase()}*`);
     group.songs.forEach((song) => {
