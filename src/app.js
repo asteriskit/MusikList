@@ -3,7 +3,7 @@ import { createRepertoireStorage } from "./services/repertoire-storage.js";
 import { createBackup, restoreBackup } from "./services/backup.js";
 import { requireAdmin, signOut } from "./auth.js";
 
-await requireAdmin();
+if (!(await requireAdmin())) throw new Error("Acesso administrativo não autorizado.");
 document.querySelector("#admin-user-email").textContent = window.adminSession?.user?.email || "Administrador";
 document.querySelector("#admin-sign-out").addEventListener("click", async () => {
   await signOut();
