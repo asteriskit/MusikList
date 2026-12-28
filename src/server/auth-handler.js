@@ -90,6 +90,12 @@ export default async function handler(req, res) {
       if (cookieHeader) cookies = [cookieHeader];
     }
     if (cookies?.length) res.setHeader("Set-Cookie", cookies);
+    if (route === "two-factor-verify-otp") {
+      console.info("[auth-diagnostic] session cookie result", {
+        setCookieCount: cookies?.length || 0,
+        cookieNames: (cookies || []).map(cookie => cookie.split("=", 1)[0])
+      });
+    }
     return res.end(payload);
   } catch (error) {
     console.error("[auth-handler] request failed", {
