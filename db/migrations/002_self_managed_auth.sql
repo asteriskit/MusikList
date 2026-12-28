@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS musiklist_auth."user" (
   image text,
   "createdAt" timestamptz NOT NULL DEFAULT now(),
   "updatedAt" timestamptz NOT NULL DEFAULT now(),
-  "twoFactorEnabled" boolean NOT NULL DEFAULT false
+  "twoFactorEnabled" boolean NOT NULL DEFAULT true
 );
 
 CREATE TABLE IF NOT EXISTS musiklist_auth.session (
