@@ -16,7 +16,7 @@ Aplicação web estática para organizar repertórios musicais por momentos, cen
 
 ## Tecnologias
 
-HTML semântico, CSS responsivo, JavaScript nativo com ES Modules e localStorage. Sem backend, autenticação, banco de dados ou build.
+HTML semântico, CSS responsivo, JavaScript nativo com ES Modules e localStorage. APIs serverless na Vercel, Neon Postgres e Neon Auth (Managed Better Auth) para autenticação administrativa.
 
 ## Executar localmente
 
