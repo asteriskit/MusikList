@@ -27,6 +27,10 @@ export async function syncRepertoires(repertoires) {
   return request({ action: "sync", repertoires });
 }
 
+export async function replaceRepertoires(repertoires) {
+  return request({ action: "replace", repertoires });
+}
+
 export async function deleteRepertoire(id) {
   return request({ action: "delete", id });
 }
