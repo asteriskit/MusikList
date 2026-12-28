@@ -152,7 +152,7 @@ function renderGroups() {
     const name = document.createElement("h3"); name.textContent = group.name;
     const count = document.createElement("span"); count.className = "count-badge"; count.textContent = String(group.songs.length) + " músicas";
     const actions = document.createElement("div");
-    actions.append(iconButton("+", "Adicionar música a este agrupamento", () => addSongToGroupFromCard(group.id)),
+    actions.append(iconButton("♫", "Adicionar música a este agrupamento", () => addSongToGroupFromCard(group.id)),
       iconButton("✎", "Editar nome do agrupamento", () => renameGroup(group.id)),
       iconButton("⧉", "Clonar agrupamento com músicas", () => cloneGroup(group.id)),
       iconButton("↑", "Mover agrupamento para cima", () => moveGroup(groupIndex, -1), groupIndex === 0),
