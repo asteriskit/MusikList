@@ -26,6 +26,8 @@ function showMessage(message, kind = "info") {
 function setBusy(form, busy) {
   form.querySelector('button[type="submit"]').disabled = busy;
 }
+switchButton.addEventListener("click", () => showSignup(loginForm.hidden === false));
+
 function showSignup(enabled) {
   loginForm.hidden = enabled;
   signupForm.hidden = !enabled;
