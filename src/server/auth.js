@@ -1,0 +1,69 @@
+import { betterAuth } from "better-auth";
+import { twoFactor } from "better-auth/plugins";
+import { Pool } from "pg";
+import { PostgresDialect } from "kysely";
+import { sendAuthEmail } from "./email.js";
+
+const connectionString = process.env.DATABASE_URL_AUTH || process.env.DATABASE_URL_TEST;
+if (!connectionString) throw new Error("DATABASE_URL_AUTH não configurada.");
+if (!process.env.BETTER_AUTH_SECRET || process.env.BETTER_AUTH_SECRET.length < 32) {
+  throw new Error("BETTER_AUTH_SECRET ausente ou inválida.");
+}
+if (!process.env.BETTER_AUTH_URL) throw new Error("BETTER_AUTH_URL não configurada.");
+
+export const pool = new Pool({
+  connectionString,
+  max: 3,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 10000
+});
+
+export const auth = betterAuth({
+  appName: "MusikList",
+  baseURL: process.env.BETTER_AUTH_URL,
+  secret: process.env.BETTER_AUTH_SECRET,
+  trustedOrigins: [process.env.BETTER_AUTH_URL],
+  database: {
+    dialect: new PostgresDialect({ pool }),
+    type: "postgres",
+    schemaName: "musiklist_auth"
+  },
+  emailAndPassword: {
+    enabled: true,
+    requireEmailVerification: false,
+    sendResetPassword: async ({ user, url }) => {
+      await sendAuthEmail({
+        to: user.email,
+        subject: "Redefinição de senha — MusikList",
+        text: `Foi solicitada a redefinição da sua senha. Acesse este link para continuar: ${url}\n\nSe você não solicitou, ignore este e-mail.`
+      });
+    }
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await pool.query(
+            'UPDATE musiklist_auth."user" SET "twoFactorEnabled" = TRUE WHERE id = $1',
+            [user.id]
+          );
+        }
+      }
+    }
+  },
+  plugins: [
+    twoFactor({
+      issuer: "MusikList",
+      otpOptions: {
+        period: 300,
+        async sendOTP({ user, otp }) {
+          await sendAuthEmail({
+            to: user.email,
+            subject: "Código de acesso — MusikList",
+            text: `Seu código de acesso é: ${otp}\n\nEle expira em 5 minutos. Se você não tentou entrar, ignore este e-mail.`
+          });
+        }
+      }
+    })
+  ]
+});
