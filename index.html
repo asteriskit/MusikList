@@ -47,6 +47,10 @@
     .footer strong{color:#536c59;font-size:12px;letter-spacing:.3px}
     @media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-inner{padding-top:62px;padding-bottom:68px}}
     @media(max-width:560px){.topbar{height:64px;padding:0 17px}.hero-inner{padding:55px 20px 61px}.hero-copy{font-size:13px}main{padding:35px 16px 45px}.section-head{align-items:start;flex-direction:column;gap:8px}h2{font-size:28px}.cards{grid-template-columns:1fr}.event-card{min-height:190px}.toolbar{margin-bottom:18px}.search-wrap{max-width:none}.footer{align-items:flex-start;flex-direction:column}}
+    body.hero-preview-mode{min-width:0;background:#fff}
+    body.hero-preview-mode .topbar,body.hero-preview-mode main{display:none}
+    body.hero-preview-mode .hero-inner{padding:58px 30px 64px}
+    body.hero-preview-mode .hero{min-height:100%;display:flex;align-items:center}
   </style>
 </head>
 <body>
@@ -77,6 +81,27 @@
     <footer class="footer"><strong>Orquestra AHAVA</strong><span>Repertórios da Orquestra AHAVA.</span></footer>
   </main>
   <script>
+    const heroPreviewMode = new URLSearchParams(location.search).get("heroPreview") === "1";
+    if (heroPreviewMode) document.body.classList.add("hero-preview-mode");
+    function applyHeroContent(config) {
+      if (!config || typeof config !== "object") return;
+      const eyebrow = document.querySelector("#hero-eyebrow");
+      const title = document.querySelector("#hero-title");
+      const copy = document.querySelector("#hero-copy");
+      if (typeof config.cabecalho === "string") eyebrow.textContent = config.cabecalho;
+      if (typeof config.titulo === "string") {
+        title.replaceChildren();
+        config.titulo.split(/\\r?\\n/).forEach((line, index) => {
+          if (index) title.append(document.createElement("br"));
+          title.append(document.createTextNode(line));
+        });
+      }
+      if (typeof config.descricao === "string") copy.textContent = config.descricao;
+    }
+    window.addEventListener("message", (event) => {
+      if (event.origin !== location.origin || event.data?.type !== "orquestraahava:hero-preview") return;
+      applyHeroContent(event.data.payload);
+    });
     const list = document.querySelector("#events");
     const count = document.querySelector("#event-count");
     const search = document.querySelector("#search");
@@ -121,21 +146,12 @@
         if (!response.ok) return;
         const config = await response.json();
         if (config.ativo !== true) return;
-        if (typeof config.cabecalho === "string") document.querySelector("#hero-eyebrow").textContent = config.cabecalho;
-        if (typeof config.titulo === "string") {
-          const title = document.querySelector("#hero-title");
-          title.replaceChildren();
-          config.titulo.split("\\n").forEach((line, index) => {
-            if (index) title.append(document.createElement("br"));
-            title.append(document.createTextNode(line));
-          });
-        }
-        if (typeof config.descricao === "string") document.querySelector("#hero-copy").textContent = config.descricao;
+        applyHeroContent(config);
       } catch (error) {
         console.warn("Não foi possível carregar a mensagem inicial publicada.", error);
       }
     }
-    loadInitialMessage();
+    if (!heroPreviewMode) loadInitialMessage();
     search.addEventListener("input",render);
     fetch("./events.json",{cache:"no-store"})
       .then(response => { if (!response.ok) throw new Error("Não foi possível consultar os eventos."); return response.json(); })
