@@ -24,6 +24,11 @@
     .hero-color-field input[type=color]{width:48px;height:38px;padding:3px;border:1px solid #d9ded5;border-radius:7px;background:#fff;cursor:pointer}
     @media(max-width:600px){.hero-preview-frame{height:340px}.hero-color-grid{grid-template-columns:1fr}}
     @media(max-width:600px){.hero-preview-frame{height:340px}}
+    .history-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+    .history-actions .button{padding:8px 12px;font-size:11px}
+    .history-public-link{font-size:11px;font-weight:650;color:#315c49;text-decoration:none;white-space:nowrap}
+    .history-public-link:hover{text-decoration:underline}
+    .history-item{gap:14px}
   </style>
   <script>
     window.setTimeout(() => {
@@ -122,7 +127,7 @@
       <p id="backup-feedback" class="feedback" role="status"></p>
       <div class="section-divider"></div>
       <div class="history-heading"><div><p class="eyebrow">CONSULTA</p><h3>Histórico de repertórios</h3></div><span id="history-count" class="count-badge">0 eventos</span></div>
-      <div id="history-list" class="history-list"><p class="empty-state">Os repertórios salvos aparecerão aqui.</p></div>
+      <p class="preview-description">Publique ou despublique cada repertório no site público. Despublicar não apaga o histórico local.</p><div id="history-list" class="history-list"><p class="empty-state">Os repertórios salvos aparecerão aqui.</p></div>
     </aside>
   </div>
   <footer class="page-footer">MusikList <span>·</span> Dados armazenados neste navegador.</footer>
