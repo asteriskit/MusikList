@@ -13,6 +13,12 @@
     .auth-pending #auth-loading{display:flex}
     #auth-loading a{display:none;margin-top:16px;color:#2457a6}
     #auth-loading.auth-error a{display:block}
+    .hero-preview-wrap{margin-top:24px;padding:18px;border:1px solid #dfe4dc;border-radius:12px;background:#f7f8f5}
+    .hero-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .hero-preview-frame{display:block;width:100%;height:390px;border:1px solid #d8ded5;border-radius:9px;background:#fff}
+    .hero-preview-note{margin:9px 0 0;color:#667268;font-size:12px;line-height:1.5}
+    .initial-message-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
+    @media(max-width:600px){.hero-preview-frame{height:340px}}
   </style>
   <script>
     window.setTimeout(() => {
@@ -69,15 +75,21 @@
       </section>
       <section id="message-settings-tab" class="admin-tab-panel" hidden>
         <div class="panel-heading"><div><p class="eyebrow">CONFIGURAÇÃO</p><h2>Mensagem inicial</h2></div></div>
+        <p class="preview-description">Edite os campos abaixo. A prévia acompanha as alterações e mostra como ficará o topo da página inicial. Nada é publicado até você confirmar.</p>
         <div class="form-grid initial-message-fields">
-          <label class="field field-wide" for="initial-header"><span>Cabeçalho</span><input id="initial-header" type="text" placeholder="Música • Encontros • Comunidade"></label>
-          <label class="field field-wide" for="initial-title"><span>Título</span><textarea id="initial-title" rows="2" placeholder="Cada encontro tem&#10;uma trilha especial."></textarea></label>
-          <label class="field field-wide" for="initial-description"><span>Descrição</span><textarea id="initial-description" rows="3" placeholder="Acesse os repertórios dos próximos eventos..."></textarea></label>
+          <label class="field field-wide" for="initial-header"><span>1. Texto pequeno acima do título (cabeçalho)</span><input id="initial-header" type="text" placeholder="Ex.: Música • Encontros • Comunidade"></label>
+          <label class="field field-wide" for="initial-title"><span>2. Título principal</span><textarea id="initial-title" rows="2" placeholder="Ex.: Cada encontro tem&#10;uma trilha especial."></textarea><small>Para quebrar a linha, pressione Enter.</small></label>
+          <label class="field field-wide" for="initial-description"><span>3. Descrição abaixo do título</span><textarea id="initial-description" rows="3" placeholder="Explique em uma frase o que as pessoas encontram nesta página."></textarea></label>
         </div>
-        <small>Esses campos controlam exclusivamente o cabeçalho, título e descrição da página inicial.</small>
         <div class="initial-message-actions">
-          <button id="save-initial-message" class="button button-primary" type="button">Salvar / Atualizar mensagem</button>
+          <button id="refresh-hero-preview" class="button button-secondary" type="button">Atualizar prévia</button>
+          <button id="save-initial-message" class="button button-primary" type="button">Publicar na página inicial</button>
           <p id="initial-message-feedback" class="feedback" role="status" aria-live="polite" data-status="saved">Carregando configuração publicada...</p>
+        </div>
+        <div class="hero-preview-wrap">
+          <div class="hero-preview-head"><strong>Prévia da página inicial</strong><span class="whatsapp-label">Não publicada</span></div>
+          <iframe id="hero-preview-frame" class="hero-preview-frame" title="Prévia do hero da página inicial" src="./?heroPreview=1"></iframe>
+          <p class="hero-preview-note">Esta área mostra somente o topo da página inicial. As alterações aqui são temporárias até clicar em “Publicar na página inicial”.</p>
         </div>
       </section>
     </section>
