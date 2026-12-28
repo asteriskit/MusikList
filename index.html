@@ -56,9 +56,9 @@
   </header>
   <section class="hero">
     <div class="hero-inner">
-      <p class="eyebrow">Música • Encontros • Comunidade</p>
-      <h1>Cada encontro tem<br>uma trilha especial.</h1>
-      <p class="hero-copy">Acesse os repertórios dos próximos eventos, confira cada momento e encontre os materiais das músicas em um só lugar.</p>
+      <p id="hero-eyebrow" class="eyebrow">Música • Encontros • Comunidade</p>
+      <h1 id="hero-title">Cada encontro tem<br>uma trilha especial.</h1>
+      <p id="hero-copy" class="hero-copy">Acesse os repertórios dos próximos eventos, confira cada momento e encontre os materiais das músicas em um só lugar.</p>
       <div class="hero-rule"></div>
     </div>
   </section>
@@ -115,6 +115,30 @@
         meta.append(groups,songs); card.append(top,date,title,meta); list.append(card);
       });
     }
+    async function loadInitialMessage() {
+      try {
+        const response = await fetch("./initial-message.json", { cache: "no-store" });
+        if (!response.ok) return;
+        const config = await response.json();
+        if (config.ativo !== true || typeof config.mensagem !== "string") return;
+        const blocks = config.mensagem.trim().split(/\\n\\s*\\n/).map(block =>
+          block.split("\\n").filter(line => !/^={3,}$/.test(line.trim())).join("\\n").trim()
+        ).filter(Boolean);
+        if (blocks[0]) document.querySelector("#hero-eyebrow").textContent = blocks[0];
+        if (blocks[1]) {
+          const title = document.querySelector("#hero-title");
+          title.replaceChildren();
+          blocks[1].split("\\n").forEach((line, index) => {
+            if (index) title.append(document.createElement("br"));
+            title.append(document.createTextNode(line));
+          });
+        }
+        if (blocks[2]) document.querySelector("#hero-copy").textContent = blocks.slice(2).join(" ");
+      } catch (error) {
+        console.warn("Não foi possível carregar a mensagem inicial publicada.", error);
+      }
+    }
+    loadInitialMessage();
     search.addEventListener("input",render);
     fetch("./events.json",{cache:"no-store"})
       .then(response => { if (!response.ok) throw new Error("Não foi possível consultar os eventos."); return response.json(); })
