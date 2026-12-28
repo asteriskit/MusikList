@@ -135,6 +135,13 @@ function editSong(songId, groupId) {
   el.songTitle.value = song.title; el.songCredit.value = song.credit; el.songNotes.value = song.notes; el.songUrl.value = song.url;
   el.songSubmit.textContent = "Salvar alterações"; el.cancelEdit.hidden = false; updateUsage(); el.songTitle.focus();
 }
+function addSongToGroupFromCard(groupId) {
+  if (!state.groups.some((group) => group.id === groupId)) return;
+  resetSongForm();
+  renderGroupSelect(groupId);
+  el.songTitle.focus();
+  el.songForm.scrollIntoView({ behavior: "smooth", block: "center" });
+}
 function renderGroups() {
   renderGroupSelect();
   el.groupList.replaceChildren();
@@ -145,7 +152,8 @@ function renderGroups() {
     const name = document.createElement("h3"); name.textContent = group.name;
     const count = document.createElement("span"); count.className = "count-badge"; count.textContent = String(group.songs.length) + " músicas";
     const actions = document.createElement("div");
-    actions.append(iconButton("✎", "Editar nome do agrupamento", () => renameGroup(group.id)),
+    actions.append(iconButton("+", "Adicionar música a este agrupamento", () => addSongToGroupFromCard(group.id)),
+      iconButton("✎", "Editar nome do agrupamento", () => renameGroup(group.id)),
       iconButton("⧉", "Clonar agrupamento com músicas", () => cloneGroup(group.id)),
       iconButton("↑", "Mover agrupamento para cima", () => moveGroup(groupIndex, -1), groupIndex === 0),
       iconButton("↓", "Mover agrupamento para baixo", () => moveGroup(groupIndex, 1), groupIndex === state.groups.length - 1),
