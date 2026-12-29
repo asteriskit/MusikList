@@ -82,7 +82,7 @@ function normalizeRepertoire(input) {
           try { parsed = new URL(url); } catch { throw new Error("Um link de música é inválido."); }
           if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Os links devem usar HTTP ou HTTPS.");
         }
-        return { id: String(song.id || randomUUID()), title: song.title.trim(), credit, tone, arranger, notes, url };
+        return { id: String(song.id || randomUUID()), title: song.title.trim().replace(/\\s+/g, " ").toLocaleUpperCase("pt-BR"), credit, tone, arranger, notes, url };
       })
     };
   });
@@ -125,23 +125,29 @@ async function writeRepertoire(client, input, insertOnly = false) {
       [group.id, repertoire.id, group.name, groupPosition]
     );
     for (const [songPosition, song] of group.songs.entries()) {
-      const existingSong = await client.query(
-        "SELECT id FROM public.songs WHERE title = $1 AND credit = $2 AND url = $3 ORDER BY created_at LIMIT 1",
-        [song.title, song.credit, song.url]
-      );
-      let songId;
-      if (existingSong.rows[0]) {
-        songId = existingSong.rows[0].id;
-        await client.query(
-          "UPDATE public.songs SET tone = $1, arranger = $2, notes = $3, updated_at = now() WHERE id = $4",
-          [song.tone, song.arranger, song.notes, songId]
+      let songId = null;
+      if (song.credit && song.url) {
+        const normalizedTitle = song.title.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR");
+        await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [normalizedTitle]);
+        const existingSong = await client.query(
+          "SELECT id, credit, url FROM public.songs WHERE lower(regexp_replace(btrim(title), '\\s+', ' ', 'g')) = lower(regexp_replace(btrim($1), '\\s+', ' ', 'g')) ORDER BY (length(btrim(credit)) > 0 AND length(btrim(url)) > 0) DESC, updated_at DESC NULLS LAST LIMIT 1",
+          [song.title]
         );
-      } else {
-        const songResult = await client.query(
-          "INSERT INTO public.songs (title, credit, tone, arranger, notes, url) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
-          [song.title, song.credit, song.tone, song.arranger, song.notes, song.url]
-        );
-        songId = songResult.rows[0].id;
+        if (existingSong.rows[0]) {
+          songId = existingSong.rows[0].id;
+          if (!existingSong.rows[0].credit?.trim() || !existingSong.rows[0].url?.trim()) {
+            await client.query(
+              "UPDATE public.songs SET title = $1, credit = $2, tone = $3, arranger = $4, notes = $5, url = $6, updated_at = now() WHERE id = $7",
+              [song.title, song.credit, song.tone, song.arranger, song.notes, song.url, songId]
+            );
+          }
+        } else {
+          const songResult = await client.query(
+            "INSERT INTO public.songs (title, credit, tone, arranger, notes, url) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
+            [song.title, song.credit, song.tone, song.arranger, song.notes, song.url]
+          );
+          songId = songResult.rows[0].id;
+        }
       }
       await client.query(
         "INSERT INTO public.event_songs (group_id, song_id, position, snapshot) VALUES ($1, $2, $3, $4::jsonb)",
@@ -154,7 +160,10 @@ async function writeRepertoire(client, input, insertOnly = false) {
 
 async function readRepertoires() {
   const result = await pool.query(
-    `SELECT e.id, e.title, e.event_start_date, e.event_end_date, e.created_at,
+    `SELECT e.id, e.title,
+            to_char(e.event_start_date, 'YYYY-MM-DD') AS event_start_date,
+            to_char(e.event_end_date, 'YYYY-MM-DD') AS event_end_date,
+            e.created_at,
             g.id AS group_id, g.name AS group_name, g.position AS group_position,
             es.position AS song_position, es.snapshot
        FROM public.events e

@@ -165,13 +165,14 @@ export function findSimilarSongUsage(title, repertoires, threshold = 0.72) {
 export function formatWhatsAppMessage(title, groups, initialMessage = "") {
   const opening = String(initialMessage ?? "").trim();
   const lines = [];
+  let songSequence = 0;
   if (opening) lines.push(opening, "");
   lines.push(`*${String(title).trim()}*`);
   groups.forEach((group) => {
     lines.push("", "━━━━━━━━━━━━━━", `*${group.name.toUpperCase()}*`);
     group.songs.forEach((song) => {
       const details = [song.credit, song.tone ? "Tom: " + song.tone : "", song.arranger ? "Arranjador: " + song.arranger : "", song.notes].filter(Boolean).join(" — ");
-      lines.push(`🎵 *${song.title}*`);
+      lines.push(`🎵 ${++songSequence}. *${song.title}*`);
       if (details) lines.push(`_${details}_`);
       lines.push(song.url || "Material não disponível");
     });

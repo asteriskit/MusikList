@@ -13,7 +13,7 @@
   --accent-dark: #254737;
   --radius: 14px;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; font-family: inherit !important; }\ninput, textarea, select, button, [contenteditable="true"], [contenteditable="true"] * { font-family: inherit !important; }
 body { margin: 0; min-width: 320px; }
 button, input { font: inherit; }
 button { cursor: pointer; }
@@ -136,3 +136,6 @@ h1 { margin-bottom: 9px; font-size: clamp(29px, 4vw, 39px); letter-spacing: -1.4
   .admin-account .header-caption { display: none; }
   .login-panel { padding: 23px 18px; }
 }
+
+.library-destination { max-width: 150px; min-width: 112px; padding: 6px 8px; border: 1px solid #dfe3dc; border-radius: 6px; background: #fff; color: #495148; font: inherit; font-size: 11px; }
+.library-destination:disabled { opacity: .55; cursor: not-allowed; }
