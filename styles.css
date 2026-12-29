@@ -175,6 +175,27 @@ h1 { margin-bottom: 9px; font-size: clamp(29px, 4vw, 39px); letter-spacing: -1.4
     margin: 118px 0 0; padding: 24px 18px;
   }
 }
+/* Painel lateral persistente durante a edição do repertório. */
+.admin-layout .preview-panel {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+@media (max-width: 850px) {
+  .admin-layout .preview-panel {
+    top: 8px;
+    max-height: 40dvh;
+    padding: 14px;
+  }
+  .admin-layout .preview-panel .message-preview {
+    min-height: 100px;
+    max-height: 150px;
+  }
+}
 @media (max-width: 520px) {
   .admin-layout .app-header { height: 58px; padding: 0 14px; }
   .admin-layout .admin-tabs { top: 58px; min-height: 50px; }
