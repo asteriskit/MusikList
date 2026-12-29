@@ -3,6 +3,8 @@
  * @property {string} id
  * @property {string} title
  * @property {string} credit
+ * @property {string} tone
+ * @property {string} arranger
  * @property {string} notes
  * @property {string} url
  *
@@ -21,7 +23,7 @@
 
 const createId = () => globalThis.crypto?.randomUUID?.() ?? `item-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
-export function createSong({ title, credit = "", notes = "", url = "" }) {
+export function createSong({ title, credit = "", tone = "", arranger = "", notes = "", url = "" }) {
   const normalizedTitle = String(title ?? "").trim();
   const normalizedUrl = String(url ?? "").trim();
   if (!normalizedTitle) throw new Error("Informe o nome da música.");
@@ -39,6 +41,8 @@ export function createSong({ title, credit = "", notes = "", url = "" }) {
     id: createId(),
     title: normalizedTitle,
     credit: String(credit ?? "").trim(),
+    tone: String(tone ?? "").trim(),
+    arranger: String(arranger ?? "").trim(),
     notes: String(notes ?? "").trim(),
     url: safeUrl
   };
