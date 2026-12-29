@@ -25,13 +25,14 @@ fetch("./events.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return
  const start=event.eventStartDate || event.eventDate || "", end=event.eventEndDate || "";
  date.textContent=start ? (end && end!==start ? fmt(start)+" — "+fmt(end) : fmt(start)) : "";
  content.replaceChildren();
+ let songSequence=0;
  (event.groups || []).forEach(group=>{
   const section=document.createElement("section");section.className="group";
   const heading=document.createElement("h2");heading.textContent=group.name;section.append(heading);
   (group.songs || []).forEach(song=>{
    const row=document.createElement("article");row.className="song";
    const details=document.createElement("div");
-   const name=document.createElement("p");name.className="song-title";name.textContent=song.title;
+   const name=document.createElement("p");name.className="song-title";name.textContent=(++songSequence)+". "+song.title;
    const meta=document.createElement("p");meta.className="song-meta";meta.textContent=[song.credit,song.tone?"Tom: "+song.tone:"",song.arranger?"Arranjador: "+song.arranger:"",song.notes].filter(Boolean).join(" · ");
    details.append(name);if(meta.textContent)details.append(meta);
    if(song.url){const link=document.createElement("a");link.href=song.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir material ↗";row.append(details,link)}
