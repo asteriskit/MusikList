@@ -473,6 +473,7 @@ async function loadLibrary() {
     state.libraryLoaded = false;
     el.saveFeedback.textContent = "Não foi possível carregar a biblioteca do Neon. Cache local exibido como contingência: " + error.message;
   }
+  updateUsage();
   renderLibrary();
 }
 function normalizeSongTitle(title) {
