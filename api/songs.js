@@ -45,7 +45,7 @@ async function requireAdmin(request) {
 function normalizeSong(input) {
   if (!input || typeof input.title !== "string") throw new Error("Música inválida.");
   const song = {
-    title: input.title.trim(),
+    title: input.title.trim().replace(/\\s+/g, " ").toLocaleUpperCase("pt-BR"),
     credit: typeof input.credit === "string" ? input.credit.trim() : "",
     tone: typeof input.tone === "string" ? input.tone.trim() : "",
     arranger: typeof input.arranger === "string" ? input.arranger.trim() : "",
