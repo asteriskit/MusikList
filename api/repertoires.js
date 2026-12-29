@@ -125,23 +125,25 @@ async function writeRepertoire(client, input, insertOnly = false) {
       [group.id, repertoire.id, group.name, groupPosition]
     );
     for (const [songPosition, song] of group.songs.entries()) {
-      const existingSong = await client.query(
-        "SELECT id FROM public.songs WHERE title = $1 AND credit = $2 AND url = $3 ORDER BY created_at LIMIT 1",
-        [song.title, song.credit, song.url]
-      );
-      let songId;
-      if (existingSong.rows[0]) {
-        songId = existingSong.rows[0].id;
-        await client.query(
-          "UPDATE public.songs SET tone = $1, arranger = $2, notes = $3, updated_at = now() WHERE id = $4",
-          [song.tone, song.arranger, song.notes, songId]
+      let songId = null;
+      if (song.credit && song.url) {
+        const existingSong = await client.query(
+          "SELECT id FROM public.songs WHERE title = $1 AND credit = $2 AND url = $3 ORDER BY created_at LIMIT 1",
+          [song.title, song.credit, song.url]
         );
-      } else {
-        const songResult = await client.query(
-          "INSERT INTO public.songs (title, credit, tone, arranger, notes, url) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
-          [song.title, song.credit, song.tone, song.arranger, song.notes, song.url]
-        );
-        songId = songResult.rows[0].id;
+        if (existingSong.rows[0]) {
+          songId = existingSong.rows[0].id;
+          await client.query(
+            "UPDATE public.songs SET tone = $1, arranger = $2, notes = $3, updated_at = now() WHERE id = $4",
+            [song.tone, song.arranger, song.notes, songId]
+          );
+        } else {
+          const songResult = await client.query(
+            "INSERT INTO public.songs (title, credit, tone, arranger, notes, url) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
+            [song.title, song.credit, song.tone, song.arranger, song.notes, song.url]
+          );
+          songId = songResult.rows[0].id;
+        }
       }
       await client.query(
         "INSERT INTO public.event_songs (group_id, song_id, position, snapshot) VALUES ($1, $2, $3, $4::jsonb)",
