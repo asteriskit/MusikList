@@ -111,8 +111,8 @@ async function syncSongs(input) {
 
 export default async function handler(request, response) {
   response.setHeader("Cache-Control", "no-store");
-  if (!["GET", "POST"].includes(request.method)) {
-    response.setHeader("Allow", "GET, POST");
+  if (!["GET", "POST", "PATCH"].includes(request.method)) {
+    response.setHeader("Allow", "GET, POST, PATCH");
     return response.status(405).json({ error: "Method not allowed" });
   }
   try {
