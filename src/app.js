@@ -558,7 +558,16 @@ el.songForm.addEventListener("submit", async (event) => {
   } catch (error) { alert(error.message); }
 });
 el.cancelEdit.addEventListener("click", resetSongForm);
-el.songTitle.addEventListener("input", updateUsage);
+el.songTitle.addEventListener("input", () => {
+  const start = el.songTitle.selectionStart;
+  const end = el.songTitle.selectionEnd;
+  const upper = el.songTitle.value.toLocaleUpperCase("pt-BR");
+  if (el.songTitle.value !== upper) {
+    el.songTitle.value = upper;
+    el.songTitle.setSelectionRange(start, end);
+  }
+  updateUsage();
+});
 el.eventTitle.addEventListener("input", render);
 function initialHeroPayload() {
   return {
