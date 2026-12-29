@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { auth, pool } from "../src/server/auth.js";
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const normalizeText = value => String(value ?? "").normalize("NFC").replace(/[\\u200B-\\u200D\\uFEFF]/g, "").replace(/\\u00A0/g, " ").replace(/\\s+/g, " ").trim();\n\nconst UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function toHeaders(source) {
   const headers = new Headers();
@@ -55,7 +55,7 @@ const requestOrigin = new URL(
 function normalizeRepertoire(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Repertório inválido.");
   const id = UUID_RE.test(String(input.id || "")) ? input.id : randomUUID();
-  const title = typeof input.title === "string" ? input.title.normalize("NFC").trim() : "";
+  const title = typeof input.title === "string" ? normalizeText(input.title) : "";
   if (!title) throw new Error("Informe o nome do evento.");
   const startDate = input.eventStartDate || input.eventDate || "";
   const endDate = input.eventEndDate || "";
@@ -64,14 +64,14 @@ function normalizeRepertoire(input) {
   if (startDate && endDate && endDate < startDate) throw new Error("A data final não pode ser anterior à inicial.");
   if (!Array.isArray(input.groups) || !input.groups.length) throw new Error("O repertório precisa ter agrupamentos.");
   const groups = input.groups.map(group => {
-    if (!group || typeof group.name !== "string" || !group.name.normalize("NFC").trim() || !Array.isArray(group.songs)) {
+    if (!group || typeof group.name !== "string" || !normalizeText(group.name) || !Array.isArray(group.songs)) {
       throw new Error("O repertório contém um agrupamento inválido.");
     }
     return {
       id: UUID_RE.test(String(group.id || "")) ? group.id : randomUUID(),
-      name: group.name.trim(),
+      name: normalizeText(group.name),
       songs: group.songs.map(song => {
-        if (!song || typeof song.title !== "string" || !song.title.normalize("NFC").trim()) throw new Error("O repertório contém uma música inválida.");
+        if (!song || typeof song.title !== "string" || !normalizeText(song.title)) throw new Error("O repertório contém uma música inválida.");
         const credit = typeof song.credit === "string" ? song.credit.normalize("NFC").trim().replace(/\s+/g, " ") : "";
         const tone = typeof song.tone === "string" ? song.tone.normalize("NFC").trim().replace(/\s+/g, " ") : "";
         const arranger = typeof song.arranger === "string" ? song.arranger.normalize("NFC").trim().replace(/\s+/g, " ") : "";
