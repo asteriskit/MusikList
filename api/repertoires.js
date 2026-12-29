@@ -82,7 +82,7 @@ function normalizeRepertoire(input) {
           try { parsed = new URL(url); } catch { throw new Error("Um link de música é inválido."); }
           if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Os links devem usar HTTP ou HTTPS.");
         }
-        return { id: String(song.id || randomUUID()), title: song.title.trim(), credit, tone, arranger, notes, url };
+        return { id: String(song.id || randomUUID()), title: song.title.trim().replace(/\\s+/g, " ").toLocaleUpperCase("pt-BR"), credit, tone, arranger, notes, url };
       })
     };
   });
