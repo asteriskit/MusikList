@@ -1,7 +1,7 @@
 import { createGroup, createRepertoire, createSong, findSimilarSongUsage, findSongUsage, formatWhatsAppMessage, isCompleteSong, parseRepertoireText } from "./domain/repertoire.js";
 import { createRepertoireStorage } from "./services/repertoire-storage.js";
 import { listRepertoires, saveRepertoire, syncRepertoires, replaceRepertoires, deleteRepertoire as deleteRemoteRepertoire } from "./services/repertoire-api.js";
-import { listLibrarySongs, syncLibrarySongs } from "./services/song-library-api.js";
+import { listLibrarySongs, syncLibrarySongs, updateLibrarySong } from "./services/song-library-api.js";
 import { createBackup, restoreBackup } from "./services/backup.js";
 import { requireAdmin, signOut } from "./auth.js";
 
@@ -40,6 +40,7 @@ const state = {
   repertoires: readInitialData(() => storage.readAll()),
   library: readInitialData(() => libraryStorage.read()),
   editingSongId: null,
+  editingLibrarySongId: null,
   editingGroupId: null,
   publishedEventIds: new Set(),
   publicationLoaded: false,
@@ -137,7 +138,7 @@ function renderGroupSelect(selectedId = el.groupSelect.value) {
   else if (state.groups.length) el.groupSelect.value = state.groups[state.groups.length - 1].id;
 }
 function resetSongForm() {
-  state.editingSongId = null; state.editingGroupId = null; el.songForm.reset();
+  state.editingSongId = null; state.editingLibrarySongId = null; state.editingGroupId = null; el.songForm.reset();
   renderGroupSelect(state.groups[state.groups.length - 1]?.id);
   el.songSubmit.textContent = "Adicionar música"; el.cancelEdit.hidden = true; el.songUsage.textContent = "";
 }
@@ -148,6 +149,23 @@ function editSong(songId, groupId) {
   state.editingSongId = songId; state.editingGroupId = groupId;
   el.songTitle.value = song.title; el.songCredit.value = song.credit || ""; el.songTone.value = song.tone || ""; el.songArranger.value = song.arranger || ""; el.songNotes.value = song.notes || ""; el.songUrl.value = song.url || "";
   el.songSubmit.textContent = "Salvar alterações"; el.cancelEdit.hidden = false; updateUsage(); el.songTitle.focus();
+}
+function editLibrarySong(song) {
+  if (!song || !song.id) return;
+  state.editingSongId = null;
+  state.editingGroupId = null;
+  state.editingLibrarySongId = String(song.id);
+  el.songTitle.value = song.title || '';
+  el.songCredit.value = song.credit || '';
+  el.songTone.value = song.tone || '';
+  el.songArranger.value = song.arranger || '';
+  el.songNotes.value = song.notes || '';
+  el.songUrl.value = song.url || '';
+  el.songSubmit.textContent = 'Salvar música da biblioteca';
+  el.cancelEdit.hidden = false;
+  updateUsage();
+  el.songForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.songTitle.focus();
 }
 function addSongToGroupFromCard(groupId) {
   if (!state.groups.some((group) => group.id === groupId)) return;
@@ -399,22 +417,34 @@ async function deleteRepertoire(id) {
   }
 }
 function renderLibrary() {
-  el.libraryCount.textContent = state.library.length + " músicas"; el.library.replaceChildren();
-  if (!state.library.length) el.library.append(empty("Músicas completas aparecerão aqui."));
+  el.libraryCount.textContent = state.library.length + ' músicas';
+  el.library.replaceChildren();
+  if (!state.library.length) el.library.append(empty('Músicas completas aparecerão aqui.'));
+  const canInsert = Boolean(state.editingRepertoireId && state.groups.length);
   state.library.forEach((song) => {
-    const row = document.createElement("article"); row.className = "history-item";
-    const details = document.createElement("div"); const title = document.createElement("p"); title.className = "history-title"; title.textContent = song.title;
-    const meta = document.createElement("p"); meta.className = "history-date"; meta.textContent = [song.credit, song.tone ? "Tom: " + song.tone : "", song.arranger ? "Arranjador: " + song.arranger : "", song.url].filter(Boolean).join(" · ");
+    const row = document.createElement('article'); row.className = 'history-item';
+    const details = document.createElement('div');
+    const title = document.createElement('p'); title.className = 'history-title'; title.textContent = song.title;
+    const meta = document.createElement('p'); meta.className = 'history-date';
+    meta.textContent = [song.credit, song.tone ? 'Tom: ' + song.tone : '', song.arranger ? 'Arranjador: ' + song.arranger : ''].filter(Boolean).join(' · ');
     details.append(title, meta);
-    row.append(details, iconButton("+", "Escolher agrupamento para adicionar música", () => {
-      if (!state.groups.length) { alert("Crie um agrupamento antes de adicionar músicas."); return; }
-      const destination = prompt("Informe o nome exato do agrupamento:\n" + state.groups.map((group) => group.name).join("\n"));
-      const group = state.groups.find((item) => item.name === destination);
-      if (!group) { if (destination !== null) alert("Agrupamento não encontrado."); return; }
-      addSongToGroup({ ...song, id: crypto.randomUUID?.() ?? String(Date.now()) }, group.id);
+    const actions = document.createElement('div'); actions.className = 'history-actions';
+    actions.append(iconButton('✎', 'Editar música da biblioteca', () => editLibrarySong(song)));
+    const destination = document.createElement('select'); destination.className = 'library-destination';
+    destination.setAttribute('aria-label', 'Agrupamento de destino');
+    const placeholder = document.createElement('option'); placeholder.value = '';
+    placeholder.textContent = canInsert ? 'Inserir em...' : 'Edite um evento para inserir';
+    destination.append(placeholder);
+    state.groups.forEach((group) => { const option = document.createElement('option'); option.value = group.id; option.textContent = group.name; destination.append(option); });
+    destination.disabled = !canInsert;
+    actions.append(destination, iconButton('+', 'Inserir música no agrupamento selecionado', () => {
+      const groupId = destination.value;
+      if (!state.editingRepertoireId) { alert('Abra um repertório salvo para edição antes de inserir músicas da biblioteca.'); return; }
+      if (!groupId || !state.groups.some((group) => group.id === groupId)) { alert('Selecione o agrupamento de destino.'); return; }
+      addSongToGroup({ ...song, id: crypto.randomUUID?.() ?? String(Date.now()) }, groupId);
       render();
-    }));
-    el.library.append(row);
+    }, !canInsert));
+    row.append(details, actions); el.library.append(row);
   });
 }
 async function syncLibrary() {
@@ -482,6 +512,16 @@ el.songForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   try {
     const song = createSong({ title: el.songTitle.value, credit: el.songCredit.value, tone: el.songTone.value, arranger: el.songArranger.value, notes: el.songNotes.value, url: el.songUrl.value });
+    if (state.editingLibrarySongId) {
+      const updated = await updateLibrarySong({ ...song, id: state.editingLibrarySongId });
+      state.library = updated.songs;
+      libraryStorage.write(state.library);
+      state.editingLibrarySongId = null;
+      resetSongForm();
+      el.saveFeedback.textContent = 'Música atualizada na biblioteca.';
+      render();
+      return;
+    }
     const targetGroup = state.groups.find((item) => item.id === el.groupSelect.value);
     if (!targetGroup) throw new Error("Crie um agrupamento antes de adicionar músicas.");
     if (state.editingSongId) {
