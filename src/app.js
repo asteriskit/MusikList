@@ -87,6 +87,9 @@ async function importBackup(file) {
     state.library = result.library;
     if (state.repertoiresLoaded) {
       await replaceRepertoires(result.repertoires);
+      state.library = await syncLibrarySongs(result.library.filter(isCompleteSong));
+      libraryStorage.write(state.library);
+      state.libraryLoaded = true;
       state.repertoires = await listRepertoires();
       storage.replaceAll(state.repertoires);
     }
