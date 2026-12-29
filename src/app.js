@@ -177,6 +177,7 @@ function renderGroups() {
   renderGroupSelect();
   el.groupList.replaceChildren();
   if (!state.groups.length) el.groupList.append(empty("Crie um momento, cena ou ato para começar."));
+  let songSequence = 0;
   state.groups.forEach((group, groupIndex) => {
     const section = document.createElement("section"); section.className = "group-card";
     const heading = document.createElement("div"); heading.className = "group-heading";
@@ -194,7 +195,7 @@ function renderGroups() {
     group.songs.forEach((song, index) => {
       const row = document.createElement("article"); row.className = "song-item";
       const details = document.createElement("div"); details.className = "song-details";
-      const title = document.createElement("p"); title.className = "song-name"; title.textContent = song.title;
+      const title = document.createElement("p"); title.className = "song-name"; title.textContent = (++songSequence) + ". " + song.title;
       const meta = document.createElement("p"); meta.className = "song-meta"; meta.textContent = [song.credit, song.tone ? "Tom: " + song.tone : "", song.arranger ? "Arranjador: " + song.arranger : "", song.notes].filter(Boolean).join(" · ") || "Sem observações";
       details.append(title, meta);
       if (song.url) { const link = document.createElement("a"); link.className = "song-link"; link.href = song.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir material"; details.append(link); }
