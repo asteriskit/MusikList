@@ -73,6 +73,8 @@ function normalizeRepertoire(input) {
       songs: group.songs.map(song => {
         if (!song || typeof song.title !== "string" || !song.title.trim()) throw new Error("O repertório contém uma música inválida.");
         const credit = typeof song.credit === "string" ? song.credit.trim() : "";
+        const tone = typeof song.tone === "string" ? song.tone.trim() : "";
+        const arranger = typeof song.arranger === "string" ? song.arranger.trim() : "";
         const notes = typeof song.notes === "string" ? song.notes.trim() : "";
         const url = typeof song.url === "string" ? song.url.trim() : "";
         if (url) {
@@ -80,7 +82,7 @@ function normalizeRepertoire(input) {
           try { parsed = new URL(url); } catch { throw new Error("Um link de música é inválido."); }
           if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Os links devem usar HTTP ou HTTPS.");
         }
-        return { id: String(song.id || randomUUID()), title: song.title.trim(), credit, notes, url };
+        return { id: String(song.id || randomUUID()), title: song.title.trim(), credit, tone, arranger, notes, url };
       })
     };
   });
@@ -131,13 +133,13 @@ async function writeRepertoire(client, input, insertOnly = false) {
       if (existingSong.rows[0]) {
         songId = existingSong.rows[0].id;
         await client.query(
-          "UPDATE public.songs SET notes = $1, updated_at = now() WHERE id = $2",
-          [song.notes, songId]
+          "UPDATE public.songs SET tone = $1, arranger = $2, notes = $3, updated_at = now() WHERE id = $4",
+          [song.tone, song.arranger, song.notes, songId]
         );
       } else {
         const songResult = await client.query(
-          "INSERT INTO public.songs (title, credit, notes, url) VALUES ($1, $2, $3, $4) RETURNING id",
-          [song.title, song.credit, song.notes, song.url]
+          "INSERT INTO public.songs (title, credit, tone, arranger, notes, url) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
+          [song.title, song.credit, song.tone, song.arranger, song.notes, song.url]
         );
         songId = songResult.rows[0].id;
       }
