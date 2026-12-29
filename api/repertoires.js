@@ -55,7 +55,7 @@ const requestOrigin = new URL(
 function normalizeRepertoire(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Repertório inválido.");
   const id = UUID_RE.test(String(input.id || "")) ? input.id : randomUUID();
-  const title = typeof input.title === "string" ? input.title.trim() : "";
+  const title = typeof input.title === "string" ? input.title.normalize("NFC").trim() : "";
   if (!title) throw new Error("Informe o nome do evento.");
   const startDate = input.eventStartDate || input.eventDate || "";
   const endDate = input.eventEndDate || "";
@@ -64,25 +64,25 @@ function normalizeRepertoire(input) {
   if (startDate && endDate && endDate < startDate) throw new Error("A data final não pode ser anterior à inicial.");
   if (!Array.isArray(input.groups) || !input.groups.length) throw new Error("O repertório precisa ter agrupamentos.");
   const groups = input.groups.map(group => {
-    if (!group || typeof group.name !== "string" || !group.name.trim() || !Array.isArray(group.songs)) {
+    if (!group || typeof group.name !== "string" || !group.name.normalize("NFC").trim() || !Array.isArray(group.songs)) {
       throw new Error("O repertório contém um agrupamento inválido.");
     }
     return {
       id: UUID_RE.test(String(group.id || "")) ? group.id : randomUUID(),
       name: group.name.trim(),
       songs: group.songs.map(song => {
-        if (!song || typeof song.title !== "string" || !song.title.trim()) throw new Error("O repertório contém uma música inválida.");
-        const credit = typeof song.credit === "string" ? song.credit.normalize("NFC").trim().replace(/\\s+/g, " ") : "";
-        const tone = typeof song.tone === "string" ? song.tone.normalize("NFC").trim().replace(/\\s+/g, " ") : "";
-        const arranger = typeof song.arranger === "string" ? song.arranger.normalize("NFC").trim().replace(/\\s+/g, " ") : "";
-        const notes = typeof song.notes === "string" ? song.notes.normalize("NFC").trim().replace(/\\s+/g, " ") : "";
+        if (!song || typeof song.title !== "string" || !song.title.normalize("NFC").trim()) throw new Error("O repertório contém uma música inválida.");
+        const credit = typeof song.credit === "string" ? song.credit.normalize("NFC").trim().replace(/\s+/g, " ") : "";
+        const tone = typeof song.tone === "string" ? song.tone.normalize("NFC").trim().replace(/\s+/g, " ") : "";
+        const arranger = typeof song.arranger === "string" ? song.arranger.normalize("NFC").trim().replace(/\s+/g, " ") : "";
+        const notes = typeof song.notes === "string" ? song.notes.normalize("NFC").trim().replace(/\s+/g, " ") : "";
         const url = typeof song.url === "string" ? song.url.trim() : "";
         if (url) {
           let parsed;
           try { parsed = new URL(url); } catch { throw new Error("Um link de música é inválido."); }
           if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Os links devem usar HTTP ou HTTPS.");
         }
-        return { id: String(song.id || randomUUID()), title: song.title.trim().replace(/\\s+/g, " ").toLocaleUpperCase("pt-BR"), credit, tone, arranger, notes, url };
+        return { id: String(song.id || randomUUID()), title: song.title.trim().replace(/\s+/g, " ").toLocaleUpperCase("pt-BR"), credit, tone, arranger, notes, url };
       })
     };
   });
