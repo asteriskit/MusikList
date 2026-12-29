@@ -48,7 +48,7 @@ const state = {
 const $ = (selector) => document.querySelector(selector);
 const el = {
   eventTitle: $("#event-title"), eventStartDate: $("#event-start-date"), eventEndDate: $("#event-end-date"), groupName: $("#group-name"), groupList: $("#group-list"),
-  songForm: $("#song-form"), groupSelect: $("#song-group"), songTitle: $("#song-title"), songCredit: $("#song-credit"), songNotes: $("#song-notes"),
+  songForm: $("#song-form"), groupSelect: $("#song-group"), songTitle: $("#song-title"), songCredit: $("#song-credit"), songTone: $("#song-tone"), songArranger: $("#song-arranger"), songNotes: $("#song-notes"),
   songUrl: $("#song-url"), songUsage: $("#song-usage"), songSubmit: $("#song-submit-button"), cancelEdit: $("#cancel-song-edit"),
   songCount: $("#song-count"), importText: $("#repertoire-import"), importButton: $("#import-repertoire"), importFeedback: $("#import-feedback"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
   preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"), initialHeader: $("#initial-header"), initialTitle: $("#initial-title"), initialDescription: $("#initial-description"), heroColorBackground: $("#hero-color-background"), heroColorEyebrow: $("#hero-color-eyebrow"), heroColorTitle: $("#hero-color-title"), heroColorDescription: $("#hero-color-description"), heroColorAccent: $("#hero-color-accent"), initialMessageFeedback: $("#initial-message-feedback"), saveInitialMessage: $("#save-initial-message"), heroPreviewFrame: $("#hero-preview-frame"), refreshHeroPreview: $("#refresh-hero-preview"),
@@ -141,7 +141,7 @@ function editSong(songId, groupId) {
   const song = state.groups.find((group) => group.id === groupId)?.songs.find((item) => item.id === songId);
   if (!song) return;
   state.editingSongId = songId; state.editingGroupId = groupId;
-  el.songTitle.value = song.title; el.songCredit.value = song.credit; el.songNotes.value = song.notes; el.songUrl.value = song.url;
+  el.songTitle.value = song.title; el.songCredit.value = song.credit || ""; el.songTone.value = song.tone || ""; el.songArranger.value = song.arranger || ""; el.songNotes.value = song.notes || ""; el.songUrl.value = song.url || "";
   el.songSubmit.textContent = "Salvar alterações"; el.cancelEdit.hidden = false; updateUsage(); el.songTitle.focus();
 }
 function addSongToGroupFromCard(groupId) {
@@ -173,7 +173,7 @@ function renderGroups() {
       const row = document.createElement("article"); row.className = "song-item";
       const details = document.createElement("div"); details.className = "song-details";
       const title = document.createElement("p"); title.className = "song-name"; title.textContent = song.title;
-      const meta = document.createElement("p"); meta.className = "song-meta"; meta.textContent = [song.credit, song.notes].filter(Boolean).join(" · ") || "Sem observações";
+      const meta = document.createElement("p"); meta.className = "song-meta"; meta.textContent = [song.credit, song.tone ? "Tom: " + song.tone : "", song.arranger ? "Arranjador: " + song.arranger : "", song.notes].filter(Boolean).join(" · ") || "Sem observações";
       details.append(title, meta);
       if (song.url) { const link = document.createElement("a"); link.className = "song-link"; link.href = song.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir material"; details.append(link); }
       else { const missing = document.createElement("p"); missing.className = "song-meta"; missing.textContent = "Material não disponível"; details.append(missing); }
@@ -399,7 +399,7 @@ function renderLibrary() {
   state.library.forEach((song) => {
     const row = document.createElement("article"); row.className = "history-item";
     const details = document.createElement("div"); const title = document.createElement("p"); title.className = "history-title"; title.textContent = song.title;
-    const meta = document.createElement("p"); meta.className = "history-date"; meta.textContent = song.credit + " · " + song.url;
+    const meta = document.createElement("p"); meta.className = "history-date"; meta.textContent = [song.credit, song.tone ? "Tom: " + song.tone : "", song.arranger ? "Arranjador: " + song.arranger : "", song.url].filter(Boolean).join(" · ");
     details.append(title, meta);
     row.append(details, iconButton("+", "Escolher agrupamento para adicionar música", () => {
       if (!state.groups.length) { alert("Crie um agrupamento antes de adicionar músicas."); return; }
@@ -456,7 +456,7 @@ $("#add-group").addEventListener("click", () => {
 el.songForm.addEventListener("submit", (event) => {
   event.preventDefault();
   try {
-    const song = createSong({ title: el.songTitle.value, credit: el.songCredit.value, notes: el.songNotes.value, url: el.songUrl.value });
+    const song = createSong({ title: el.songTitle.value, credit: el.songCredit.value, tone: el.songTone.value, arranger: el.songArranger.value, notes: el.songNotes.value, url: el.songUrl.value });
     const targetGroup = state.groups.find((item) => item.id === el.groupSelect.value);
     if (!targetGroup) throw new Error("Crie um agrupamento antes de adicionar músicas.");
     if (state.editingSongId) {
