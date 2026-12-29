@@ -21,7 +21,11 @@
  * @property {RepertoireGroup[]} groups
  */
 
-export function normalizePastedText(value) {\n  return String(value ?? "").normalize("NFC").replace(/[\\u200B-\\u200D\\uFEFF]/g, "").replace(/\\u00A0/g, " ").replace(/[ \\t]+/g, " ").trim();\n}\n\nconst createId = () => globalThis.crypto?.randomUUID?.() ?? `item-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+export function normalizePastedText(value) {
+  return String(value ?? "").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\u00A0/g, " ").replace(/[ \t]+/g, " ").trim();
+}
+
+const createId = () => globalThis.crypto?.randomUUID?.() ?? `item-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
 export function createSong({ title, credit = "", tone = "", arranger = "", notes = "", url = "" }) {
   const normalizedTitle = normalizePastedText(title);
