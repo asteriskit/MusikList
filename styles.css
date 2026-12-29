@@ -139,3 +139,14 @@ h1 { margin-bottom: 9px; font-size: clamp(29px, 4vw, 39px); letter-spacing: -1.4
 
 .library-destination { max-width: 150px; min-width: 112px; padding: 6px 8px; border: 1px solid #dfe3dc; border-radius: 6px; background: #fff; color: #495148; font: inherit; font-size: 11px; }
 .library-destination:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Administração: cabeçalho e navegação permanecem fixos; somente o conteúdo central rola. */
+.admin-layout { overflow: hidden; }
+.admin-layout .app-header { position: fixed; inset: 0 0 auto; z-index: 100; }
+.admin-layout .page-shell { height: calc(100vh - 68px); margin: 68px 0 0 224px; padding: 34px 24px 28px; overflow-y: auto; overscroll-behavior: contain; }
+.admin-layout .admin-tabs { position: fixed; z-index: 90; top: 88px; bottom: 16px; left: 18px; width: 188px; margin: 0; padding: 12px; flex-direction: column; align-items: stretch; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 5px 18px rgb(30 40 30 / 5%); }
+.admin-layout .admin-tab { text-align: left; }
+@media (max-width: 850px) {
+  .admin-layout .admin-tabs { top: 68px; right: 0; bottom: auto; left: 0; width: auto; padding: 8px 12px; flex-direction: row; border-radius: 0; border-width: 0 0 1px; }
+  .admin-layout .page-shell { height: calc(100vh - 118px); margin: 118px 0 0; padding: 24px 16px; }
+}
