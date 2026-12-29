@@ -46,10 +46,10 @@ function normalizeSong(input) {
   if (!input || typeof input.title !== "string") throw new Error("Música inválida.");
   const song = {
     title: input.title.trim().replace(/\\s+/g, " ").toLocaleUpperCase("pt-BR"),
-    credit: typeof input.credit === "string" ? input.credit.trim() : "",
-    tone: typeof input.tone === "string" ? input.tone.trim() : "",
-    arranger: typeof input.arranger === "string" ? input.arranger.trim() : "",
-    notes: typeof input.notes === "string" ? input.notes.trim() : "",
+    credit: typeof input.credit === "string" ? input.credit.normalize("NFC").trim().replace(/\\s+/g, " ") : "",
+    tone: typeof input.tone === "string" ? input.tone.normalize("NFC").trim().replace(/\\s+/g, " ") : "",
+    arranger: typeof input.arranger === "string" ? input.arranger.normalize("NFC").trim().replace(/\\s+/g, " ") : "",
+    notes: typeof input.notes === "string" ? input.notes.normalize("NFC").trim().replace(/\\s+/g, " ") : "",
     url: typeof input.url === "string" ? input.url.trim() : ""
   };
   if (!song.title || !song.credit || !song.url) throw new Error("A biblioteca aceita somente músicas com nome, crédito e link.");
