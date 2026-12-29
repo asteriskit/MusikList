@@ -134,7 +134,7 @@ async function writeRepertoire(client, input, insertOnly = false) {
         if (existingSong.rows[0]) {
           songId = existingSong.rows[0].id;
           await client.query(
-            "UPDATE public.songs SET tone = $1, arranger = $2, notes = $3, updated_at = now() WHERE id = $4",
+            "UPDATE public.songs SET tone = COALESCE(NULLIF($1, ''), tone), arranger = COALESCE(NULLIF($2, ''), arranger), notes = COALESCE(NULLIF($3, ''), notes), updated_at = now() WHERE id = $4",
             [song.tone, song.arranger, song.notes, songId]
           );
         } else {
