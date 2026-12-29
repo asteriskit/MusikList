@@ -413,9 +413,16 @@ function renderLibrary() {
   });
 }
 function syncLibrary() {
-  const known = new Set(state.library.map((song) => song.id));
   allSongs().filter(isCompleteSong).forEach((song) => {
-    if (!state.library.some((item) => item.title.toLocaleLowerCase("pt-BR") === song.title.toLocaleLowerCase("pt-BR") && item.credit === song.credit && item.url === song.url)) {
+    const existing = state.library.find((item) =>
+      item.title.toLocaleLowerCase("pt-BR") === song.title.toLocaleLowerCase("pt-BR")
+      && item.credit === song.credit && item.url === song.url
+    );
+    if (existing) {
+      existing.tone = song.tone || "";
+      existing.arranger = song.arranger || "";
+      existing.notes = song.notes || "";
+    } else {
       state.library.push({ ...song });
     }
   });
