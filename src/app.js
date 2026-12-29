@@ -420,7 +420,7 @@ function renderLibrary() {
   el.libraryCount.textContent = state.library.length + ' músicas';
   el.library.replaceChildren();
   if (!state.library.length) el.library.append(empty('Músicas completas aparecerão aqui.'));
-  const canInsert = Boolean(state.editingRepertoireId && state.groups.length);
+  const canInsert = Boolean(el.eventTitle.value.trim() && state.groups.length);
   state.library.forEach((song) => {
     const row = document.createElement('article'); row.className = 'history-item';
     const details = document.createElement('div');
@@ -439,7 +439,7 @@ function renderLibrary() {
     destination.disabled = !canInsert;
     actions.append(destination, iconButton('+', 'Inserir música no agrupamento selecionado', () => {
       const groupId = destination.value;
-      if (!state.editingRepertoireId) { alert('Abra um repertório salvo para edição antes de inserir músicas da biblioteca.'); return; }
+      if (!el.eventTitle.value.trim() || !state.groups.length) { alert('Informe o evento e crie um agrupamento antes de inserir músicas da biblioteca.'); return; }
       if (!groupId || !state.groups.some((group) => group.id === groupId)) { alert('Selecione o agrupamento de destino.'); return; }
       addSongToGroup({ ...song, id: crypto.randomUUID?.() ?? String(Date.now()) }, groupId);
       render();
