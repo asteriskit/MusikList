@@ -130,11 +130,17 @@ async function writeRepertoire(client, input, insertOnly = false) {
         const normalizedTitle = song.title.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR");
         await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [normalizedTitle]);
         const existingSong = await client.query(
-          "SELECT id FROM public.songs WHERE lower(regexp_replace(btrim(title), '\\s+', ' ', 'g')) = lower(regexp_replace(btrim($1), '\\s+', ' ', 'g')) ORDER BY (length(btrim(credit)) > 0 AND length(btrim(url)) > 0) DESC, updated_at DESC NULLS LAST LIMIT 1",
+          "SELECT id, credit, url FROM public.songs WHERE lower(regexp_replace(btrim(title), '\\s+', ' ', 'g')) = lower(regexp_replace(btrim($1), '\\s+', ' ', 'g')) ORDER BY (length(btrim(credit)) > 0 AND length(btrim(url)) > 0) DESC, updated_at DESC NULLS LAST LIMIT 1",
           [song.title]
         );
         if (existingSong.rows[0]) {
           songId = existingSong.rows[0].id;
+          if (!existingSong.rows[0].credit?.trim() || !existingSong.rows[0].url?.trim()) {
+            await client.query(
+              "UPDATE public.songs SET title = $1, credit = $2, tone = $3, arranger = $4, notes = $5, url = $6, updated_at = now() WHERE id = $7",
+              [song.title, song.credit, song.tone, song.arranger, song.notes, song.url, songId]
+            );
+          }
         } else {
           const songResult = await client.query(
             "INSERT INTO public.songs (title, credit, tone, arranger, notes, url) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
