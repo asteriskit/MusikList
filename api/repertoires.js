@@ -72,10 +72,10 @@ function normalizeRepertoire(input) {
       name: group.name.trim(),
       songs: group.songs.map(song => {
         if (!song || typeof song.title !== "string" || !song.title.trim()) throw new Error("O repertório contém uma música inválida.");
-        const credit = typeof song.credit === "string" ? song.credit.trim() : "";
-        const tone = typeof song.tone === "string" ? song.tone.trim() : "";
-        const arranger = typeof song.arranger === "string" ? song.arranger.trim() : "";
-        const notes = typeof song.notes === "string" ? song.notes.trim() : "";
+        const credit = typeof song.credit === "string" ? song.credit.normalize("NFC").trim().replace(/\\s+/g, " ") : "";
+        const tone = typeof song.tone === "string" ? song.tone.normalize("NFC").trim().replace(/\\s+/g, " ") : "";
+        const arranger = typeof song.arranger === "string" ? song.arranger.normalize("NFC").trim().replace(/\\s+/g, " ") : "";
+        const notes = typeof song.notes === "string" ? song.notes.normalize("NFC").trim().replace(/\\s+/g, " ") : "";
         const url = typeof song.url === "string" ? song.url.trim() : "";
         if (url) {
           let parsed;
