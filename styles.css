@@ -13,7 +13,7 @@
   --accent-dark: #254737;
   --radius: 14px;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; font-family: inherit !important; }\ninput, textarea, select, button, [contenteditable="true"], [contenteditable="true"] * { font-family: inherit !important; }
 body { margin: 0; min-width: 320px; }
 button, input { font: inherit; }
 button { cursor: pointer; }
