@@ -70,6 +70,11 @@ async function listSongs() {
 async function updateSong(input) {
   if (!input || typeof input.id !== 'string' || !input.id.trim()) throw new Error('Identificador da música inválido.');
   const song = normalizeSong(input);
+  const duplicate = await pool.query(
+    "SELECT id FROM public.songs WHERE lower(regexp_replace(btrim(title), '\\s+', ' ', 'g')) = lower(regexp_replace(btrim($1), '\\s+', ' ', 'g')) AND id <> $2 LIMIT 1",
+    [song.title, input.id]
+  );
+  if (duplicate.rows[0]) { const error = new Error("Já existe outra música com esse título na biblioteca."); error.status = 409; throw error; }
   const result = await pool.query(
     'UPDATE public.songs SET title = $1, credit = $2, tone = $3, arranger = $4, notes = $5, url = $6, updated_at = now() WHERE id = $7 RETURNING id, title, credit, tone, arranger, notes, url, created_at, updated_at',
     [song.title, song.credit, song.tone, song.arranger, song.notes, song.url, input.id]
@@ -84,16 +89,13 @@ async function syncSongs(input) {
     await client.query("BEGIN");
     for (const raw of input) {
       const song = normalizeSong(raw);
+      const normalizedTitle = song.title.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR");
+      await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [normalizedTitle]);
       const existing = await client.query(
-        "SELECT id FROM public.songs WHERE lower(title) = lower($1) AND credit = $2 AND url = $3 ORDER BY created_at LIMIT 1",
-        [song.title, song.credit, song.url]
+        "SELECT id FROM public.songs WHERE lower(regexp_replace(btrim(title), '\\s+', ' ', 'g')) = lower(regexp_replace(btrim($1), '\\s+', ' ', 'g')) ORDER BY (length(btrim(credit)) > 0 AND length(btrim(url)) > 0) DESC, updated_at DESC NULLS LAST LIMIT 1",
+        [song.title]
       );
-      if (existing.rows[0]) {
-        await client.query(
-          "UPDATE public.songs SET tone = COALESCE(NULLIF($1, ''), tone), arranger = COALESCE(NULLIF($2, ''), arranger), notes = COALESCE(NULLIF($3, ''), notes), updated_at = now() WHERE id = $4",
-          [song.tone, song.arranger, song.notes, existing.rows[0].id]
-        );
-      } else {
+      if (!existing.rows[0]) {
         await client.query(
           "INSERT INTO public.songs (title, credit, tone, arranger, notes, url) VALUES ($1, $2, $3, $4, $5, $6)",
           [song.title, song.credit, song.tone, song.arranger, song.notes, song.url]
