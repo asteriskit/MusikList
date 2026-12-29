@@ -67,6 +67,16 @@ async function listSongs() {
   return result.rows;
 }
 
+async function updateSong(input) {
+  if (!input || typeof input.id !== 'string' || !input.id.trim()) throw new Error('Identificador da música inválido.');
+  const song = normalizeSong(input);
+  const result = await pool.query(
+    'UPDATE public.songs SET title = $1, credit = $2, tone = $3, arranger = $4, notes = $5, url = $6, updated_at = now() WHERE id = $7 RETURNING id, title, credit, tone, arranger, notes, url, created_at, updated_at',
+    [song.title, song.credit, song.tone, song.arranger, song.notes, song.url, input.id]
+  );
+  if (!result.rowCount) { const error = new Error('Música não encontrada na biblioteca.'); error.status = 404; throw error; }
+  return result.rows[0];
+}
 async function syncSongs(input) {
   if (!Array.isArray(input) || input.length > 1000) throw new Error("Lista de músicas inválida.");
   const client = await pool.connect();
@@ -109,6 +119,10 @@ export default async function handler(request, response) {
     await requireAdmin(request);
     if (request.method === "GET") return response.status(200).json({ songs: await listSongs() });
     const body = typeof request.body === "string" ? JSON.parse(request.body) : request.body;
+    if (request.method === "PATCH") {
+      await updateSong(body?.song);
+      return response.status(200).json({ ok: true, songs: await listSongs() });
+    }
     await syncSongs(body?.songs);
     return response.status(200).json({ ok: true, songs: await listSongs() });
   } catch (error) {
