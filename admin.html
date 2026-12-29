@@ -81,8 +81,15 @@
         <label class="field field-wide" for="song-url"><span>Link do material <small>(opcional)</small></span><input id="song-url" type="url" placeholder="https://..."></label>
         <div class="field-wide form-actions"><button id="song-submit-button" class="button button-primary" type="submit">Adicionar música</button><button id="cancel-song-edit" class="button button-secondary" type="button" hidden>Cancelar edição</button></div>
       </form>
-      <div class="save-row"><button id="save-repertoire" class="button button-secondary" type="button">Salvar repertório no histórico</button><p id="save-feedback" class="feedback" role="status"></p></div>
-      </section>
+     
+      <div class="save-row">
+  <button id="save-repertoire" class="button button-secondary" type="button">Salvar repertório no histórico</button>
+  <button id="cancel-repertoire-edit" class="button button-secondary" type="button" hidden>Cancelar edição</button>
+  <p id="save-feedback" class="feedback" role="status"></p>
+</div>
+     
+    
+    </section>
       <section id="message-settings-tab" class="admin-tab-panel" hidden>
         <div class="panel-heading"><div><p class="eyebrow">CONFIGURAÇÃO</p><h2>Mensagem inicial</h2></div></div>
         <p class="preview-description">Edite os campos abaixo. A prévia acompanha as alterações e mostra como ficará o topo da página inicial. Nada é publicado até você confirmar.</p>

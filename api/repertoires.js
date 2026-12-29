@@ -14,7 +14,16 @@ function toHeaders(source) {
 
 async function requireAdmin(request) {
   const host = request.headers.host;
-  const requestOrigin = new URL(request.url, `https://${host || "localhost"}`).origin;
+  
+  const forwardedProto = request.headers["x-forwarded-proto"];
+const protocol = forwardedProto?.split(",")[0]?.trim()
+  || (host?.startsWith("localhost") ? "http" : "https");
+
+const requestOrigin = new URL(
+  request.url,
+  `${protocol}://${host || "localhost"}`
+).origin;
+  
   const origin = request.headers.origin;
   if (!host || (origin && origin !== requestOrigin)) {
     const error = new Error("Origem da solicitação não autorizada.");
