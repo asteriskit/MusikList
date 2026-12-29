@@ -475,10 +475,19 @@ async function loadLibrary() {
   }
   renderLibrary();
 }
+function normalizeSongTitle(title) {
+  return String(title || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR");
+}
+function findLibrarySongByTitle(title) {
+  const normalized = normalizeSongTitle(title);
+  return normalized ? state.library.find(song => normalizeSongTitle(song.title) === normalized) : null;
+}
 function updateUsage() {
   const exact = findSongUsage(el.songTitle.value, state.repertoires);
   const similar = findSimilarSongUsage(el.songTitle.value, state.repertoires);
   const messages = [];
+  const existing = findLibrarySongByTitle(el.songTitle.value);
+  if (existing) messages.push('Já existe na biblioteca: "' + existing.title + '". Ao adicionar ao evento, você poderá atualizar o cadastro existente.');
   if (exact.length) messages.push("Já utilizada em: " + [...new Set(exact.map((item) => item.repertoireTitle))].join(", ") + ".");
   if (similar.length) messages.push("Títulos semelhantes: " + similar.slice(0, 3).map((item) => '"' + item.songTitle + '" (' + item.repertoireTitle + ')').join("; ") + ".");
   el.songUsage.textContent = messages.join(" ");
@@ -523,6 +532,15 @@ el.songForm.addEventListener("submit", async (event) => {
     }
     const targetGroup = state.groups.find((item) => item.id === el.groupSelect.value);
     if (!targetGroup) throw new Error("Crie um agrupamento antes de adicionar músicas.");
+    if (!state.editingSongId) {
+      const existing = findLibrarySongByTitle(song.title);
+      if (existing && confirm('A música "' + existing.title + '" já existe na biblioteca. Deseja atualizar o cadastro existente com os dados informados?')) {
+        if (!isCompleteSong(song)) throw new Error("Para atualizar a música da biblioteca, informe compositor/intérprete e link.");
+        const updated = await updateLibrarySong({ ...song, id: existing.id });
+        state.library = updated.songs;
+        libraryStorage.write(state.library);
+      }
+    }
     if (state.editingSongId) {
       const sourceGroup = state.groups.find((item) => item.id === state.editingGroupId);
       const index = sourceGroup?.songs.findIndex((item) => item.id === state.editingSongId) ?? -1;
