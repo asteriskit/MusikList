@@ -31,7 +31,6 @@ const libraryStorage = {
     return songs;
   },
   write(songs) {
-    this.read();
     localStorage.setItem("musiklist.library.v1", JSON.stringify(songs));
   }
 };
