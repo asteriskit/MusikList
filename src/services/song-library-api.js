@@ -21,5 +21,5 @@ export function syncLibrarySongs(songs) {
 }
 
 export async function updateLibrarySong(song) {
-  return request({ method: "PATCH", song });
+  return { songs: await request({ method: "PATCH", song }) };
 }
