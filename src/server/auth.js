@@ -27,7 +27,7 @@ if (process.env.VERCEL_ENV === "preview") {
 }
 
 export const auth = betterAuth({
-  appName: "MusikList",
+  appName: "Orquestra Ahava",
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins,
@@ -52,7 +52,7 @@ export const auth = betterAuth({
 
       await sendAuthEmail({
         to: user.email,
-        subject: "Redefinição de senha — MusikList",
+        subject: "Redefinição de senha — Orquestra Ahava",
         text: `Foi solicitada a redefinição da sua senha. Acesse este link para continuar: ${resetPageUrl.toString()}\n\nSe você não solicitou, ignore este e-mail.`
       });
     }
@@ -71,7 +71,7 @@ export const auth = betterAuth({
   },
   plugins: [
     twoFactor({
-      issuer: "MusikList",
+      issuer: "Orquestra Ahava",
       otpOptions: {
         period: 5,
         storeOTP: "hashed",
@@ -79,7 +79,7 @@ export const auth = betterAuth({
         async sendOTP({ user, otp }) {
           await sendAuthEmail({
             to: user.email,
-            subject: "Código de acesso — MusikList",
+            subject: "Código de acesso — Orquestra Ahava",
             text: `Seu código de acesso é: ${otp}\n\nEle expira em 5 minutos. Se você não tentou entrar, ignore este e-mail.`
           });
         }
