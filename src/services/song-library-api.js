@@ -1,6 +1,6 @@
 async function request(body) {
   const response = await fetch("/api/songs", {
-    method: body ? "POST" : "GET",
+    method: body?.method || (body ? "POST" : "GET"),
     credentials: "same-origin",
     cache: "no-store",
     headers: body ? { "Content-Type": "application/json" } : undefined,
@@ -18,4 +18,8 @@ export function listLibrarySongs() {
 
 export function syncLibrarySongs(songs) {
   return request({ songs });
+}
+
+export async function updateLibrarySong(song) {
+  return request({ method: "PATCH", song });
 }
