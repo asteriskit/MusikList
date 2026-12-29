@@ -6,6 +6,30 @@ import { createBackup, restoreBackup } from "./services/backup.js";
 import { requireAdmin, signOut } from "./auth.js";
 
 if (!(await requireAdmin())) throw new Error("Acesso administrativo não autorizado.");
+
+// Never import rich formatting from external sources. Paste plain text only,
+// so copied Word/Docs/web styles cannot become part of the saved repertoire.
+document.addEventListener("paste", (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return;
+  const editable = target.closest('input:not([type]), input[type="text"], input[type="search"], input[type="url"], textarea, [contenteditable="true"]');
+  if (!editable) return;
+  const plain = event.clipboardData?.getData("text/plain");
+  if (typeof plain !== "string") return;
+  event.preventDefault();
+  const text = plain.normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\u00A0/g, " ");
+  if (editable.isContentEditable) {
+    document.execCommand("insertText", false, text);
+    return;
+  }
+  const value = editable instanceof HTMLTextAreaElement
+    ? text.replace(/[ \t]+/g, " ")
+    : text.replace(/\s+/g, " ").trim();
+  const start = editable.selectionStart ?? editable.value.length;
+  const end = editable.selectionEnd ?? start;
+  editable.setRangeText(value, start, end, "end");
+  editable.dispatchEvent(new Event("input", { bubbles: true }));
+});
 document.documentElement.classList.remove("auth-pending");
 document.querySelector("#auth-loading")?.remove();
 document.querySelector("#admin-user-email").textContent = window.adminSession?.user?.email || "Administrador";
