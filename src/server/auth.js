@@ -9,7 +9,11 @@ if (!connectionString) throw new Error("DATABASE_URL_AUTH não configurada.");
 if (!process.env.BETTER_AUTH_SECRET || process.env.BETTER_AUTH_SECRET.length < 32) {
   throw new Error("BETTER_AUTH_SECRET ausente ou inválida.");
 }
-if (!process.env.BETTER_AUTH_URL) throw new Error("BETTER_AUTH_URL não configurada.");
+const betterAuthUrl = process.env.BETTER_AUTH_URL
+  || (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "");
+if (!betterAuthUrl) throw new Error("BETTER_AUTH_URL não configurada.");
 
 export const pool = new Pool({
   connectionString,
@@ -18,7 +22,7 @@ export const pool = new Pool({
   connectionTimeoutMillis: 10000
 });
 
-const trustedOrigins = [process.env.BETTER_AUTH_URL];
+const trustedOrigins = [betterAuthUrl];
 
 // Preview deployments receive unique Vercel hostnames. Trust only this project's
 // deployment host pattern, and only in Preview; production stays exact-origin.
@@ -28,7 +32,7 @@ if (process.env.VERCEL_ENV === "preview") {
 
 export const auth = betterAuth({
   appName: "Orquestra Ahava",
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: betterAuthUrl,
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins,
   database: {
@@ -47,7 +51,7 @@ export const auth = betterAuth({
       const token = generatedUrl.pathname.split("/").filter(Boolean).at(-1);
       if (!token) throw new Error("Não foi possível extrair o token de redefinição.");
 
-      const resetPageUrl = new URL("/reset-password.html", process.env.BETTER_AUTH_URL);
+      const resetPageUrl = new URL("/reset-password.html", betterAuthUrl);
       resetPageUrl.searchParams.set("token", token);
 
       await sendAuthEmail({
