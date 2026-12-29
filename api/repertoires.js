@@ -127,16 +127,14 @@ async function writeRepertoire(client, input, insertOnly = false) {
     for (const [songPosition, song] of group.songs.entries()) {
       let songId = null;
       if (song.credit && song.url) {
+        const normalizedTitle = song.title.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR");
+        await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [normalizedTitle]);
         const existingSong = await client.query(
-          "SELECT id FROM public.songs WHERE title = $1 AND credit = $2 AND url = $3 ORDER BY created_at LIMIT 1",
-          [song.title, song.credit, song.url]
+          "SELECT id FROM public.songs WHERE lower(regexp_replace(btrim(title), '\\s+', ' ', 'g')) = lower(regexp_replace(btrim($1), '\\s+', ' ', 'g')) ORDER BY (length(btrim(credit)) > 0 AND length(btrim(url)) > 0) DESC, updated_at DESC NULLS LAST LIMIT 1",
+          [song.title]
         );
         if (existingSong.rows[0]) {
           songId = existingSong.rows[0].id;
-          await client.query(
-            "UPDATE public.songs SET tone = COALESCE(NULLIF($1, ''), tone), arranger = COALESCE(NULLIF($2, ''), arranger), notes = COALESCE(NULLIF($3, ''), notes), updated_at = now() WHERE id = $4",
-            [song.tone, song.arranger, song.notes, songId]
-          );
         } else {
           const songResult = await client.query(
             "INSERT INTO public.songs (title, credit, tone, arranger, notes, url) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
