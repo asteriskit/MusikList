@@ -66,6 +66,7 @@ const state = {
   editingLibrarySongId: null,
   editingGroupId: null,
   publishedEventIds: new Set(),
+  publishedAtById: new Map(),
   publicationLoaded: false,
   repertoiresLoaded: false,
   libraryLoaded: false,
@@ -411,7 +412,13 @@ function renderHistory() {
       ? startDate + " a " + item.eventEndDate
       : startDate || "Data não informada";
     meta.textContent = dateLabel + " · " + total + " músicas";
-    const details = document.createElement("div"); details.append(title, meta);
+    const publicationMeta = document.createElement("p");
+    publicationMeta.className = "history-date";
+    const publishedAt = state.publishedAtById.get(String(item.id));
+    publicationMeta.textContent = publishedAt
+      ? "Publicado/atualizado em " + new Date(publishedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+      : "Não publicado";
+    const details = document.createElement("div"); details.append(title, meta, publicationMeta);
     const actions = document.createElement("div");
     actions.className = "history-actions";
     actions.append(
@@ -447,6 +454,7 @@ async function loadPublicationStatus() {
     const events = Array.isArray(data) ? data : data.events;
     if (!Array.isArray(events)) throw new Error("Resposta de eventos inválida.");
     state.publishedEventIds = new Set(events.map(event => String(event.id)));
+    state.publishedAtById = new Map(events.map(event => [String(event.id), event.publishedAt]).filter(([, value]) => Boolean(value)));
     state.publicationLoaded = true;
     renderHistory();
     updateEditorPublicationButton();
@@ -473,7 +481,8 @@ async function publishRepertoire(item) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "Não foi possível publicar o repertório.");
     state.publishedEventIds.add(String(item.id));
-    el.saveFeedback.textContent = "Repertório publicado/atualizado na branch " + result.branch + ". O site será atualizado após o deploy.";
+    if (result.publishedAt) state.publishedAtById.set(String(item.id), result.publishedAt);
+    el.saveFeedback.textContent = "Repertório publicado/atualizado em " + (result.publishedAt ? new Date(result.publishedAt).toLocaleString("pt-BR") : "data confirmada") + ". O site será atualizado após o deploy.";
     renderHistory();
     updateEditorPublicationButton();
   } catch (error) {
@@ -495,6 +504,7 @@ async function unpublishRepertoire(item) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "Não foi possível despublicar o repertório.");
     state.publishedEventIds.delete(String(item.id));
+    state.publishedAtById.delete(String(item.id));
     el.saveFeedback.textContent = "Evento despublicado. O histórico local foi preservado; o site será atualizado após o deploy.";
     renderHistory();
     updateEditorPublicationButton();
