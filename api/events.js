@@ -50,7 +50,15 @@ export default async function handler(request, response) {
 
   try {
     if (request.method === "GET") {
-      const events = await getPublishedEvents();
+      const result = await pool.query(
+        "SELECT id, published_at FROM public.events WHERE is_published = TRUE ORDER BY published_at DESC"
+      );
+      const events = result.rows.map(row => ({
+        id: String(row.id),
+        publishedAt: row.published_at instanceof Date
+          ? row.published_at.toISOString()
+          : new Date(row.published_at).toISOString()
+      }));
       return response.status(200).json({ events });
     }
 
@@ -70,6 +78,19 @@ export default async function handler(request, response) {
         ? await unpublishEvent(body.eventId)
         : null;
     if (!result) return response.status(400).json({ error: "Ação de publicação inválida." });
+
+    if (body.action === "publish") {
+      const updated = await pool.query(
+        "UPDATE public.events SET is_published = TRUE, published_at = $2 WHERE id = $1 RETURNING id",
+        [body.event.id, result.publishedAt]
+      );
+      if (!updated.rowCount) throw new Error("Evento não encontrado no cadastro do Neon. Salve o repertório antes de publicar.");
+    } else {
+      await pool.query(
+        "UPDATE public.events SET is_published = FALSE, published_at = NULL WHERE id = $1",
+        [body.eventId]
+      );
+    }
 
     return response.status(200).json({
       ok: true,
