@@ -21,10 +21,14 @@
  * @property {RepertoireGroup[]} groups
  */
 
+export function normalizePastedText(value) {
+  return String(value ?? "").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\u00A0/g, " ").replace(/[ \t]+/g, " ").trim();
+}
+
 const createId = () => globalThis.crypto?.randomUUID?.() ?? `item-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
 export function createSong({ title, credit = "", tone = "", arranger = "", notes = "", url = "" }) {
-  const normalizedTitle = String(title ?? "").trim();
+  const normalizedTitle = normalizePastedText(title);
   const normalizedUrl = String(url ?? "").trim();
   if (!normalizedTitle) throw new Error("Informe o nome da música.");
 
@@ -40,10 +44,10 @@ export function createSong({ title, credit = "", tone = "", arranger = "", notes
   return {
     id: createId(),
     title: normalizedTitle,
-    credit: String(credit ?? "").trim(),
-    tone: String(tone ?? "").trim(),
-    arranger: String(arranger ?? "").trim(),
-    notes: String(notes ?? "").trim(),
+    credit: normalizePastedText(credit),
+    tone: normalizePastedText(tone),
+    arranger: normalizePastedText(arranger),
+    notes: normalizePastedText(notes),
     url: safeUrl
   };
 }

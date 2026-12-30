@@ -1,6 +1,8 @@
 export async function sendAuthEmail({ to, subject, text }) {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.AUTH_EMAIL_FROM || "MusikList <onboarding@resend.dev>";
+  const configuredFrom = process.env.AUTH_EMAIL_FROM || "onboarding@resend.dev";
+  const address = configuredFrom.match(/<([^>]+)>/)?.[1] || configuredFrom.trim();
+  const from = "Orquestra Ahava <" + address + ">";
   if (!apiKey) throw new Error("RESEND_API_KEY não está configurada.");
 
   const response = await fetch("https://api.resend.com/emails", {
