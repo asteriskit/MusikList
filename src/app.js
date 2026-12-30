@@ -197,6 +197,12 @@ function addSongToGroupFromCard(groupId) {
   el.songTitle.focus();
   el.songForm.scrollIntoView({ behavior: "smooth", block: "center" });
 }
+function toggleSongNumbering(groupId, songId) {
+  const song = state.groups.find(group => group.id === groupId)?.songs.find(item => item.id === songId);
+  if (!song) return;
+  song.excludeFromNumbering = song.excludeFromNumbering !== true;
+  render();
+}
 function renderGroups() {
   renderGroupSelect();
   el.groupList.replaceChildren();
@@ -219,13 +225,16 @@ function renderGroups() {
     group.songs.forEach((song, index) => {
       const row = document.createElement("article"); row.className = "song-item";
       const details = document.createElement("div"); details.className = "song-details";
-      const title = document.createElement("p"); title.className = "song-name"; title.textContent = (++songSequence) + ". " + song.title;
+      const title = document.createElement("p"); title.className = "song-name";
+      const numberPrefix = song.excludeFromNumbering === true ? "" : (++songSequence) + ". ";
+      title.textContent = numberPrefix + song.title;
       const meta = document.createElement("p"); meta.className = "song-meta"; meta.textContent = [song.credit, song.tone ? "Tom: " + song.tone : "", song.arranger ? "Arranjador: " + song.arranger : "", song.notes].filter(Boolean).join(" · ") || "Sem observações";
       details.append(title, meta);
       if (song.url) { const link = document.createElement("a"); link.className = "song-link"; link.href = song.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir material"; details.append(link); }
       else { const missing = document.createElement("p"); missing.className = "song-meta"; missing.textContent = "Material não disponível"; details.append(missing); }
       const controls = document.createElement("div"); controls.className = "song-controls";
-      controls.append(iconButton("✎", "Editar música", () => editSong(song.id, group.id)),
+      controls.append(iconButton(song.excludeFromNumbering === true ? "↺" : "№", song.excludeFromNumbering === true ? "Ativar numeração da música" : "Desativar numeração da música", () => toggleSongNumbering(group.id, song.id)),
+        iconButton("✎", "Editar música", () => editSong(song.id, group.id)),
         iconButton("↑", "Mover música para cima", () => moveSong(group.id, index, -1), index === 0),
         iconButton("↓", "Mover música para baixo", () => moveSong(group.id, index, 1), index === group.songs.length - 1),
         iconButton("×", "Remover música", () => removeSong(group.id, song.id)));
@@ -571,7 +580,7 @@ el.songForm.addEventListener("submit", async (event) => {
       const sourceGroup = state.groups.find((item) => item.id === state.editingGroupId);
       const index = sourceGroup?.songs.findIndex((item) => item.id === state.editingSongId) ?? -1;
       if (sourceGroup && index >= 0) {
-        const updatedSong = { ...song, id: state.editingSongId };
+        const updatedSong = { ...song, id: state.editingSongId, excludeFromNumbering: sourceGroup.songs[index].excludeFromNumbering === true };
         if (sourceGroup.id === targetGroup.id) sourceGroup.songs[index] = updatedSong;
         else {
           sourceGroup.songs.splice(index, 1);
