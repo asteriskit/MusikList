@@ -484,7 +484,7 @@ async function publishRepertoire(item) {
     if (!response.ok) throw new Error(result.error || "Não foi possível publicar o repertório.");
     state.publishedEventIds.add(String(item.id));
     if (result.publishedAt) state.publishedAtById.set(String(item.id), result.publishedAt);
-    el.saveFeedback.textContent = "Repertório publicado/atualizado em " + (result.publishedAt ? new Date(result.publishedAt).toLocaleString("pt-BR") : "data confirmada") + ". O site será atualizado após o deploy.";
+    el.saveFeedback.textContent = "Repertório publicado/atualizado em " + (result.publishedAt ? new Date(result.publishedAt).toLocaleString("pt-BR") : "data confirmada") + ". O site público já pode consultar a atualização.";
     renderHistory();
     updateEditorPublicationButton();
   } catch (error) {
@@ -507,7 +507,7 @@ async function unpublishRepertoire(item) {
     if (!response.ok) throw new Error(result.error || "Não foi possível despublicar o repertório.");
     state.publishedEventIds.delete(String(item.id));
     state.publishedAtById.delete(String(item.id));
-    el.saveFeedback.textContent = "Evento despublicado. O histórico local foi preservado; o site será atualizado após o deploy.";
+    el.saveFeedback.textContent = "Evento despublicado. O histórico local foi preservado.";
     renderHistory();
     updateEditorPublicationButton();
   } catch (error) {
@@ -714,9 +714,8 @@ function setInitialMessageStatus(status, message) {
 }
 async function loadInitialMessageSettings() {
   try {
-    let response = await fetch("/api/initial-message", { cache: "no-store" });
-    if (!response.ok) response = await fetch("./initial-message.json?v=" + Date.now(), { cache: "no-store" });
-    if (!response.ok) throw new Error("Não foi possível ler o conteúdo publicado.");
+    const response = await fetch("/api/initial-message", { cache: "no-store", credentials: "same-origin" });
+    if (!response.ok) throw new Error("Não foi possível ler a configuração salva no Neon.");
     const data = await response.json();
     el.initialHeader.value = data.cabecalho || "";
     el.initialTitle.value = data.titulo || "";
