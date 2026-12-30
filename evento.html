@@ -9,13 +9,13 @@
 </head>
 <body>
 <header class="top"><a class="brand" href="./"><span class="mark">A</span>Orquestra AHAVA</a><a class="back" href="./">← Todos os eventos</a></header>
-<section class="hero"><div class="hero-inner"><p class="eyebrow">Repertório do evento</p><h1 id="title">Carregando…</h1><p class="date" id="date"></p></div></section>
+<section class="hero"><div class="hero-inner"><p class="eyebrow">Repertório do evento</p><h1 id="title">Carregando…</h1><p class="date" id="date"></p><p class="date" id="published-at" hidden></p></div></section>
 <main id="content" aria-live="polite"><p class="state">Carregando repertório…</p></main>
 <footer class="footer">Orquestra AHAVA · Repertórios dos nossos encontros.</footer>
 <script>
 const params = new URLSearchParams(location.search);
 const id = params.get("id");
-const title = document.querySelector("#title"), date = document.querySelector("#date"), content = document.querySelector("#content");
+const title = document.querySelector("#title"), date = document.querySelector("#date"), publishedAt = document.querySelector("#published-at"), content = document.querySelector("#content");
 const fmt = value => value ? new Date(value+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"}) : "";
 fetch("./events.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
  const events = Array.isArray(data) ? data : data.events || [];
@@ -24,6 +24,13 @@ fetch("./events.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return
  title.textContent=event.title || "Evento";
  const start=event.eventStartDate || event.eventDate || "", end=event.eventEndDate || "";
  date.textContent=start ? (end && end!==start ? fmt(start)+" — "+fmt(end) : fmt(start)) : "";
+ if(event.publishedAt){
+  publishedAt.textContent="Última atualização: "+new Date(event.publishedAt).toLocaleString("pt-BR",{day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  publishedAt.hidden=false;
+ }else{
+  publishedAt.textContent="";
+  publishedAt.hidden=true;
+ }
  content.replaceChildren();
  let songSequence=0;
  (event.groups || []).forEach(group=>{
