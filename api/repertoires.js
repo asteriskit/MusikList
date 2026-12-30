@@ -165,7 +165,7 @@ async function readRepertoires() {
     `SELECT e.id, e.title,
             to_char(e.event_start_date, 'YYYY-MM-DD') AS event_start_date,
             to_char(e.event_end_date, 'YYYY-MM-DD') AS event_end_date,
-            e.created_at,
+            e.created_at, e.is_published, e.published_at,
             g.id AS group_id, g.name AS group_name, g.position AS group_position,
             es.position AS song_position, es.snapshot
        FROM public.events e
@@ -183,6 +183,8 @@ async function readRepertoires() {
         eventStartDate: startDate,
         eventEndDate: row.event_end_date ? String(row.event_end_date).slice(0, 10) : "",
         savedAt: row.created_at instanceof Date ? row.created_at.toISOString() : new Date(row.created_at).toISOString(),
+        isPublished: row.is_published === true,
+        publishedAt: row.published_at ? (row.published_at instanceof Date ? row.published_at.toISOString() : new Date(row.published_at).toISOString()) : null,
         groups: []
       };
       items.set(row.id, item);
