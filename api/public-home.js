@@ -6,7 +6,7 @@ export default async function handler(request, response) {
     response.setHeader("Allow", "GET");
     return response.status(405).json({ error: "Method not allowed" });
   }
-  response.setHeader("Cache-Control", "public, max-age=5, s-maxage=10, stale-while-revalidate=30");
+  response.setHeader("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=86400");
   try {
     return response.status(200).json(await getPublicHome(pool));
   } catch (error) {
