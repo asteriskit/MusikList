@@ -83,10 +83,19 @@ export default async function handler(request, response) {
       }
       const published = body.action === "publish-group";
       const result = await pool.query(
-        "UPDATE public.event_groups SET is_published = $3 WHERE id = $1 AND event_id = $2 RETURNING id",
+        `UPDATE public.event_groups g
+            SET is_published = $3
+          WHERE g.id = $1
+            AND g.event_id = $2
+            AND NOT EXISTS (SELECT 1 FROM public.event_songs es WHERE es.group_id = g.id)
+          RETURNING g.id`,
         [groupId, eventId, published]
       );
-      if (!result.rowCount) return response.status(404).json({ error: "Cena não encontrada neste evento. Salve o repertório antes de publicar a cena." });
+      if (!result.rowCount) {
+        const exists = await pool.query("SELECT EXISTS (SELECT 1 FROM public.event_groups WHERE id = $1 AND event_id = $2) AS found", [groupId, eventId]);
+        if (exists.rows[0]?.found) return response.status(409).json({ error: "A publicação pelo globo é exclusiva para cenas sem músicas." });
+        return response.status(404).json({ error: "Cena não encontrada neste evento. Salve o repertório antes de publicar a cena." });
+      }
       return response.status(200).json({ ok: true, isPublished: published, message: published ? "Cena publicada." : "Cena despublicada." });
     }
 
