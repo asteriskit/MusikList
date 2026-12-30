@@ -17,9 +17,8 @@ const params = new URLSearchParams(location.search);
 const id = params.get("id");
 const title = document.querySelector("#title"), date = document.querySelector("#date"), publishedAt = document.querySelector("#published-at"), content = document.querySelector("#content");
 const fmt = value => value ? new Date(value+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"}) : "";
-fetch("./events.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
- const events = Array.isArray(data) ? data : data.events || [];
- const event = events.find(item=>String(item.id)===String(id));
+fetch("/api/events?id="+encodeURIComponent(id),{cache:"default"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+ const event = data.event;
  if(!event)throw Error("not-found");
  title.textContent=event.title || "Evento";
  const start=event.eventStartDate || event.eventDate || "", end=event.eventEndDate || "";
