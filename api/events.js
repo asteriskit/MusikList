@@ -76,6 +76,20 @@ export default async function handler(request, response) {
       return response.status(400).json({ error: "Identificador do evento inválido." });
     }
 
+    if (body.action === "publish-group" || body.action === "unpublish-group") {
+      const groupId = String(body.groupId || "");
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(groupId)) {
+        return response.status(400).json({ error: "Identificador da cena inválido." });
+      }
+      const published = body.action === "publish-group";
+      const result = await pool.query(
+        "UPDATE public.event_groups SET is_published = $3 WHERE id = $1 AND event_id = $2 RETURNING id",
+        [groupId, eventId, published]
+      );
+      if (!result.rowCount) return response.status(404).json({ error: "Cena não encontrada neste evento. Salve o repertório antes de publicar a cena." });
+      return response.status(200).json({ ok: true, isPublished: published, message: published ? "Cena publicada." : "Cena despublicada." });
+    }
+
     if (body.action === "publish") {
       const result = await pool.query(
         "UPDATE public.events SET is_published = TRUE, published_at = now() WHERE id = $1 RETURNING id, published_at",
