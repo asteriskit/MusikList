@@ -219,6 +219,7 @@ export async function publishEvent(event) {
 
   const token = await createInstallationToken();
   const current = await readEventsFile(branch, token);
+  const publishedAt = new Date().toISOString();
   const snapshot = JSON.parse(JSON.stringify({
     id: event.id,
     title: event.title.trim(),
@@ -226,11 +227,12 @@ export async function publishEvent(event) {
     eventStartDate: event.eventStartDate || event.eventDate || "",
     eventEndDate: event.eventEndDate || "",
     savedAt: event.savedAt || new Date().toISOString(),
+    publishedAt,
     groups: event.groups
   }));
   const events = current.events.filter(item => String(item.id) !== String(snapshot.id));
   events.push(snapshot);
-  return { branch, ...(await writeEventsFile(branch, token, current, events, "feat: publicar repertório " + snapshot.title)) };
+  return { branch, publishedAt, ...(await writeEventsFile(branch, token, current, events, "feat: publicar repertório " + snapshot.title)) };
 }
 
 export async function unpublishEvent(eventId) {
