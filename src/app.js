@@ -205,6 +205,30 @@ function toggleSongNumbering(groupId, songId) {
   song.excludeFromNumbering = song.excludeFromNumbering !== true;
   render();
 }
+async function toggleGroupPublication(group) {
+  if (!state.editingRepertoireId || !state.repertoiresLoaded) {
+    el.saveFeedback.textContent = "Salve o repertório no Neon antes de publicar uma cena.";
+    return;
+  }
+  const next = group.isPublished !== true;
+  try {
+    const response = await fetch("/api/events", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: next ? "publish-group" : "unpublish-group", eventId: state.editingRepertoireId, groupId: group.id })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Não foi possível atualizar a publicação da cena.");
+    group.isPublished = next;
+    const saved = state.repertoires.find(item => String(item.id) === String(state.editingRepertoireId));
+    const savedGroup = saved?.groups.find(item => String(item.id) === String(group.id));
+    if (savedGroup) savedGroup.isPublished = next;
+    el.saveFeedback.textContent = next ? "Cena publicada." : "Cena despublicada.";
+    renderGroups();
+  } catch (error) {
+    el.saveFeedback.textContent = "Falha ao publicar a cena: " + error.message;
+  }
+}
 function renderGroups() {
   renderGroupSelect();
   el.groupList.replaceChildren();
@@ -216,6 +240,12 @@ function renderGroups() {
     const name = document.createElement("h3"); name.textContent = group.name;
     const count = document.createElement("span"); count.className = "count-badge"; count.textContent = String(group.songs.length) + " músicas";
     const actions = document.createElement("div");
+     if (!group.songs.length) {
+       const globe = iconButton("🌐", group.isPublished ? "Cena publicada — despublicar" : "Cena não publicada — publicar", () => toggleGroupPublication(group), !state.editingRepertoireId || !state.repertoiresLoaded);
+       globe.style.color = group.isPublished ? "#16a34a" : "#9ca3af";
+       globe.style.opacity = group.isPublished ? "1" : "0.75";
+       actions.append(globe);
+     }
     actions.append(iconButton("♫", "Adicionar música a este agrupamento", () => addSongToGroupFromCard(group.id)),
       iconButton("✎", "Editar nome do agrupamento", () => renameGroup(group.id)),
       iconButton("⧉", "Clonar agrupamento com músicas", () => cloneGroup(group.id)),
@@ -714,7 +744,7 @@ function setInitialMessageStatus(status, message) {
 }
 async function loadInitialMessageSettings() {
   try {
-    const response = await fetch("/api/initial-message", { cache: "no-store", credentials: "same-origin" });
+    const response = await fetch("/api/initial-message", { credentials: "same-origin" });
     if (!response.ok) throw new Error("Não foi possível ler a configuração salva no Neon.");
     const data = await response.json();
     el.initialHeader.value = data.cabecalho || "";
