@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#102d25">
   <meta name="description" content="Acesse os repertórios e eventos publicados pela Orquestra Ahava.">
   <title>Orquestra Ahava — Eventos e repertórios</title>
+  <link rel="preload" as="fetch" href="/api/public-home" crossorigin="anonymous">
   <style>
     :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d2c25;background:#f5f4ef;font-synthesis:none;text-rendering:optimizeLegibility}
     *{box-sizing:border-box}body{margin:0;min-width:320px}a{color:inherit}
@@ -47,6 +48,7 @@
     .footer strong{color:#536c59;font-size:12px;letter-spacing:.3px}
     @media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-inner{padding-top:62px;padding-bottom:68px}}
     @media(max-width:560px){.topbar{height:64px;padding:0 17px}.hero-inner{padding:55px 20px 61px}.hero-copy{font-size:13px}main{padding:35px 16px 45px}.section-head{align-items:start;flex-direction:column;gap:8px}h2{font-size:28px}.cards{grid-template-columns:1fr}.event-card{min-height:190px}.toolbar{margin-bottom:18px}.search-wrap{max-width:none}.footer{align-items:flex-start;flex-direction:column}}
+    html:not(.hero-ready) .hero-inner{visibility:hidden}
     body.hero-preview-mode{min-width:0;background:#fff}
     body.hero-preview-mode .topbar,body.hero-preview-mode main{display:none}
     body.hero-preview-mode .hero-inner{padding:58px 30px 64px}
@@ -81,6 +83,12 @@
     <footer class="footer"><strong>Orquestra Ahava</strong><span>Repertórios da Orquestra Ahava.</span></footer>
   </main>
   <script>
+    const HOME_CACHE_KEY = "orquestra-ahava:home-config:v1";
+    let cachedHero = null;
+    try {
+      const raw = localStorage.getItem(HOME_CACHE_KEY);
+      if (raw) cachedHero = JSON.parse(raw);
+    } catch {}
     const heroPreviewMode = new URLSearchParams(location.search).get("heroPreview") === "1";
     if (heroPreviewMode) document.body.classList.add("hero-preview-mode");
     function applyHeroContent(config) {
@@ -105,7 +113,9 @@
       if (validColor(colors.titulo)) root.style.setProperty("--hero-title-color", colors.titulo);
       if (validColor(colors.descricao)) root.style.setProperty("--hero-description-color", colors.descricao);
       if (validColor(colors.detalhe)) root.style.setProperty("--hero-accent-color", colors.detalhe);
+      document.documentElement.classList.add("hero-ready");
     }
+    if (cachedHero?.ativo === true) applyHeroContent(cachedHero);
     window.addEventListener("message", (event) => {
       if (event.origin !== location.origin || event.data?.type !== "orquestraahava:hero-preview") return;
       applyHeroContent(event.data.payload);
@@ -153,11 +163,16 @@
       fetch("/api/public-home", { cache: "default" })
         .then(response => { if (!response.ok) throw new Error("Não foi possível consultar a página inicial."); return response.json(); })
         .then(data => {
-          if (data.config?.ativo === true) applyHeroContent(data.config);
+          if (data.config?.ativo === true) {
+            applyHeroContent(data.config);
+            try { localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(data.config)); } catch {}
+          } else {
+            document.documentElement.classList.add("hero-ready");
+          }
           events = Array.isArray(data.events) ? data.events : [];
           render();
         })
-        .catch(() => { events = []; render(); count.textContent = "Não foi possível carregar os eventos"; });
+        .catch(() => { document.documentElement.classList.add("hero-ready"); events = []; render(); count.textContent = "Não foi possível carregar os eventos"; });
     }
   </script>
 </body>
