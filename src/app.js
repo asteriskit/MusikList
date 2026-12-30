@@ -329,7 +329,21 @@ function updateEditorPublicationButton() {
         ? "Esta versão já está publicada."
         : "Publicar a última versão salva.";
 }
-function editRepertoire(item) {
+async function editRepertoire(item) {
+  // Se a consulta inicial ainda não terminou ou falhou, refaça a consulta
+  // no momento em que o usuário solicita a edição.
+  if (!state.publicationLoaded) {
+    if (el.publishEditor) {
+      el.publishEditor.disabled = true;
+      el.publishEditor.textContent = "Consultando publicação...";
+      el.publishEditor.title = "Verificando o status deste repertório.";
+    }
+    const loaded = await loadPublicationStatus();
+    if (!loaded) {
+      el.saveFeedback.textContent = "Não foi possível verificar a publicação. Tente novamente antes de publicar.";
+    }
+  }
+
   state.editingRepertoireId = item.id;
   state.savedRepertoireSignature = repertoireSignature(item);
   state.groups = item.groups.map(group => ({
@@ -436,11 +450,13 @@ async function loadPublicationStatus() {
     state.publicationLoaded = true;
     renderHistory();
     updateEditorPublicationButton();
+    return true;
   } catch (error) {
     state.publicationLoaded = false;
     el.saveFeedback.textContent = "Publicação indisponível: " + error.message;
     renderHistory();
     updateEditorPublicationButton();
+    return false;
   }
 }
 async function publishRepertoire(item) {
