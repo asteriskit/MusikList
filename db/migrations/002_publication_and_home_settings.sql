@@ -24,6 +24,9 @@ BEGIN
   END IF;
 END $$;
 
+UPDATE public.events SET published_at = now() WHERE is_published = TRUE AND published_at IS NULL;
+UPDATE public.events SET published_at = NULL WHERE is_published = FALSE AND published_at IS NOT NULL;
+
 CREATE INDEX IF NOT EXISTS events_published_start_date_idx
   ON public.events (event_start_date, published_at DESC)
   WHERE is_published = TRUE;
@@ -37,7 +40,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
 INSERT INTO public.site_settings (key, value)
 VALUES (
   'home_hero',
-  '{"cabecalho":"Ministério . Comunhão . Música","titulo":"Auto de Páscoa 2027 \\nA Palavra","descricao":"Já começamos os preparativos para o auto de páscoa deste ano, fique atento as comunicações nos grupo. Participe!!!","cores":{"fundo":"#3c7b90","cabecalho":"#d7bd83","titulo":"#ffffff","descricao":"#d5dfd8","detalhe":"#c7a96b"},"ativo":true}'::jsonb
+  '{"cabecalho":"Ministério . Comunhão . Música","titulo":"Auto de Páscoa 2027 \nA Palavra","descricao":"Já começamos os preparativos para o auto de páscoa deste ano, fique atento as comunicações nos grupo. Participe!!!","cores":{"fundo":"#3c7b90","cabecalho":"#d7bd83","titulo":"#ffffff","descricao":"#d5dfd8","detalhe":"#c7a96b"},"ativo":true}'::jsonb
 )
 ON CONFLICT (key) DO NOTHING;
 
