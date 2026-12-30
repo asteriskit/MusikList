@@ -70,6 +70,7 @@ const state = {
   repertoiresLoaded: false,
   libraryLoaded: false,
   editingRepertoireId: null,
+  savedRepertoireSignature: null,
 };
 const $ = (selector) => document.querySelector(selector);
 const el = {
@@ -79,7 +80,7 @@ const el = {
   songCount: $("#song-count"), importText: $("#repertoire-import"), importButton: $("#import-repertoire"), importFeedback: $("#import-feedback"), save: $("#save-repertoire"), saveFeedback: $("#save-feedback"),
   preview: $("#message-preview"), copy: $("#copy-message"), whatsapp: $("#open-whatsapp"), copyFeedback: $("#copy-feedback"), initialHeader: $("#initial-header"), initialTitle: $("#initial-title"), initialDescription: $("#initial-description"), heroColorBackground: $("#hero-color-background"), heroColorEyebrow: $("#hero-color-eyebrow"), heroColorTitle: $("#hero-color-title"), heroColorDescription: $("#hero-color-description"), heroColorAccent: $("#hero-color-accent"), initialMessageFeedback: $("#initial-message-feedback"), saveInitialMessage: $("#save-initial-message"), heroPreviewFrame: $("#hero-preview-frame"), refreshHeroPreview: $("#refresh-hero-preview"),
   history: $("#history-list"), historyCount: $("#history-count"), library: $("#library-list"), libraryCount: $("#library-count"), backupExport: $("#backup-export"), backupImport: $("#backup-import"), backupFile: $("#backup-file"), backupFeedback: $("#backup-feedback"),
-  cancelRepertoireEdit: $("#cancel-repertoire-edit"),
+  cancelRepertoireEdit: $("#cancel-repertoire-edit"), publishEditor: $("#publish-editor-repertoire"),
 };
 
 
@@ -294,8 +295,43 @@ function removeSong(groupId, songId) {
   if (state.editingSongId === songId) resetSongForm(); render();
 }
 
+function repertoireSignature(item) {
+  return JSON.stringify({
+    title: item.title,
+    eventStartDate: item.eventStartDate || item.eventDate || "",
+    eventEndDate: item.eventEndDate || "",
+    groups: item.groups
+  });
+}
+function currentRepertoireSignature() {
+  return repertoireSignature({
+    title: el.eventTitle.value.trim(),
+    eventStartDate: el.eventStartDate.value,
+    eventEndDate: el.eventEndDate.value,
+    groups: state.groups
+  });
+}
+function updateEditorPublicationButton() {
+  const button = el.publishEditor;
+  if (!button) return;
+  const saved = state.repertoires.find(item => String(item.id) === String(state.editingRepertoireId));
+  button.hidden = !saved;
+  if (!saved) return;
+  const published = state.publishedEventIds.has(String(saved.id));
+  const dirty = currentRepertoireSignature() !== state.savedRepertoireSignature;
+  button.textContent = published ? (dirty ? "Atualizar publicação" : "Publicado") : "Publicar repertório";
+  button.disabled = !state.publicationLoaded || (!published && dirty) || (published && !dirty);
+  button.title = !state.publicationLoaded
+    ? "Aguardando consulta do status de publicação."
+    : dirty && !published
+      ? "Salve as alterações antes de publicar."
+      : published && !dirty
+        ? "Esta versão já está publicada."
+        : "Publicar a última versão salva.";
+}
 function editRepertoire(item) {
   state.editingRepertoireId = item.id;
+  state.savedRepertoireSignature = repertoireSignature(item);
   state.groups = item.groups.map(group => ({
     ...group,
     songs: group.songs.map(song => ({ ...song }))
@@ -325,6 +361,7 @@ function cancelRepertoireEdit() {
 
   el.save.textContent = "Salvar repertório no histórico";
   el.cancelRepertoireEdit.hidden = true;
+  state.savedRepertoireSignature = null;
   el.saveFeedback.textContent = "Edição cancelada.";
 
   resetSongForm();
@@ -332,6 +369,20 @@ function cancelRepertoireEdit() {
 }
 
 el.cancelRepertoireEdit.addEventListener("click", cancelRepertoireEdit);
+el.publishEditor?.addEventListener("click", () => {
+  const item = state.repertoires.find(entry => String(entry.id) === String(state.editingRepertoireId));
+  if (!item) return;
+  if (currentRepertoireSignature() !== state.savedRepertoireSignature) {
+    el.saveFeedback.textContent = "Existem alterações não salvas. Salve o repertório antes de publicar.";
+    updateEditorPublicationButton();
+    return;
+  }
+  publishRepertoire(item);
+});
+[el.eventTitle, el.eventStartDate, el.eventEndDate].forEach(field => {
+  field.addEventListener("input", updateEditorPublicationButton);
+  field.addEventListener("change", updateEditorPublicationButton);
+});
 
 function renderHistory() {
   el.historyCount.textContent = state.repertoires.length + " eventos"; el.history.replaceChildren();
@@ -384,10 +435,12 @@ async function loadPublicationStatus() {
     state.publishedEventIds = new Set(events.map(event => String(event.id)));
     state.publicationLoaded = true;
     renderHistory();
+    updateEditorPublicationButton();
   } catch (error) {
     state.publicationLoaded = false;
     el.saveFeedback.textContent = "Publicação indisponível: " + error.message;
     renderHistory();
+    updateEditorPublicationButton();
   }
 }
 async function publishRepertoire(item) {
@@ -404,8 +457,9 @@ async function publishRepertoire(item) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "Não foi possível publicar o repertório.");
     state.publishedEventIds.add(String(item.id));
-    el.saveFeedback.textContent = "Repertório publicado na branch " + result.branch + ". O site será atualizado após o deploy.";
+    el.saveFeedback.textContent = "Repertório publicado/atualizado na branch " + result.branch + ". O site será atualizado após o deploy.";
     renderHistory();
+    updateEditorPublicationButton();
   } catch (error) {
     el.saveFeedback.textContent = "Falha ao publicar: " + error.message;
     renderHistory();
@@ -427,6 +481,7 @@ async function unpublishRepertoire(item) {
     state.publishedEventIds.delete(String(item.id));
     el.saveFeedback.textContent = "Evento despublicado. O histórico local foi preservado; o site será atualizado após o deploy.";
     renderHistory();
+    updateEditorPublicationButton();
   } catch (error) {
     el.saveFeedback.textContent = "Falha ao despublicar: " + error.message;
     renderHistory();
@@ -720,22 +775,27 @@ state.repertoires = isEditing
 
 storage.replaceAll(state.repertoires);
 
-state.editingRepertoireId = null;
-state.groups = [];
+// Keep the saved repertoire open so the administrator can review and publish it.
+state.editingRepertoireId = saved.id;
+state.groups = saved.groups.map(group => ({
+  ...group,
+  songs: group.songs.map(song => ({ ...song }))
+}));
+el.eventTitle.value = saved.title;
+el.eventStartDate.value = saved.eventStartDate || saved.eventDate || "";
+el.eventEndDate.value = saved.eventEndDate || "";
+state.savedRepertoireSignature = repertoireSignature(saved);
 
-el.eventTitle.value = "";
-el.eventStartDate.value = "";
-el.eventEndDate.value = "";
-
-el.save.textContent = "Salvar repertório no histórico";
-el.cancelRepertoireEdit.hidden = true;
+el.save.textContent = "Atualizar repertório";
+el.cancelRepertoireEdit.hidden = false;
 
 el.saveFeedback.textContent = isEditing
-  ? "Repertório atualizado no Neon."
-  : "Repertório salvo no banco de dados Neon.";
+  ? "Repertório atualizado no Neon. Revise e atualize a publicação quando desejar."
+  : "Repertório salvo no Neon. Revise as músicas antes de publicar.";
 
 resetSongForm();
 render();
+updateEditorPublicationButton();
   } catch (error) {
     el.saveFeedback.textContent = "Falha ao salvar no Neon: " + error.message;
   } finally {
