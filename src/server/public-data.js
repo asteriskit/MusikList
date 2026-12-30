@@ -1,6 +1,6 @@
 const DEFAULT_HOME_HERO = {
   cabecalho: "Ministério . Comunhão . Música",
-  titulo: "Auto de Páscoa 2027 \\nA Palavra",
+  titulo: "Auto de Páscoa 2027 \nA Palavra",
   descricao: "Já começamos os preparativos para o auto de páscoa deste ano, fique atento as comunicações nos grupo. Participe!!!",
   cores: {
     fundo: "#3c7b90",
