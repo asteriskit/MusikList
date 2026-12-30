@@ -176,7 +176,8 @@ export function formatWhatsAppMessage(title, groups, initialMessage = "") {
     lines.push("", "━━━━━━━━━━━━━━", `*${group.name.toUpperCase()}*`);
     group.songs.forEach((song) => {
       const details = [song.credit, song.tone ? "Tom: " + song.tone : "", song.arranger ? "Arranjador: " + song.arranger : "", song.notes].filter(Boolean).join(" — ");
-      lines.push(`🎵 ${++songSequence}. *${song.title}*`);
+      const numberPrefix = song.excludeFromNumbering === true ? "" : `${++songSequence}. `;
+      lines.push(`🎵 ${numberPrefix}*${song.title}*`);
       if (details) lines.push(`_${details}_`);
       lines.push(song.url || "Material não disponível");
     });
