@@ -42,7 +42,7 @@ fetch("/api/events?id="+encodeURIComponent(id),{cache:"default"}).then(r=>{if(!r
    const meta=document.createElement("p");meta.className="song-meta";meta.textContent=[song.credit,song.tone?"Tom: "+song.tone:"",song.arranger?"Arranjador: "+song.arranger:"",song.notes].filter(Boolean).join(" · ");
    details.append(name);if(meta.textContent)details.append(meta);
    if(song.url){const link=document.createElement("a");link.href=song.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir material ↗";row.append(details,link)}
-   else{const missing=document.createElement("span");missing.className="missing";missing.textContent="Material não disponível";row.append(details,missing)}
+   else{return}
    section.append(row);
   });
   content.append(section);
