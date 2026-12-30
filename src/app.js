@@ -5,6 +5,15 @@ import { listLibrarySongs, syncLibrarySongs, updateLibrarySong } from "./service
 import { createBackup, restoreBackup } from "./services/backup.js";
 import { requireAdmin, signOut } from "./auth.js";
 
+// Start loading the public home configuration immediately, in parallel with admin session validation.
+const initialMessageRequest = fetch("/api/initial-message", { credentials: "same-origin" })
+  .then(async response => {
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Não foi possível ler a configuração salva no Neon.");
+    return data;
+  })
+  .catch(error => ({ __loadError: error.message || "Falha ao carregar a configuração inicial." }));
+
 if (!(await requireAdmin())) throw new Error("Acesso administrativo não autorizado.");
 
 // Never import rich formatting from external sources. Paste plain text only,
@@ -210,7 +219,10 @@ async function toggleGroupPublication(group) {
     el.saveFeedback.textContent = "Salve o repertório no Neon antes de publicar uma cena.";
     return;
   }
+  if (group.isPublishing) return;
   const next = group.isPublished !== true;
+  group.isPublishing = true;
+  renderGroups();
   try {
     const response = await fetch("/api/events", {
       method: "POST", credentials: "same-origin",
@@ -220,13 +232,16 @@ async function toggleGroupPublication(group) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || "Não foi possível atualizar a publicação da cena.");
     group.isPublished = next;
+    group.isPublishing = false;
     const saved = state.repertoires.find(item => String(item.id) === String(state.editingRepertoireId));
     const savedGroup = saved?.groups.find(item => String(item.id) === String(group.id));
     if (savedGroup) savedGroup.isPublished = next;
     el.saveFeedback.textContent = next ? "Cena publicada." : "Cena despublicada.";
     renderGroups();
   } catch (error) {
+    group.isPublishing = false;
     el.saveFeedback.textContent = "Falha ao publicar a cena: " + error.message;
+    renderGroups();
   }
 }
 function renderGroups() {
@@ -241,7 +256,7 @@ function renderGroups() {
     const count = document.createElement("span"); count.className = "count-badge"; count.textContent = String(group.songs.length) + " músicas";
     const actions = document.createElement("div");
      if (!group.songs.length) {
-       const globe = iconButton("🌐", group.isPublished ? "Cena publicada — despublicar" : "Cena não publicada — publicar", () => toggleGroupPublication(group), !state.editingRepertoireId || !state.repertoiresLoaded);
+       const globe = iconButton("🌐", group.isPublished ? "Cena publicada — despublicar" : "Cena não publicada — publicar", () => toggleGroupPublication(group), !state.editingRepertoireId || !state.repertoiresLoaded || group.isPublishing);
        globe.style.color = group.isPublished ? "#16a34a" : "#9ca3af";
        globe.style.opacity = group.isPublished ? "1" : "0.75";
        actions.append(globe);
@@ -744,9 +759,8 @@ function setInitialMessageStatus(status, message) {
 }
 async function loadInitialMessageSettings() {
   try {
-    const response = await fetch("/api/initial-message", { credentials: "same-origin" });
-    if (!response.ok) throw new Error("Não foi possível ler a configuração salva no Neon.");
-    const data = await response.json();
+    const data = await initialMessageRequest;
+    if (data?.__loadError) throw new Error(data.__loadError);
     el.initialHeader.value = data.cabecalho || "";
     el.initialTitle.value = data.titulo || "";
     el.initialDescription.value = data.descricao || "";
