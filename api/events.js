@@ -31,7 +31,7 @@ export default async function handler(request, response) {
   if (request.method === "GET") {
     const eventId = typeof request.query?.id === "string" ? request.query.id : "";
     if (eventId) {
-      response.setHeader("Cache-Control", "public, max-age=5, s-maxage=10, stale-while-revalidate=30");
+      response.setHeader("Cache-Control", "no-store");
       try {
         const event = await getPublishedEvent(pool, eventId);
         return event
