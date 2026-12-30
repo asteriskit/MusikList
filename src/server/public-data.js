@@ -27,12 +27,22 @@ export async function getPublishedEvent(pool, eventId) {
             es.position AS song_position, es.snapshot
        FROM public.events e
        LEFT JOIN public.event_groups g ON g.event_id = e.id
-        AND (g.is_published = TRUE OR EXISTS (
-          SELECT 1 FROM public.event_songs linked_song
-           WHERE linked_song.group_id = g.id
-             AND NULLIF(BTRIM(linked_song.snapshot->>'url'), '') IS NOT NULL
-        ))
+        AND (
+          EXISTS (
+            SELECT 1 FROM public.event_songs complete_song
+             WHERE complete_song.group_id = g.id
+               AND NULLIF(BTRIM(complete_song.snapshot->>'title'), '') IS NOT NULL
+               AND NULLIF(BTRIM(complete_song.snapshot->>'credit'), '') IS NOT NULL
+               AND NULLIF(BTRIM(complete_song.snapshot->>'url'), '') IS NOT NULL
+          )
+          OR (
+            g.is_published = TRUE
+            AND NOT EXISTS (SELECT 1 FROM public.event_songs any_song WHERE any_song.group_id = g.id)
+          )
+        )
        LEFT JOIN public.event_songs es ON es.group_id = g.id
+        AND NULLIF(BTRIM(es.snapshot->>'title'), '') IS NOT NULL
+        AND NULLIF(BTRIM(es.snapshot->>'credit'), '') IS NOT NULL
         AND NULLIF(BTRIM(es.snapshot->>'url'), '') IS NOT NULL
       WHERE e.id = $1 AND e.is_published = TRUE
       ORDER BY g.position, es.position`,
@@ -73,8 +83,8 @@ export async function getPublicHome(pool) {
           'eventDate', e.event_start_date,
           'eventEndDate', e.event_end_date,
           'publishedAt', e.published_at,
-          'groupCount', (SELECT count(*) FROM public.event_groups g WHERE g.event_id = e.id AND (g.is_published = TRUE OR EXISTS (SELECT 1 FROM public.event_songs linked_song WHERE linked_song.group_id = g.id AND NULLIF(BTRIM(linked_song.snapshot->>'url'), '') IS NOT NULL))),
-          'songCount', (SELECT count(*) FROM public.event_songs es JOIN public.event_groups g ON g.id = es.group_id WHERE g.event_id = e.id AND NULLIF(BTRIM(es.snapshot->>'url'), '') IS NOT NULL)
+          'groupCount', (SELECT count(*) FROM public.event_groups g WHERE g.event_id = e.id AND (EXISTS (SELECT 1 FROM public.event_songs complete_song WHERE complete_song.group_id = g.id AND NULLIF(BTRIM(complete_song.snapshot->>'title'), '') IS NOT NULL AND NULLIF(BTRIM(complete_song.snapshot->>'credit'), '') IS NOT NULL AND NULLIF(BTRIM(complete_song.snapshot->>'url'), '') IS NOT NULL) OR (g.is_published = TRUE AND NOT EXISTS (SELECT 1 FROM public.event_songs any_song WHERE any_song.group_id = g.id)))),
+          'songCount', (SELECT count(*) FROM public.event_songs es JOIN public.event_groups g ON g.id = es.group_id WHERE g.event_id = e.id AND NULLIF(BTRIM(es.snapshot->>'title'), '') IS NOT NULL AND NULLIF(BTRIM(es.snapshot->>'credit'), '') IS NOT NULL AND NULLIF(BTRIM(es.snapshot->>'url'), '') IS NOT NULL)
         ) ORDER BY e.event_start_date NULLS LAST, e.published_at DESC)
         FROM public.events e
         WHERE e.is_published = TRUE
