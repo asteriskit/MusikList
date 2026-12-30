@@ -32,7 +32,7 @@ fetch("./events.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return
   (group.songs || []).forEach(song=>{
    const row=document.createElement("article");row.className="song";
    const details=document.createElement("div");
-   const name=document.createElement("p");name.className="song-title";name.textContent=(++songSequence)+". "+song.title;
+   const name=document.createElement("p");name.className="song-title";const numberPrefix=song.excludeFromNumbering===true?"":(++songSequence)+". ";name.textContent=numberPrefix+song.title;
    const meta=document.createElement("p");meta.className="song-meta";meta.textContent=[song.credit,song.tone?"Tom: "+song.tone:"",song.arranger?"Arranjador: "+song.arranger:"",song.notes].filter(Boolean).join(" · ");
    details.append(name);if(meta.textContent)details.append(meta);
    if(song.url){const link=document.createElement("a");link.href=song.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir material ↗";row.append(details,link)}
