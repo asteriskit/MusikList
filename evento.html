@@ -36,6 +36,7 @@ fetch("/api/events?id="+encodeURIComponent(id),{cache:"default"}).then(r=>{if(!r
   const section=document.createElement("section");section.className="group";
   const heading=document.createElement("h2");heading.textContent=group.name;section.append(heading);
   (group.songs || []).forEach(song=>{
+   if(!song.url)return;
    const row=document.createElement("article");row.className="song";
    const details=document.createElement("div");
    const name=document.createElement("p");name.className="song-title";const numberPrefix=song.excludeFromNumbering===true?"":(++songSequence)+". ";name.textContent=numberPrefix+song.title;
