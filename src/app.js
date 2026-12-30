@@ -415,9 +415,11 @@ function renderHistory() {
     const publicationMeta = document.createElement("p");
     publicationMeta.className = "history-date";
     const publishedAt = state.publishedAtById.get(String(item.id));
-    publicationMeta.textContent = publishedAt
-      ? "Publicado/atualizado em " + new Date(publishedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
-      : "Não publicado";
+    publicationMeta.textContent = !state.publicationLoaded
+      ? "Consultando status da publicação..."
+      : publishedAt
+        ? "Publicado/atualizado em " + new Date(publishedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+        : "Não publicado";
     const details = document.createElement("div"); details.append(title, meta, publicationMeta);
     const actions = document.createElement("div");
     actions.className = "history-actions";
