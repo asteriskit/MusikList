@@ -1,5 +1,5 @@
 import { auth, pool } from "../src/server/auth.js";
-import { getPublishedEvents, publishEvent, unpublishEvent } from "../src/server/github-app.js";
+import { publishEvent, unpublishEvent } from "../src/server/github-app.js";
 
 function toHeaders(source) {
   const headers = new Headers();
