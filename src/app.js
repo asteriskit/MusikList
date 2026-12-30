@@ -587,6 +587,7 @@ function render() {
   const hasContent = Boolean(el.eventTitle.value.trim() && allSongs().length);
   el.preview.textContent = hasContent ? message() : "Informe o evento e adicione músicas.";
   el.copy.disabled = !hasContent; el.whatsapp.disabled = !hasContent;
+  updateEditorPublicationButton();
 }
 el.importButton.addEventListener("click", async () => {
   try {
