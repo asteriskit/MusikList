@@ -45,6 +45,7 @@ interface SaveRepertoireResponse {
 export class RepertoireAdminService {
   private readonly http = inject(HttpClient);
   private readonly endpoint = '/api/repertoires';
+  private readonly publicationEndpoint = '/api/events';
 
   list(): Observable<RepertoireListResponse> {
     return this.http.get<RepertoireListResponse>(this.endpoint, {
@@ -56,6 +57,28 @@ export class RepertoireAdminService {
     return this.http.post<SaveRepertoireResponse>(this.endpoint, {
       action: 'save',
       repertoire
+    });
+  }
+
+  publish(eventId: string): Observable<{ ok: boolean; publishedAt: string }> {
+    return this.http.post<{ ok: boolean; publishedAt: string }>(this.publicationEndpoint, {
+      action: 'publish',
+      eventId
+    });
+  }
+
+  unpublish(eventId: string): Observable<{ ok: boolean }> {
+    return this.http.post<{ ok: boolean }>(this.publicationEndpoint, {
+      action: 'unpublish',
+      eventId
+    });
+  }
+
+  setGroupPublication(eventId: string, groupId: string, published: boolean): Observable<{ ok: boolean; isPublished: boolean; message: string }> {
+    return this.http.post<{ ok: boolean; isPublished: boolean; message: string }>(this.publicationEndpoint, {
+      action: published ? 'publish-group' : 'unpublish-group',
+      eventId,
+      groupId
     });
   }
 

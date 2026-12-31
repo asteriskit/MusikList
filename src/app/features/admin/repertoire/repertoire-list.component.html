@@ -1,13 +1,16 @@
-<section class="space-y-6">
+<section *ngIf="!editorOpen(); else editor" class="space-y-6">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
       <p class="text-xs font-semibold uppercase tracking-widest text-ahava-gold">Organização musical</p>
       <h1 class="mt-1 text-2xl font-semibold">Repertórios</h1>
       <p class="mt-1 text-sm text-ahava-muted">Eventos salvos no histórico do Orquestra Ahava.</p>
     </div>
-    <button type="button" (click)="loadRepertoires()" [disabled]="loading()" class="rounded-lg border border-ahava-line px-3 py-2 text-sm hover:bg-white disabled:opacity-50">
-      {{ loading() ? 'Atualizando...' : 'Atualizar lista' }}
-    </button>
+    <div class="flex gap-2">
+      <button type="button" (click)="loadRepertoires()" [disabled]="loading()" class="rounded-lg border border-ahava-line px-3 py-2 text-sm hover:bg-white disabled:opacity-50">
+        {{ loading() ? 'Atualizando...' : 'Atualizar lista' }}
+      </button>
+      <button type="button" (click)="createRepertoire()" class="rounded-lg bg-ahava-900 px-3 py-2 text-sm font-semibold text-white hover:bg-ahava-700">Novo repertório</button>
+    </div>
   </div>
 
   <div *ngIf="error()" role="alert" class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
@@ -19,7 +22,7 @@
 
   <div *ngIf="!loading() && !error() && repertoires().length === 0" class="rounded-xl border border-dashed border-ahava-line bg-white p-8 text-center">
     <h2 class="font-semibold">Nenhum repertório encontrado</h2>
-    <p class="mt-1 text-sm text-ahava-muted">Os repertórios salvos aparecerão aqui.</p>
+    <p class="mt-1 text-sm text-ahava-muted">Crie o primeiro repertório para começar.</p>
   </div>
 
   <div *ngIf="!loading() && repertoires().length > 0" class="grid gap-3">
@@ -30,14 +33,25 @@
           <p class="mt-1 text-sm text-ahava-muted">{{ eventDate(repertoire) }}</p>
           <p class="mt-2 text-xs text-ahava-muted">{{ repertoire.groups.length }} agrupamentos · {{ songCount(repertoire) }} músicas</p>
         </div>
-        <span class="rounded-full px-3 py-1 text-xs font-medium"
-          [class.bg-emerald-50]="repertoire.isPublished"
-          [class.text-emerald-700]="repertoire.isPublished"
-          [class.bg-ahava-paper]="!repertoire.isPublished"
-          [class.text-ahava-muted]="!repertoire.isPublished">
-          {{ repertoire.isPublished ? 'Publicado' : 'Não publicado' }}
-        </span>
+        <div class="flex items-center gap-2">
+          <span class="rounded-full px-3 py-1 text-xs font-medium"
+            [class.bg-emerald-50]="repertoire.isPublished"
+            [class.text-emerald-700]="repertoire.isPublished"
+            [class.bg-ahava-paper]="!repertoire.isPublished"
+            [class.text-ahava-muted]="!repertoire.isPublished">
+            {{ repertoire.isPublished ? 'Publicado' : 'Não publicado' }}
+          </span>
+          <button type="button" (click)="editRepertoire(repertoire)" class="rounded-lg border border-ahava-line px-3 py-1.5 text-sm hover:bg-ahava-paper">Editar</button>
+        </div>
       </div>
     </article>
   </div>
 </section>
+
+<ng-template #editor>
+  <ah-repertoire-editor
+    [repertoire]="selectedRepertoire()"
+    (saved)="onSaved($event)"
+    (cancelled)="closeEditor()">
+  </ah-repertoire-editor>
+</ng-template>

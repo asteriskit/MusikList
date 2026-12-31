@@ -1,0 +1,114 @@
+<section class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-ahava-gold">Editor de evento</p>
+      <h1 class="mt-1 text-2xl font-semibold">{{ repertoire ? 'Editar repertório' : 'Novo repertório' }}</h1>
+    </div>
+    <button type="button" (click)="cancel()" class="rounded-lg border border-ahava-line px-3 py-2 text-sm hover:bg-white">Voltar à lista</button>
+  </div>
+
+  <div *ngIf="error()" role="alert" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ error() }}</div>
+  <div *ngIf="feedback()" role="status" class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{{ feedback() }}</div>
+
+  <section class="rounded-xl border border-ahava-line bg-white p-4 md:p-6">
+    <h2 class="font-semibold">Identificação do evento</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <label class="block md:col-span-2">
+        <span class="mb-1 block text-sm font-medium">Nome do evento</span>
+        <input name="eventTitle" [(ngModel)]="title" class="w-full rounded-lg border border-ahava-line px-3 py-2" placeholder="Ex.: Culto de celebração">
+      </label>
+      <label class="block">
+        <span class="mb-1 block text-sm font-medium">Data inicial (opcional)</span>
+        <input name="eventStartDate" type="date" [(ngModel)]="eventStartDate" class="w-full rounded-lg border border-ahava-line px-3 py-2">
+      </label>
+      <label class="block">
+        <span class="mb-1 block text-sm font-medium">Data final (opcional)</span>
+        <input name="eventEndDate" type="date" [(ngModel)]="eventEndDate" class="w-full rounded-lg border border-ahava-line px-3 py-2">
+      </label>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-ahava-line bg-white p-4 md:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="font-semibold">Agrupamentos e músicas</h2>
+        <p class="mt-1 text-sm text-ahava-muted">{{ groups.length }} agrupamentos · {{ songCount }} músicas</p>
+      </div>
+    </div>
+    <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+      <input name="newGroupName" [(ngModel)]="newGroupName" (keyup.enter)="addGroup()" class="min-w-0 flex-1 rounded-lg border border-ahava-line px-3 py-2" placeholder="Nome do agrupamento (Cena, Ato, Momento)">
+      <button type="button" (click)="addGroup()" class="rounded-lg border border-ahava-line px-4 py-2 text-sm font-medium hover:bg-ahava-paper">Adicionar agrupamento</button>
+    </div>
+
+    <div class="mt-5 space-y-3">
+      <article *ngFor="let group of groups; let groupIndex = index" class="rounded-lg border border-ahava-line p-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <input [name]="'group-' + group.id" [(ngModel)]="group.name" class="min-w-0 flex-1 rounded-md border border-ahava-line px-2 py-1.5 font-semibold uppercase">
+          <span class="text-xs text-ahava-muted">{{ group.songs.length }} músicas</span>
+          <button type="button" (click)="moveGroup(groupIndex, -1)" [disabled]="groupIndex === 0" aria-label="Mover agrupamento para cima" class="rounded px-2 py-1 hover:bg-ahava-paper disabled:opacity-30">↑</button>
+          <button type="button" (click)="moveGroup(groupIndex, 1)" [disabled]="groupIndex === groups.length - 1" aria-label="Mover agrupamento para baixo" class="rounded px-2 py-1 hover:bg-ahava-paper disabled:opacity-30">↓</button>
+          <button type="button" (click)="cloneGroup(group)" aria-label="Clonar agrupamento" class="rounded px-2 py-1 hover:bg-ahava-paper">⧉</button>
+          <button *ngIf="!group.songs.length && repertoire?.id" type="button" (click)="toggleGroupPublication(group)" [disabled]="publishing()" [attr.aria-label]="group.isPublished ? 'Despublicar agrupamento' : 'Publicar agrupamento'" class="rounded px-2 py-1 hover:bg-ahava-paper">{{ group.isPublished ? 'Publicado' : 'Publicar' }}</button>
+          <button type="button" (click)="removeGroup(group.id)" aria-label="Excluir agrupamento" class="rounded px-2 py-1 text-red-700 hover:bg-red-50">×</button>
+        </div>
+        <div *ngIf="group.songs.length; else emptyGroup" class="mt-3 divide-y divide-ahava-line">
+          <div *ngFor="let song of group.songs; let songIndex = index" class="flex flex-wrap items-start justify-between gap-3 py-3">
+            <div class="min-w-0 flex-1">
+              <p class="font-medium">{{ songNumber(groupIndex, songIndex) }}{{ song.title }}</p>
+              <p class="mt-1 text-xs text-ahava-muted">{{ [song.credit, song.tone ? 'Tom: ' + song.tone : '', song.arranger ? 'Arranjador: ' + song.arranger : '', song.notes].filter(Boolean).join(' · ') || 'Sem observações' }}</p>
+              <a *ngIf="song.url" [href]="song.url" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-xs text-ahava-700 underline">Abrir material</a>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" (click)="toggleNumbering(song)" [attr.aria-label]="song.excludeFromNumbering ? 'Ativar numeração' : 'Desativar numeração'" class="rounded px-2 py-1 text-sm hover:bg-ahava-paper">{{ song.excludeFromNumbering ? '↺' : '№' }}</button>
+              <button type="button" (click)="editSong(song, group.id)" aria-label="Editar música" class="rounded px-2 py-1 hover:bg-ahava-paper">✎</button>
+              <button type="button" (click)="moveSong(group, songIndex, -1)" [disabled]="songIndex === 0" aria-label="Mover música para cima" class="rounded px-2 py-1 hover:bg-ahava-paper disabled:opacity-30">↑</button>
+              <button type="button" (click)="moveSong(group, songIndex, 1)" [disabled]="songIndex === group.songs.length - 1" aria-label="Mover música para baixo" class="rounded px-2 py-1 hover:bg-ahava-paper disabled:opacity-30">↓</button>
+              <button type="button" (click)="removeSong(group, song.id)" aria-label="Remover música" class="rounded px-2 py-1 text-red-700 hover:bg-red-50">×</button>
+            </div>
+          </div>
+        </div>
+        <ng-template #emptyGroup><p class="mt-3 text-sm text-ahava-muted">Nenhuma música neste agrupamento.</p></ng-template>
+      </article>
+      <p *ngIf="!groups.length" class="rounded-lg border border-dashed border-ahava-line p-5 text-center text-sm text-ahava-muted">Crie um agrupamento para começar.</p>
+    </div>
+  </section>
+
+  <section class="rounded-xl border border-ahava-line bg-white p-4 md:p-6">
+    <h2 class="font-semibold">Importar repertório de texto</h2>
+    <p class="mt-1 text-sm text-ahava-muted">Use títulos de agrupamentos em maiúsculas ou numerados e músicas nas linhas seguintes.</p>
+    <textarea name="importText" [(ngModel)]="importText" rows="5" class="mt-3 w-full rounded-lg border border-ahava-line px-3 py-2" placeholder="# ABERTURA&#10;- AGNUS DEI&#10;&#10;# 1. CENA INICIAL&#10;- HOSANA"></textarea>
+    <button type="button" (click)="importRepertoire()" class="mt-2 rounded-lg border border-ahava-line px-4 py-2 text-sm hover:bg-ahava-paper">Importar texto</button>
+  </section>
+
+  <section class="rounded-xl border border-ahava-line bg-white p-4 md:p-6">
+    <h2 class="font-semibold">{{ editingSongId ? 'Editar música' : 'Adicionar música' }}</h2>
+    <div class="mt-4 grid gap-3 md:grid-cols-2">
+      <label class="block md:col-span-2">
+        <span class="mb-1 block text-sm font-medium">Agrupamento</span>
+        <select name="songGroupId" [(ngModel)]="songGroupId" class="w-full rounded-lg border border-ahava-line px-3 py-2">
+          <option value="">Selecione</option>
+          <option *ngFor="let group of groups" [value]="group.id">{{ group.name }}</option>
+        </select>
+      </label>
+      <label class="block md:col-span-2">
+        <span class="mb-1 block text-sm font-medium">Nome da música</span>
+        <input name="songTitle" [(ngModel)]="songTitle" (ngModelChange)="songTitle = $event.toLocaleUpperCase('pt-BR')" class="w-full rounded-lg border border-ahava-line px-3 py-2" placeholder="Ex.: HOSANA">
+      </label>
+      <label class="block"><span class="mb-1 block text-sm font-medium">Compositor / intérprete</span><input name="songCredit" [(ngModel)]="songCredit" class="w-full rounded-lg border border-ahava-line px-3 py-2"></label>
+      <label class="block"><span class="mb-1 block text-sm font-medium">Tom</span><input name="songTone" [(ngModel)]="songTone" class="w-full rounded-lg border border-ahava-line px-3 py-2" placeholder="G, Dm, F#"></label>
+      <label class="block"><span class="mb-1 block text-sm font-medium">Arranjador</span><input name="songArranger" [(ngModel)]="songArranger" class="w-full rounded-lg border border-ahava-line px-3 py-2"></label>
+      <label class="block"><span class="mb-1 block text-sm font-medium">Observação</span><input name="songNotes" [(ngModel)]="songNotes" class="w-full rounded-lg border border-ahava-line px-3 py-2"></label>
+      <label class="block md:col-span-2"><span class="mb-1 block text-sm font-medium">Link do material</span><input name="songUrl" type="url" [(ngModel)]="songUrl" class="w-full rounded-lg border border-ahava-line px-3 py-2" placeholder="https://..."></label>
+    </div>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button type="button" (click)="saveSong()" [disabled]="!groups.length" class="rounded-lg bg-ahava-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">{{ editingSongId ? 'Salvar alterações' : 'Adicionar música' }}</button>
+      <button *ngIf="editingSongId" type="button" (click)="resetSongForm()" class="rounded-lg border border-ahava-line px-4 py-2 text-sm">Cancelar edição</button>
+    </div>
+  </section>
+
+  <div class="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-ahava-line bg-ahava-paper/95 py-3 backdrop-blur">
+    <button type="button" (click)="saveRepertoire()" [disabled]="saving()" class="rounded-lg bg-ahava-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{{ saving() ? 'Salvando...' : repertoire?.id ? 'Atualizar repertório' : 'Salvar repertório no histórico' }}</button>
+    <button *ngIf="repertoire?.id" type="button" (click)="publishRepertoire()" [disabled]="publishing() || isDirty" class="rounded-lg border border-ahava-line px-4 py-2 text-sm font-semibold disabled:opacity-40">{{ publishing() ? 'Publicando...' : isPublished ? (isDirty ? 'Salve para atualizar publicação' : 'Atualizar publicação') : 'Publicar repertório' }}</button>
+    <span *ngIf="isDirty && isPublished" class="text-xs text-ahava-muted">Salve as alterações antes de atualizar a publicação.</span>
+  </div>
+</section>
