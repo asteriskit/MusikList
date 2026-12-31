@@ -394,6 +394,22 @@ export class RepertoireEditorComponent implements OnInit {
     }
   }
 
+  insertLibrarySong(payload: { song: LibrarySong; groupId: string }): void {
+    const group = this.groups.find(item => item.id === payload.groupId);
+    if (!group) return;
+    group.songs.push({
+      id: this.createId(),
+      title: payload.song.title,
+      credit: payload.song.credit || '',
+      tone: payload.song.tone || '',
+      arranger: payload.song.arranger || '',
+      notes: payload.song.notes || '',
+      url: payload.song.url || '',
+      excludeFromNumbering: false
+    });
+    this.feedback.set('Música inserida no agrupamento. Salve o repertório para confirmar.');
+  }
+
   cancel(): void {
     this.cancelled.emit();
   }
