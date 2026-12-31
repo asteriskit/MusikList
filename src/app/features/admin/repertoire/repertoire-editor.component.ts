@@ -3,11 +3,14 @@ import { Component, EventEmitter, Input, OnInit, Output, signal } from '@angular
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AdminGroup, AdminRepertoire, AdminSong, RepertoireAdminService } from './repertoire-admin.service';
+import { AcervoComponent } from '../library/acervo.component';
+import { LibrarySong } from '../library/library-admin.service';
+import { EventHistoryComponent } from '../history/event-history.component';
 
 @Component({
   selector: 'ah-repertoire-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AcervoComponent, EventHistoryComponent],
   templateUrl: './repertoire-editor.component.html'
 })
 export class RepertoireEditorComponent implements OnInit {
