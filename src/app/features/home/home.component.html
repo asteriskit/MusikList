@@ -1,0 +1,75 @@
+<div class="min-h-screen">
+  <header class="flex h-16 items-center justify-between border-b border-white/10 bg-ahava-950 px-5 text-white sm:h-[76px] sm:px-8 lg:px-[max(2rem,calc((100vw-1160px)/2))]">
+    <a routerLink="/" aria-label="Orquestra Ahava início" class="flex items-center gap-3 text-lg font-extrabold tracking-tight no-underline">
+      <span class="grid size-9 place-items-center rounded-xl border border-ahava-gold font-display text-[22px] text-ahava-gold">A</span>
+      <span>Orquestra Ahava</span>
+    </a>
+    <a routerLink="/login" class="text-xs font-semibold text-white/85 no-underline hover:text-ahava-gold">Área administrativa ↗</a>
+  </header>
+
+  <section class="relative overflow-hidden bg-gradient-to-br from-ahava-950 via-ahava-900 to-ahava-700 text-white" [ngStyle]="heroStyle()">
+    <div class="mx-auto max-w-[1160px] px-6 py-14 sm:py-20 lg:px-8">
+      <p class="mb-4 text-[10px] font-extrabold uppercase tracking-[2.1px] text-[#d7bd83]" [ngStyle]="heroEyebrowStyle()">
+        {{ config().cabecalho || 'Música • Encontros • Comunidade' }}
+      </p>
+      <h1 class="max-w-[680px] whitespace-pre-line font-display text-[clamp(2.6rem,6vw,4.25rem)] font-medium leading-[1.04] tracking-tight">
+        {{ config().titulo || 'Cada encontro tem\numa trilha especial.' }}
+      </h1>
+      <p class="mt-5 max-w-[490px] text-sm leading-7 text-[#d5dfd8]" [ngStyle]="heroCopyStyle()">
+        {{ config().descricao || 'Acesse os repertórios dos próximos eventos, confira cada momento e encontre os materiais das músicas em um só lugar.' }}
+      </p>
+      <div class="mt-8 h-0.5 w-[52px] bg-ahava-gold"></div>
+    </div>
+  </section>
+
+  <main class="mx-auto max-w-[1160px] px-4 py-9 sm:px-6 sm:py-12">
+    <div class="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <p class="mb-2 text-[10px] font-extrabold uppercase tracking-[1.7px] text-ahava-500">Agenda musical</p>
+        <h2 class="font-display text-[28px] font-medium tracking-tight sm:text-[32px]">Eventos publicados</h2>
+      </div>
+      <span class="text-xs text-stone-500">
+        @if (loading()) { Carregando eventos… }
+        @else { {{ visibleEvents().length }} {{ visibleEvents().length === 1 ? 'evento disponível' : 'eventos disponíveis' }} }
+      </span>
+    </div>
+
+    <label class="mb-6 flex h-12 max-w-[430px] items-center gap-3 rounded-lg border border-stone-200 bg-white px-4 text-stone-400 focus-within:border-ahava-700">
+      <svg class="size-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input #search type="search" placeholder="Buscar evento…" aria-label="Buscar evento" class="h-full w-full border-0 bg-transparent text-[13px] text-ahava-950 outline-none" (input)="updateSearch(search.value)">
+    </label>
+
+    @if (error()) {
+      <p role="alert" class="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">{{ error() }}</p>
+    } @else if (loading()) {
+      <p class="py-12 text-center text-sm text-stone-500">Carregando repertórios…</p>
+    } @else if (!visibleEvents().length) {
+      <section class="rounded-xl border border-dashed border-stone-300 bg-white/60 px-5 py-14 text-center">
+        <span class="mx-auto mb-4 grid size-11 place-items-center rounded-full bg-[#e9eee7] font-display text-2xl text-ahava-700">♪</span>
+        <h3 class="font-display text-xl">{{ events().length ? 'Nenhum evento encontrado' : 'Novos encontros em breve' }}</h3>
+        <p class="mt-2 text-xs leading-6 text-stone-500">{{ events().length ? 'Tente buscar por outro nome.' : 'Assim que um evento for publicado, o repertório estará disponível aqui.' }}</p>
+      </section>
+    } @else {
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+        @for (event of visibleEvents(); track event.id) {
+          <a [routerLink]="['/evento', event.id]" class="group flex min-h-[164px] flex-col rounded-xl border border-stone-200 bg-white p-4 no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-ahava-500 hover:shadow-lg">
+            <div class="flex items-center justify-between gap-3">
+              <span class="rounded-full bg-[#edf2ec] px-2 py-1 text-[9px] font-extrabold uppercase tracking-wide text-ahava-700">Repertório disponível</span>
+              <span class="text-xl text-ahava-gold transition group-hover:translate-x-1">↗</span>
+            </div>
+            <p class="mb-1 mt-4 text-[11px] font-semibold tracking-wide text-stone-400">{{ dateLabel(event) }}</p>
+            <h3 class="font-display text-xl font-medium leading-tight text-ahava-950">{{ event.title || 'Evento sem título' }}</h3>
+            <div class="mt-auto flex gap-4 pt-4 text-[11px] text-stone-500">
+              <span>{{ event.groupCount ?? event.groups?.length ?? 0 }} momentos</span>
+              <span>{{ songCount(event) }} músicas</span>
+            </div>
+          </a>
+        }
+      </section>
+    }
+    <footer class="mt-14 flex flex-col gap-2 border-t border-stone-200 pt-5 text-[10px] text-stone-400 sm:flex-row sm:items-center sm:justify-between">
+      <strong class="text-xs tracking-wide text-ahava-700">Orquestra Ahava</strong>
+      <span>Repertórios da Orquestra Ahava.</span>
+    </footer>
+  </main>
+</div>
