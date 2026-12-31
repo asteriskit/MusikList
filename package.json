@@ -22,12 +22,6 @@
     "@angular/compiler-cli": "21.2.28",
     "typescript": "5.9.3"
   },
-  "overrides": {
-    "pacote": {
-      "glob": "^14.0.6",
-      "minimatch": "^11.0.9"
-    }
-  },
   "scripts": {
     "test": "node --test",
     "start:angular": "ng serve --host 0.0.0.0",
