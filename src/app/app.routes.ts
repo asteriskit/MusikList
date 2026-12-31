@@ -23,8 +23,8 @@ export const routes: Routes = [
     component: AdminShellComponent,
     canActivate: [adminAccessGuard],
     children: [
-      { path: '', redirectTo: 'repertorios', pathMatch: 'full' },
-      { path: 'repertorios', component: RepertoireListComponent },
+      { path: '', redirectTo: 'eventos', pathMatch: 'full' },
+      { path: 'eventos', component: RepertoireListComponent },
       { path: 'acervo', component: AcervoComponent },
       { path: 'eventos/historico', component: EventHistoryComponent }
     ]
