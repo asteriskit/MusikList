@@ -1,0 +1,35 @@
+name: Angular foundation checks
+
+on:
+  push:
+    branches:
+      - feature/mvp2-angular-architecture
+    paths:
+      - "angular.json"
+      - "package.json"
+      - "src/**"
+      - "tsconfig*.json"
+      - ".github/workflows/angular-foundation.yml"
+  pull_request:
+    paths:
+      - "angular.json"
+      - "package.json"
+      - "src/**"
+      - "tsconfig*.json"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run existing tests
+        run: npm test
+      - name: Build Angular
+        run: npm run build:angular
