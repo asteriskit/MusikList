@@ -463,7 +463,7 @@ function renderHistory() {
     publicationMeta.textContent = !state.publicationLoaded
       ? "Consultando status da publicação..."
       : publishedAt
-        ? "Publicado/atualizado em " + new Date(publishedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+        ? "Publicado/atualizado em " + new Date(publishedAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", hourCycle: "h23" })
         : "Não publicado";
     const details = document.createElement("div"); details.append(title, meta, publicationMeta);
     const actions = document.createElement("div");
@@ -529,7 +529,7 @@ async function publishRepertoire(item) {
     if (!response.ok) throw new Error(result.error || "Não foi possível publicar o repertório.");
     state.publishedEventIds.add(String(item.id));
     if (result.publishedAt) state.publishedAtById.set(String(item.id), result.publishedAt);
-    el.saveFeedback.textContent = "Repertório publicado/atualizado em " + (result.publishedAt ? new Date(result.publishedAt).toLocaleString("pt-BR") : "data confirmada") + ". O site público já pode consultar a atualização.";
+    el.saveFeedback.textContent = "Repertório publicado/atualizado em " + (result.publishedAt ? new Date(result.publishedAt).toLocaleString("pt-BR", { hourCycle: "h23" }) : "data confirmada") + ". O site público já pode consultar a atualização.";
     renderHistory();
     updateEditorPublicationButton();
   } catch (error) {
