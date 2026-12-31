@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#102d25">
   <meta name="description" content="Acesse os repertórios e eventos publicados pela Orquestra Ahava.">
   <title>Orquestra Ahava — Eventos e repertórios</title>
+  <link rel="preload" as="fetch" href="/api/public-home" crossorigin="anonymous">
   <style>
     :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d2c25;background:#f5f4ef;font-synthesis:none;text-rendering:optimizeLegibility}
     *{box-sizing:border-box}body{margin:0;min-width:320px}a{color:inherit}
@@ -30,14 +31,14 @@
     input{width:100%;height:46px;padding:0 14px 0 42px;border:1px solid #e0e2d9;border-radius:9px;background:#fff;color:#23352b;font:inherit;font-size:13px;outline:none}
     input:focus{border-color:#8da794;box-shadow:0 0 0 3px #315c4915}
     .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
-    .event-card{position:relative;display:flex;min-height:220px;flex-direction:column;padding:22px;border:1px solid #e5e4dc;border-radius:12px;background:#fff;text-decoration:none;box-shadow:0 7px 22px #1c30200a;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+    .event-card{position:relative;display:flex;min-height:164px;flex-direction:column;padding:16px;border:1px solid #e5e4dc;border-radius:12px;background:#fff;text-decoration:none;box-shadow:0 7px 22px #1c30200a;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
     .event-card:hover{transform:translateY(-3px);border-color:#c8d3c8;box-shadow:0 13px 30px #1c302012}
     .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .event-tag{padding:6px 9px;border-radius:20px;background:#edf2ec;color:#42634d;font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+    .event-tag{padding:5px 8px;border-radius:20px;background:#edf2ec;color:#42634d;font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
     .card-arrow{color:#b39a64;font-size:20px}
-    .event-date{margin:23px 0 7px;color:#899186;font-size:11px;font-weight:650;letter-spacing:.3px}
-    .event-title{margin:0;color:#21372b;font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:500;line-height:1.2}
-    .event-meta{display:flex;gap:14px;margin-top:auto;padding-top:22px;color:#788178;font-size:11px}
+    .event-date{margin:14px 0 6px;color:#899186;font-size:11px;font-weight:650;letter-spacing:.3px}
+    .event-title{margin:0;color:#21372b;font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:500;line-height:1.2}
+    .event-meta{display:flex;gap:12px;margin-top:auto;padding-top:14px;color:#788178;font-size:11px}
     .event-meta span{display:flex;align-items:center;gap:6px}
     .empty{padding:56px 20px;border:1px dashed #d5d9cf;border-radius:12px;background:#fbfaf7;text-align:center}
     .empty-mark{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 15px;border-radius:50%;background:#e9eee7;color:#42634d;font-family:Georgia,serif;font-size:23px}
@@ -46,7 +47,8 @@
     .footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:58px;padding-top:20px;border-top:1px solid #e2e3db;color:#8a9188;font-size:10px}
     .footer strong{color:#536c59;font-size:12px;letter-spacing:.3px}
     @media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-inner{padding-top:62px;padding-bottom:68px}}
-    @media(max-width:560px){.topbar{height:64px;padding:0 17px}.hero-inner{padding:55px 20px 61px}.hero-copy{font-size:13px}main{padding:35px 16px 45px}.section-head{align-items:start;flex-direction:column;gap:8px}h2{font-size:28px}.cards{grid-template-columns:1fr}.event-card{min-height:190px}.toolbar{margin-bottom:18px}.search-wrap{max-width:none}.footer{align-items:flex-start;flex-direction:column}}
+    @media(max-width:560px){.topbar{height:64px;padding:0 17px}.hero-inner{padding:55px 20px 61px}.hero-copy{font-size:13px}main{padding:35px 16px 45px}.section-head{align-items:start;flex-direction:column;gap:8px}h2{font-size:28px}.cards{grid-template-columns:1fr}.event-card{min-height:150px}.toolbar{margin-bottom:18px}.search-wrap{max-width:none}.footer{align-items:flex-start;flex-direction:column}}
+    html:not(.hero-ready) .hero-inner{visibility:hidden}
     body.hero-preview-mode{min-width:0;background:#fff}
     body.hero-preview-mode .topbar,body.hero-preview-mode main{display:none}
     body.hero-preview-mode .hero-inner{padding:58px 30px 64px}
@@ -81,6 +83,12 @@
     <footer class="footer"><strong>Orquestra Ahava</strong><span>Repertórios da Orquestra Ahava.</span></footer>
   </main>
   <script>
+    const HOME_CACHE_KEY = "orquestra-ahava:home-config:v1";
+    let cachedHero = null;
+    try {
+      const raw = localStorage.getItem(HOME_CACHE_KEY);
+      if (raw) cachedHero = JSON.parse(raw);
+    } catch {}
     const heroPreviewMode = new URLSearchParams(location.search).get("heroPreview") === "1";
     if (heroPreviewMode) document.body.classList.add("hero-preview-mode");
     function applyHeroContent(config) {
@@ -105,7 +113,9 @@
       if (validColor(colors.titulo)) root.style.setProperty("--hero-title-color", colors.titulo);
       if (validColor(colors.descricao)) root.style.setProperty("--hero-description-color", colors.descricao);
       if (validColor(colors.detalhe)) root.style.setProperty("--hero-accent-color", colors.detalhe);
+      document.documentElement.classList.add("hero-ready");
     }
+    if (cachedHero?.ativo === true) applyHeroContent(cachedHero);
     window.addEventListener("message", (event) => {
       if (event.origin !== location.origin || event.data?.type !== "orquestraahava:hero-preview") return;
       applyHeroContent(event.data.payload);
@@ -121,7 +131,7 @@
       const fmt = value => new Date(value + "T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
       return end && end !== start ? fmt(start) + " — " + fmt(end) : fmt(start);
     };
-    const songCount = event => (event.groups || []).reduce((sum, group) => sum + (group.songs || []).length, 0);
+    const songCount = event => Number.isFinite(Number(event.songCount)) ? Number(event.songCount) : (event.groups || []).reduce((sum, group) => sum + (group.songs || []).length, 0);
     function render() {
       const term = search.value.trim().toLocaleLowerCase("pt-BR");
       const visible = events.filter(event => String(event.title || "").toLocaleLowerCase("pt-BR").includes(term));
@@ -143,29 +153,27 @@
         const date = document.createElement("p"); date.className = "event-date"; date.textContent = dateLabel(event);
         const title = document.createElement("h3"); title.className = "event-title"; title.textContent = event.title || "Evento sem título";
         const meta = document.createElement("div"); meta.className = "event-meta";
-        const groups = document.createElement("span"); groups.textContent = (event.groups || []).length + " momentos";
+        const groups = document.createElement("span"); groups.textContent = (event.groupCount ?? (event.groups || []).length) + " momentos";
         const songs = document.createElement("span"); songs.textContent = songCount(event) + " músicas";
         meta.append(groups,songs); card.append(top,date,title,meta); list.append(card);
       });
     }
-    async function loadInitialMessage() {
-      try {
-        let response = await fetch("/api/initial-message", { cache: "no-store" });
-        if (!response.ok) response = await fetch("./initial-message.json?v=" + Date.now(), { cache: "no-store" });
-        if (!response.ok) return;
-        const config = await response.json();
-        if (config.ativo !== true) return;
-        applyHeroContent(config);
-      } catch (error) {
-        console.warn("Não foi possível carregar a mensagem inicial publicada.", error);
-      }
-    }
-    if (!heroPreviewMode) loadInitialMessage();
     search.addEventListener("input",render);
-    fetch("./events.json",{cache:"no-store"})
-      .then(response => { if (!response.ok) throw new Error("Não foi possível consultar os eventos."); return response.json(); })
-      .then(data => { events = Array.isArray(data) ? data : (Array.isArray(data.events) ? data.events : []); render(); })
-      .catch(() => { events = []; render(); count.textContent = "Não foi possível carregar os eventos"; });
+    if (!heroPreviewMode) {
+      fetch("/api/public-home", { cache: "default" })
+        .then(response => { if (!response.ok) throw new Error("Não foi possível consultar a página inicial."); return response.json(); })
+        .then(data => {
+          if (data.config?.ativo === true) {
+            applyHeroContent(data.config);
+            try { localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(data.config)); } catch {}
+          } else {
+            document.documentElement.classList.add("hero-ready");
+          }
+          events = Array.isArray(data.events) ? data.events : [];
+          render();
+        })
+        .catch(() => { document.documentElement.classList.add("hero-ready"); events = []; render(); count.textContent = "Não foi possível carregar os eventos"; });
+    }
   </script>
 </body>
 </html>

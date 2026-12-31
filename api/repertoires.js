@@ -72,6 +72,7 @@ function normalizeRepertoire(input) {
     return {
       id: UUID_RE.test(String(group.id || "")) ? group.id : randomUUID(),
       name: normalizeText(group.name),
+      isPublished: group.isPublished === true,
       songs: group.songs.map(song => {
         if (!song || typeof song.title !== "string" || !normalizeText(song.title)) throw new Error("O repertório contém uma música inválida.");
         const credit = typeof song.credit === "string" ? song.credit.normalize("NFC").trim().replace(/\s+/g, " ") : "";
@@ -84,7 +85,7 @@ function normalizeRepertoire(input) {
           try { parsed = new URL(url); } catch { throw new Error("Um link de música é inválido."); }
           if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Os links devem usar HTTP ou HTTPS.");
         }
-        return { id: String(song.id || randomUUID()), title: normalizeText(song.title).toLocaleUpperCase("pt-BR"), credit, tone, arranger, notes, url };
+        return { id: String(song.id || randomUUID()), title: normalizeText(song.title).toLocaleUpperCase("pt-BR"), credit, tone, arranger, notes, url, excludeFromNumbering: song.excludeFromNumbering === true };
       })
     };
   });
@@ -123,8 +124,8 @@ async function writeRepertoire(client, input, insertOnly = false) {
 
   for (const [groupPosition, group] of repertoire.groups.entries()) {
     await client.query(
-      "INSERT INTO public.event_groups (id, event_id, name, position) VALUES ($1, $2, $3, $4)",
-      [group.id, repertoire.id, group.name, groupPosition]
+      "INSERT INTO public.event_groups (id, event_id, name, position, is_published) VALUES ($1, $2, $3, $4, $5)",
+      [group.id, repertoire.id, group.name, groupPosition, group.isPublished]
     );
     for (const [songPosition, song] of group.songs.entries()) {
       let songId = null;
@@ -165,8 +166,9 @@ async function readRepertoires() {
     `SELECT e.id, e.title,
             to_char(e.event_start_date, 'YYYY-MM-DD') AS event_start_date,
             to_char(e.event_end_date, 'YYYY-MM-DD') AS event_end_date,
-            e.created_at,
+            e.created_at, e.is_published, e.published_at,
             g.id AS group_id, g.name AS group_name, g.position AS group_position,
+            g.is_published AS group_is_published,
             es.position AS song_position, es.snapshot
        FROM public.events e
        LEFT JOIN public.event_groups g ON g.event_id = e.id
@@ -183,6 +185,8 @@ async function readRepertoires() {
         eventStartDate: startDate,
         eventEndDate: row.event_end_date ? String(row.event_end_date).slice(0, 10) : "",
         savedAt: row.created_at instanceof Date ? row.created_at.toISOString() : new Date(row.created_at).toISOString(),
+        isPublished: row.is_published === true,
+        publishedAt: row.published_at ? (row.published_at instanceof Date ? row.published_at.toISOString() : new Date(row.published_at).toISOString()) : null,
         groups: []
       };
       items.set(row.id, item);
@@ -190,7 +194,7 @@ async function readRepertoires() {
     if (row.group_id) {
       let group = item.groups.find(entry => entry.id === row.group_id);
       if (!group) {
-        group = { id: row.group_id, name: row.group_name, songs: [] };
+        group = { id: row.group_id, name: row.group_name, isPublished: row.group_is_published === true, songs: [] };
         item.groups.push(group);
       }
       if (row.snapshot) group.songs.push(typeof row.snapshot === "string" ? JSON.parse(row.snapshot) : row.snapshot);
