@@ -10,66 +10,8 @@ type LoginMode = 'login' | 'signup' | 'otp' | 'forgot';
   selector: 'ah-login',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  template: `
-    <section class="auth-panel">
-      <p class="eyebrow">ÁREA RESTRITA</p>
-      <h1>{{ heading }}</h1>
-      <p class="description">{{ description }}</p>
-
-      @if (mode === 'login') {
-        <form [formGroup]="loginForm" (ngSubmit)="submitLogin()">
-          <label>E-mail<input type="email" formControlName="email" autocomplete="username"></label>
-          <label>Senha<input type="password" formControlName="password" autocomplete="current-password"></label>
-          <button class="primary" type="submit" [disabled]="busy || loginForm.invalid">{{ busy ? 'Validando...' : 'Entrar' }}</button>
-          <button class="text-button" type="button" (click)="setMode('forgot')">Esqueci minha senha</button>
-          <button class="text-button" type="button" (click)="setMode('signup')">Primeiro acesso? Criar conta</button>
-        </form>
-      }
-
-      @if (mode === 'signup') {
-        <form [formGroup]="signupForm" (ngSubmit)="submitSignup()">
-          <label>Nome<input formControlName="name" autocomplete="name"></label>
-          <label>E-mail<input type="email" formControlName="email" autocomplete="email"></label>
-          <label>Senha<input type="password" formControlName="password" autocomplete="new-password"></label>
-          <button class="primary" type="submit" [disabled]="busy || signupForm.invalid">{{ busy ? 'Criando...' : 'Criar conta' }}</button>
-          <button class="text-button" type="button" (click)="setMode('login')">Voltar ao login</button>
-        </form>
-      }
-
-      @if (mode === 'otp') {
-        <form [formGroup]="otpForm" (ngSubmit)="submitOtp()">
-          <label>Código de segurança<input formControlName="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
-          <button class="primary" type="submit" [disabled]="busy || otpForm.invalid">{{ busy ? 'Validando...' : 'Validar código' }}</button>
-          <button class="text-button" type="button" (click)="resendOtp()" [disabled]="busy">Reenviar código</button>
-          <button class="text-button" type="button" (click)="backToLogin()">Voltar</button>
-        </form>
-      }
-
-      @if (mode === 'forgot') {
-        <form [formGroup]="forgotForm" (ngSubmit)="submitPasswordResetRequest()">
-          <label>E-mail<input type="email" formControlName="email" autocomplete="email"></label>
-          <button class="primary" type="submit" [disabled]="busy || forgotForm.invalid">{{ busy ? 'Enviando...' : 'Enviar link de redefinição' }}</button>
-          <button class="text-button" type="button" (click)="setMode('login')">Voltar ao login</button>
-        </form>
-      }
-
-      <p class="feedback" role="status" aria-live="polite" [attr.data-kind]="feedbackKind">{{ feedback }}</p>
-    </section>
-  `,
-  styles: [`
-    .auth-panel{width:min(100%,440px);margin:0 auto;padding:clamp(24px,5vw,40px);border:1px solid #e3e6df;border-radius:14px;background:#fff;box-shadow:0 12px 36px #1b30200a}
-    .eyebrow{margin:0 0 12px;color:#8a754a;font-size:10px;font-weight:800;letter-spacing:1.7px}
-    h1{margin:0;color:#21372b;font-family:Georgia,serif;font-size:32px;font-weight:500}
-    .description{color:#69756c;line-height:1.6}
-    form{display:grid;gap:16px;margin-top:24px}
-    label{display:grid;gap:7px;color:#35453a;font-size:13px;font-weight:600}
-    input{width:100%;padding:12px;border:1px solid #d9dfd8;border-radius:7px;background:#fff;color:#21372b}
-    .primary{padding:13px;border:0;border-radius:7px;background:#173c2e;color:#fff;font-weight:700;cursor:pointer}
-    .primary:disabled{opacity:.55;cursor:wait}
-    .text-button{justify-self:center;border:0;background:transparent;color:#536b5c;font-size:13px;cursor:pointer}
-    .feedback{min-height:24px;margin:18px 0 0;color:#536b5c;font-size:13px;line-height:1.5}
-    .feedback[data-kind="error"]{color:#a33b32}
-  `]
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.css'
 })
 export class LoginComponent {
   private readonly formBuilder = inject(FormBuilder);
