@@ -1,0 +1,48 @@
+<div class="min-h-screen bg-ahava-paper">
+  <header class="flex h-[68px] items-center bg-ahava-950 px-5 text-white sm:px-8">
+    <a routerLink="/" class="flex items-center gap-3 font-extrabold no-underline">
+      <span class="grid size-8 place-items-center rounded-lg border border-ahava-gold font-display text-[22px] text-ahava-gold">A</span>
+      Orquestra Ahava
+    </a>
+    <a routerLink="/" class="ml-auto text-xs text-white/85 no-underline hover:text-ahava-gold">← Todos os eventos</a>
+  </header>
+
+  <section class="bg-gradient-to-br from-ahava-950 to-ahava-700 text-white">
+    <div class="mx-auto max-w-[850px] px-5 py-7 sm:px-6">
+      <p class="mb-2 text-[10px] font-extrabold uppercase tracking-[1.8px] text-[#d7bd83]">Repertório do evento</p>
+      <h1 class="font-display text-[clamp(2.1rem,6vw,3.25rem)] font-medium leading-tight">{{ event()?.title || (loading() ? 'Carregando…' : 'Evento não encontrado') }}</h1>
+      @if (eventDate()) { <p class="mt-2 text-sm text-[#d5dfd8]">{{ eventDate() }}</p> }
+      @if (publishedAt()) { <p class="mt-1 text-xs text-[#d5dfd8]">{{ publishedAt() }}</p> }
+    </div>
+  </section>
+
+  <main class="mx-auto max-w-[850px] px-4 py-7 sm:px-6 sm:py-9">
+    @if (loading()) {
+      <p class="py-12 text-center text-sm text-stone-500">Carregando repertório…</p>
+    } @else if (error()) {
+      <p role="alert" class="py-12 text-center text-sm text-stone-500">{{ error() }}</p>
+    } @else if (event(); as currentEvent) {
+      @for (group of currentEvent.groups; track group.name) {
+        <section class="mb-2 rounded-xl border border-stone-200 bg-white px-3 py-2">
+          <h2 class="mb-1 font-display text-[17px] font-medium text-ahava-700">{{ group.name }}</h2>
+          @for (song of visibleSongs(group); track $index) {
+            <article class="flex items-center justify-between gap-3 border-t border-stone-100 py-2 first:border-0">
+              <div class="min-w-0">
+                <p class="mb-0.5 text-xs font-bold text-ahava-950">{{ song.displayNumber ? song.displayNumber + '. ' : '' }}{{ song.title }}</p>
+                @if (songMeta(song)) { <p class="text-[10px] leading-relaxed text-stone-500">{{ songMeta(song) }}</p> }
+              </div>
+              <a [href]="song.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Abrir material de ' + (song.title || 'música')" class="grid size-11 shrink-0 place-items-center rounded-lg text-ahava-950 hover:bg-ahava-paper">
+                <svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>
+                </svg>
+              </a>
+            </article>
+          }
+        </section>
+      }
+      @if (!currentEvent.groups?.length) { <p class="py-12 text-center text-sm text-stone-500">Este evento ainda não possui músicas.</p> }
+    }
+  </main>
+
+  <footer class="mx-auto max-w-[850px] border-t border-stone-200 px-5 py-5 text-[10px] text-stone-400 sm:px-6">Orquestra Ahava · Repertórios dos nossos encontros.</footer>
+</div>
