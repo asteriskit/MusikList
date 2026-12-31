@@ -1,15 +1,26 @@
 const STORAGE_KEY = "musiklist.repertoires.v1";
 
+function readArray(storage, key, label) {
+  const value = storage.getItem(key);
+  if (value === null) return [];
+
+  let parsed;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw new Error(`Os dados de ${label} estão inválidos. Nenhuma gravação foi realizada. Exporte ou recupere um backup antes de continuar.`);
+  }
+
+  if (!Array.isArray(parsed)) {
+    throw new Error(`A estrutura de ${label} é inválida. Nenhuma gravação foi realizada.`);
+  }
+
+  return parsed;
+}
+
 export function createRepertoireStorage(storage = globalThis.localStorage) {
   function readAll() {
-    try {
-      const value = storage.getItem(STORAGE_KEY);
-      if (!value) return [];
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
+    return readArray(storage, STORAGE_KEY, "histórico");
   }
 
   function save(repertoire) {
@@ -19,11 +30,8 @@ export function createRepertoireStorage(storage = globalThis.localStorage) {
     return repertoires;
   }
 
-  function update(repertoire) {
-    const repertoires = readAll();
-    const index = repertoires.findIndex((item) => item.id === repertoire.id);
-    if (index === -1) throw new Error("Evento não encontrado no histórico.");
-    repertoires[index] = repertoire;
+  function replaceAll(repertoires) {
+    if (!Array.isArray(repertoires)) throw new Error("Histórico inválido.");
     storage.setItem(STORAGE_KEY, JSON.stringify(repertoires));
     return repertoires;
   }
@@ -34,5 +42,5 @@ export function createRepertoireStorage(storage = globalThis.localStorage) {
     return repertoires;
   }
 
-  return { readAll, save, update, remove };
+  return { readAll, save, remove, replaceAll };
 }

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <title>Entrar — Orquestra Ahava</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/login.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="./"><span class="brand-mark">A</span><span>Orquestra Ahava</span></a>
+    <span class="header-caption">Área administrativa</span>
+  </header>
+  <main class="login-shell">
+    <section class="login-panel">
+      <p class="eyebrow">ÁREA RESTRITA</p>
+      <h1 id="login-title">Acesso administrativo</h1>
+      <p id="login-description" class="login-description">Entre com seu e-mail e senha para acessar a administração.</p>
+      <form id="login-form" class="login-form">
+        <label class="field">E-mail<input name="email" type="email" autocomplete="username" required></label>
+        <label class="field">Senha<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button button-primary" type="submit">Entrar</button>
+      </form>
+      <form id="otp-form" class="login-form" hidden>
+        <label class="field">Código de segurança<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></label>
+        <button class="button button-primary" type="submit">Validar código</button>
+        <p class="login-switch"><button id="otp-resend" type="button">Reenviar código</button> · <button id="otp-back" type="button">Voltar</button></p>
+      </form>
+      <p class="login-switch" id="forgot-password-wrap"><button id="forgot-password-open" type="button">Esqueci minha senha</button></p>
+      <form id="reset-request-form" class="login-form" hidden>
+        <label class="field">E-mail<input name="email" type="email" autocomplete="email" required></label>
+        <button class="button button-primary" type="submit">Enviar link de redefinição</button>
+        <p class="login-switch"><button id="reset-request-back" type="button">Voltar ao login</button></p>
+      </form>
+      <form id="signup-form" class="login-form" hidden>
+        <label class="field">Nome<input name="name" type="text" autocomplete="name" required></label>
+        <label class="field">E-mail<input name="email" type="email" autocomplete="email" required></label>
+        <label class="field">Senha<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+        <button class="button button-primary" type="submit">Criar conta</button>
+      </form>
+      <p id="login-feedback" class="login-message" role="status" aria-live="polite"></p>
+      <p class="login-switch"><button id="login-switch" type="button">Primeiro acesso? Criar conta</button></p>
+    </section>
+  </main>
+</body>
+</html>

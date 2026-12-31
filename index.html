@@ -3,68 +3,177 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7f5">
-  <meta name="description" content="Organize repertórios musicais por momentos e compartilhe no WhatsApp.">
-  <title>MusikList — Repertórios musicais</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./src/app.js"></script>
+  <meta name="theme-color" content="#102d25">
+  <meta name="description" content="Acesse os repertórios e eventos publicados pela Orquestra Ahava.">
+  <title>Orquestra Ahava — Eventos e repertórios</title>
+  <link rel="preload" as="fetch" href="/api/public-home" crossorigin="anonymous">
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d2c25;background:#f5f4ef;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}body{margin:0;min-width:320px}a{color:inherit}
+    .topbar{height:76px;padding:0 max(24px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff20;background:#102d25;color:#fff}
+    .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-size:18px;font-weight:800;letter-spacing:-.5px}.brand-mark{width:35px;height:35px;display:grid;place-items:center;border:1px solid #c7a96b;border-radius:11px;color:#e4c98d;font-family:Georgia,serif;font-size:22px}
+    .top-link{color:#e3e9e3;text-decoration:none;font-size:12px;font-weight:650}.top-link:hover{color:#e4c98d}
+    .hero{position:relative;overflow:hidden;background:var(--hero-background,radial-gradient(ellipse at 85% 10%,#315c49 0,transparent 42%),linear-gradient(120deg,#102d25,#173b30 65%,#244b3a));color:var(--hero-title-color,#fff)}
+    .hero:after{content:"";position:absolute;width:390px;height:390px;border:1px solid #ffffff12;border-radius:50%;right:-90px;bottom:-270px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05}
+    .hero-inner{position:relative;z-index:1;max-width:1160px;margin:auto;padding:76px 24px 83px}
+    .eyebrow{margin:0 0 15px;color:var(--hero-eyebrow-color,#d7bd83);font-size:10px;font-weight:800;letter-spacing:2.1px;text-transform:uppercase}
+    h1{max-width:680px;margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(42px,6vw,68px);font-weight:500;line-height:1.03;letter-spacing:-1.8px}
+    .hero-copy{max-width:490px;margin:20px 0 0;color:var(--hero-description-color,#d5dfd8);font-size:15px;line-height:1.7}
+    .hero-rule{width:52px;height:2px;margin-top:29px;background:var(--hero-accent-color,#c7a96b)}
+    main{max-width:1160px;margin:auto;padding:46px 24px 70px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:23px}
+    .section-kicker{margin:0 0 7px;color:#7b896f;font-size:10px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
+    h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:32px;font-weight:500;letter-spacing:-.6px}
+    .event-count{color:#778078;font-size:12px}
+    .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+    .search-wrap{position:relative;flex:1;max-width:430px}
+    .search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#829087}
+    input{width:100%;height:46px;padding:0 14px 0 42px;border:1px solid #e0e2d9;border-radius:9px;background:#fff;color:#23352b;font:inherit;font-size:13px;outline:none}
+    input:focus{border-color:#8da794;box-shadow:0 0 0 3px #315c4915}
+    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+    .event-card{position:relative;display:flex;min-height:164px;flex-direction:column;padding:16px;border:1px solid #e5e4dc;border-radius:12px;background:#fff;text-decoration:none;box-shadow:0 7px 22px #1c30200a;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+    .event-card:hover{transform:translateY(-3px);border-color:#c8d3c8;box-shadow:0 13px 30px #1c302012}
+    .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .event-tag{padding:5px 8px;border-radius:20px;background:#edf2ec;color:#42634d;font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+    .card-arrow{color:#b39a64;font-size:20px}
+    .event-date{margin:14px 0 6px;color:#899186;font-size:11px;font-weight:650;letter-spacing:.3px}
+    .event-title{margin:0;color:#21372b;font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:500;line-height:1.2}
+    .event-meta{display:flex;gap:12px;margin-top:auto;padding-top:14px;color:#788178;font-size:11px}
+    .event-meta span{display:flex;align-items:center;gap:6px}
+    .empty{padding:56px 20px;border:1px dashed #d5d9cf;border-radius:12px;background:#fbfaf7;text-align:center}
+    .empty-mark{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 15px;border-radius:50%;background:#e9eee7;color:#42634d;font-family:Georgia,serif;font-size:23px}
+    .empty h3{margin:0 0 7px;font-family:Georgia,serif;font-size:22px;font-weight:500}
+    .empty p{margin:0;color:#7e887f;font-size:12px;line-height:1.6}
+    .footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:58px;padding-top:20px;border-top:1px solid #e2e3db;color:#8a9188;font-size:10px}
+    .footer strong{color:#536c59;font-size:12px;letter-spacing:.3px}
+    @media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-inner{padding-top:62px;padding-bottom:68px}}
+    @media(max-width:560px){.topbar{height:64px;padding:0 17px}.hero-inner{padding:55px 20px 61px}.hero-copy{font-size:13px}main{padding:35px 16px 45px}.section-head{align-items:start;flex-direction:column;gap:8px}h2{font-size:28px}.cards{grid-template-columns:1fr}.event-card{min-height:150px}.toolbar{margin-bottom:18px}.search-wrap{max-width:none}.footer{align-items:flex-start;flex-direction:column}}
+    html:not(.hero-ready) .hero-inner{visibility:hidden}
+    body.hero-preview-mode{min-width:0;background:#fff}
+    body.hero-preview-mode .topbar,body.hero-preview-mode main{display:none}
+    body.hero-preview-mode .hero-inner{padding:58px 30px 64px}
+    body.hero-preview-mode .hero{min-height:100%;display:flex;align-items:center}
+  </style>
 </head>
 <body>
-<header class="app-header"><a class="brand" href="./"><span class="brand-mark">M</span><span>MusikList</span></a><span class="header-caption">Organizador de repertórios</span></header>
-<main class="page-shell">
-  <section class="page-intro"><p class="eyebrow">ORGANIZAÇÃO MUSICAL</p><h1>Monte seu repertório.</h1><p>Organize as músicas por momentos, cenas ou atos e compartilhe no WhatsApp.</p></section>
-  <div class="workspace">
-    <section class="panel editor-panel">
-      <div class="panel-heading"><div><p class="eyebrow">01 / EVENTO</p><h2>Identificação</h2></div></div>
-      <div class="form-grid">
-        <label class="field field-wide" for="event-title"><span>Nome do evento</span><input id="event-title" type="text" placeholder="Ex.: Culto de celebração"></label>
-        <label class="field" for="event-start-date"><span>Data inicial <small>(opcional)</small></span><input id="event-start-date" type="date"></label>
-        <label class="field" for="event-end-date"><span>Data final <small>(opcional)</small></span><input id="event-end-date" type="date"></label>
-      </div>
-      <div class="section-divider"></div>
-      <div class="panel-heading"><div><p class="eyebrow">02 / ORGANIZAÇÃO</p><h2>Momentos, cenas ou atos</h2></div><span id="song-count" class="count-badge">0 músicas</span></div>
-      <div class="form-grid">
-        <label class="field" for="group-name"><span>Nome do agrupamento</span><input id="group-name" type="text" placeholder="Ex.: Dízimo, Abertura, Cena 1"></label>
-        <div class="field form-actions"><span>&nbsp;</span><button id="add-group" class="button button-secondary" type="button">Adicionar agrupamento</button></div>
-      </div>
-      <div class="form-grid">
-        <label class="field field-wide" for="repertoire-import"><span>Importar repertório de um texto</span><textarea id="repertoire-import" rows="7" placeholder="# ABERTURA&#10;- Awesome God&#10;&#10;# 1. CENA INICIAL&#10;- Agnus Dei"></textarea><small>Uma cena por título; coloque as músicas nas linhas seguintes. Aceita títulos em maiúsculas, cenas numeradas ou títulos iniciados por #.</small></label>
-        <div class="field-wide form-actions"><button id="import-repertoire" class="button button-secondary" type="button">Importar texto</button><p id="import-feedback" class="feedback" role="status"></p></div>
-      </div>
-      <div id="group-list" class="song-list"><p class="empty-state">Crie um momento, cena ou ato para começar.</p></div>
-      <div class="section-divider"></div>
-      <div class="panel-heading"><div><p class="eyebrow">03 / MÚSICA</p><h2>Adicionar ou mover música</h2></div></div>
-      <form id="song-form" class="form-grid">
-        <label class="field field-wide" for="song-group"><span>Cena / agrupamento</span><select id="song-group" required disabled><option value="">Crie um agrupamento primeiro</option></select></label>
-        <label class="field field-wide" for="song-title"><span>Nome da música</span><input id="song-title" type="text" placeholder="Ex.: Hosana" required><span id="song-usage" class="field-hint" aria-live="polite"></span></label>
-        <label class="field" for="song-version"><span>Versão <small>(opcional)</small></span><input id="song-version" type="text" placeholder="Ex.: Ao vivo"></label>
-        <label class="field" for="song-credit"><span>Compositor <small>(opcional)</small></span><input id="song-credit" type="text" placeholder="Nome do compositor"></label>
-        <label class="field" for="song-arrangement"><span>Arranjo / arranjador <small>(opcional)</small></span><input id="song-arrangement" type="text" placeholder="Nome do arranjador"></label>
-        <label class="field" for="song-key"><span>Tom <small>(opcional)</small></span><input id="song-key" type="text" placeholder="Ex.: G, F#m, Bb"></label>
-        <label class="field field-wide" for="song-notes"><span>Observação <small>(opcional)</small></span><input id="song-notes" type="text" placeholder="Observações"></label>
-        <label class="field field-wide" for="song-url"><span>Link do material <small>(opcional)</small></span><input id="song-url" type="url" placeholder="https://..."></label>
-        <div class="field-wide form-actions"><button id="song-submit-button" class="button button-primary" type="submit">Adicionar música</button><button id="cancel-song-edit" class="button button-secondary" type="button" hidden>Cancelar edição</button></div>
-      </form>
-      <div class="save-row"><button id="save-repertoire" class="button button-secondary" type="button">Salvar repertório no histórico</button><p id="save-feedback" class="feedback" role="status"></p></div>
-    </section>
-    <aside class="panel preview-panel">
-      <div class="panel-heading"><div><p class="eyebrow">04 / COMPARTILHAMENTO</p><h2>Mensagem gerada</h2></div><span class="whatsapp-label">WhatsApp</span></div>
-      <pre id="message-preview" class="message-preview">A mensagem aparecerá aqui.</pre>
-      <div class="preview-actions"><button id="copy-message" class="button button-primary" type="button" disabled>Copiar mensagem</button><button id="open-whatsapp" class="button button-whatsapp" type="button" disabled>Abrir no WhatsApp</button></div>
-      <p id="copy-feedback" class="feedback" role="status"></p>
-      <div class="section-divider"></div>
-      <div class="history-heading"><div><p class="eyebrow">BIBLIOTECA</p><h3>Playlist de músicas completas</h3></div><span id="library-count" class="count-badge">0 músicas</span></div>
-      <p class="preview-description">Somente músicas com título, compositor/intérprete e link entram na biblioteca.</p>
-      <label class="library-search" for="library-search">
-        <span class="visually-hidden">Buscar música na biblioteca</span>
-        <input id="library-search" type="search" placeholder="Buscar música..." autocomplete="off">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Orquestra Ahava início"><span class="brand-mark">A</span><span>Orquestra Ahava</span></a>
+    <a class="top-link" href="./login.html">Área administrativa ↗</a>
+  </header>
+  <section class="hero">
+    <div class="hero-inner">
+      <p id="hero-eyebrow" class="eyebrow">Música • Encontros • Comunidade</p>
+      <h1 id="hero-title">Cada encontro tem<br>uma trilha especial.</h1>
+      <p id="hero-copy" class="hero-copy">Acesse os repertórios dos próximos eventos, confira cada momento e encontre os materiais das músicas em um só lugar.</p>
+      <div class="hero-rule"></div>
+    </div>
+  </section>
+  <main>
+    <div class="section-head">
+      <div><p class="section-kicker">Agenda musical</p><h2>Eventos publicados</h2></div>
+      <span id="event-count" class="event-count">Carregando eventos…</span>
+    </div>
+    <div class="toolbar">
+      <label class="search-wrap">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="search" type="search" placeholder="Buscar evento…" aria-label="Buscar evento">
       </label>
-      <div id="library-list" class="history-list"><p class="empty-state">Músicas completas aparecerão aqui.</p></div>
-      <div class="section-divider"></div>
-      <div class="history-heading"><div><p class="eyebrow">CONSULTA</p><h3>Histórico de repertórios</h3></div><span id="history-count" class="count-badge">0 eventos</span></div>
-      <div id="history-list" class="history-list"><p class="empty-state">Os repertórios salvos aparecerão aqui.</p></div>
-    </aside>
-  </div>
-  <footer class="page-footer">MusikList <span>·</span> Dados armazenados neste navegador.</footer>
-</main>
-</body></html>
+    </div>
+    <section id="events" class="cards" aria-live="polite"></section>
+    <footer class="footer"><strong>Orquestra Ahava</strong><span>Repertórios da Orquestra Ahava.</span></footer>
+  </main>
+  <script>
+    const HOME_CACHE_KEY = "orquestra-ahava:home-config:v1";
+    let cachedHero = null;
+    try {
+      const raw = localStorage.getItem(HOME_CACHE_KEY);
+      if (raw) cachedHero = JSON.parse(raw);
+    } catch {}
+    const heroPreviewMode = new URLSearchParams(location.search).get("heroPreview") === "1";
+    if (heroPreviewMode) document.body.classList.add("hero-preview-mode");
+    function applyHeroContent(config) {
+      if (!config || typeof config !== "object") return;
+      const eyebrow = document.querySelector("#hero-eyebrow");
+      const title = document.querySelector("#hero-title");
+      const copy = document.querySelector("#hero-copy");
+      if (typeof config.cabecalho === "string") eyebrow.textContent = config.cabecalho;
+      if (typeof config.titulo === "string") {
+        title.replaceChildren();
+        config.titulo.split(/\r?\n/).forEach((line, index) => {
+          if (index) title.append(document.createElement("br"));
+          title.append(document.createTextNode(line));
+        });
+      }
+      if (typeof config.descricao === "string") copy.textContent = config.descricao;
+      const colors = config.cores && typeof config.cores === "object" ? config.cores : {};
+      const root = document.documentElement;
+      const validColor = value => typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+      if (validColor(colors.fundo)) document.querySelector(".hero").style.setProperty("--hero-background", colors.fundo);
+      if (validColor(colors.cabecalho)) root.style.setProperty("--hero-eyebrow-color", colors.cabecalho);
+      if (validColor(colors.titulo)) root.style.setProperty("--hero-title-color", colors.titulo);
+      if (validColor(colors.descricao)) root.style.setProperty("--hero-description-color", colors.descricao);
+      if (validColor(colors.detalhe)) root.style.setProperty("--hero-accent-color", colors.detalhe);
+      document.documentElement.classList.add("hero-ready");
+    }
+    if (cachedHero?.ativo === true) applyHeroContent(cachedHero);
+    window.addEventListener("message", (event) => {
+      if (event.origin !== location.origin || event.data?.type !== "orquestraahava:hero-preview") return;
+      applyHeroContent(event.data.payload);
+    });
+    const list = document.querySelector("#events");
+    const count = document.querySelector("#event-count");
+    const search = document.querySelector("#search");
+    let events = [];
+    const dateLabel = (event) => {
+      const start = event.eventStartDate || event.eventDate || "";
+      const end = event.eventEndDate || "";
+      if (!start) return "Data a confirmar";
+      const fmt = value => new Date(value + "T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
+      return end && end !== start ? fmt(start) + " — " + fmt(end) : fmt(start);
+    };
+    const songCount = event => Number.isFinite(Number(event.songCount)) ? Number(event.songCount) : (event.groups || []).reduce((sum, group) => sum + (group.songs || []).length, 0);
+    function render() {
+      const term = search.value.trim().toLocaleLowerCase("pt-BR");
+      const visible = events.filter(event => String(event.title || "").toLocaleLowerCase("pt-BR").includes(term));
+      count.textContent = visible.length + (visible.length === 1 ? " evento disponível" : " eventos disponíveis");
+      list.replaceChildren();
+      if (!visible.length) {
+        const empty = document.createElement("div"); empty.className = "empty"; empty.style.gridColumn = "1 / -1";
+        const mark = document.createElement("div"); mark.className = "empty-mark"; mark.textContent = "♪";
+        const title = document.createElement("h3"); title.textContent = events.length ? "Nenhum evento encontrado" : "Novos encontros em breve";
+        const copy = document.createElement("p"); copy.textContent = events.length ? "Tente buscar por outro nome." : "Assim que um evento for publicado, o repertório estará disponível aqui.";
+        empty.append(mark,title,copy); list.append(empty); return;
+      }
+      visible.sort((a,b) => String(a.eventStartDate || a.eventDate || "9999").localeCompare(String(b.eventStartDate || b.eventDate || "9999")));
+      visible.forEach(event => {
+        const card = document.createElement("a"); card.className = "event-card"; card.href = "./evento.html?id=" + encodeURIComponent(event.id);
+        const top = document.createElement("div"); top.className = "card-top";
+        const tag = document.createElement("span"); tag.className = "event-tag"; tag.textContent = "Repertório disponível";
+        const arrow = document.createElement("span"); arrow.className = "card-arrow"; arrow.textContent = "↗"; top.append(tag,arrow);
+        const date = document.createElement("p"); date.className = "event-date"; date.textContent = dateLabel(event);
+        const title = document.createElement("h3"); title.className = "event-title"; title.textContent = event.title || "Evento sem título";
+        const meta = document.createElement("div"); meta.className = "event-meta";
+        const groups = document.createElement("span"); groups.textContent = (event.groupCount ?? (event.groups || []).length) + " momentos";
+        const songs = document.createElement("span"); songs.textContent = songCount(event) + " músicas";
+        meta.append(groups,songs); card.append(top,date,title,meta); list.append(card);
+      });
+    }
+    search.addEventListener("input",render);
+    if (!heroPreviewMode) {
+      fetch("/api/public-home", { cache: "default" })
+        .then(response => { if (!response.ok) throw new Error("Não foi possível consultar a página inicial."); return response.json(); })
+        .then(data => {
+          if (data.config?.ativo === true) {
+            applyHeroContent(data.config);
+            try { localStorage.setItem(HOME_CACHE_KEY, JSON.stringify(data.config)); } catch {}
+          } else {
+            document.documentElement.classList.add("hero-ready");
+          }
+          events = Array.isArray(data.events) ? data.events : [];
+          render();
+        })
+        .catch(() => { document.documentElement.classList.add("hero-ready"); events = []; render(); count.textContent = "Não foi possível carregar os eventos"; });
+    }
+  </script>
+</body>
+</html>

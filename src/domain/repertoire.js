@@ -3,6 +3,8 @@
  * @property {string} id
  * @property {string} title
  * @property {string} credit
+ * @property {string} tone
+ * @property {string} arranger
  * @property {string} notes
  * @property {string} url
  *
@@ -19,13 +21,15 @@
  * @property {RepertoireGroup[]} groups
  */
 
+export function normalizePastedText(value) {
+  return String(value ?? "").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\u00A0/g, " ").replace(/[ \t]+/g, " ").trim();
+}
+
 const createId = () => globalThis.crypto?.randomUUID?.() ?? `item-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
-export function createSong({ title, credit = "", composer = "", version = "", arrangement = "", key = "", notes = "", url = "" }) {
-  const normalizedTitle = String(title ?? "").trim().toLocaleUpperCase("pt-BR");
+export function createSong({ title, credit = "", tone = "", arranger = "", notes = "", url = "" }) {
+  const normalizedTitle = normalizePastedText(title);
   const normalizedUrl = String(url ?? "").trim();
-  const normalizedComposer = String(composer || credit || "").trim();
-  const normalizedNotes = String(notes ?? "").trim().toLocaleUpperCase("pt-BR");
   if (!normalizedTitle) throw new Error("Informe o nome da música.");
 
   let safeUrl = "";
@@ -40,12 +44,10 @@ export function createSong({ title, credit = "", composer = "", version = "", ar
   return {
     id: createId(),
     title: normalizedTitle,
-    composer: normalizedComposer,
-    credit: normalizedComposer,
-    version: String(version ?? "").trim(),
-    arrangement: String(arrangement ?? "").trim(),
-    key: String(key ?? "").trim().toLocaleUpperCase("pt-BR"),
-    notes: normalizedNotes,
+    credit: normalizePastedText(credit),
+    tone: normalizePastedText(tone),
+    arranger: normalizePastedText(arranger),
+    notes: normalizePastedText(notes),
     url: safeUrl
   };
 }
@@ -55,7 +57,7 @@ export function isCompleteSong(song) {
 }
 
 export function createGroup(name, songs = []) {
-  const normalizedName = String(name ?? "").trim().toLocaleUpperCase("pt-BR");
+  const normalizedName = String(name ?? "").trim();
   if (!normalizedName) throw new Error("Informe o nome do momento, cena ou ato.");
   return { id: createId(), name: normalizedName, songs: songs.map((song) => ({ ...song })) };
 }
@@ -122,19 +124,6 @@ export function normalizeSongTitle(title) {
     .toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-function normalizeIdentityPart(value) {
-  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("pt-BR").trim().replace(/\s+/g, " ");
-}
-
-export function getSongIdentity(song) {
-  return [
-    normalizeIdentityPart(song.title),
-    normalizeIdentityPart(song.key),
-    normalizeIdentityPart(song.arrangement)
-  ].join("|");
-}
-
 function getSongs(repertoire) {
   if (Array.isArray(repertoire.groups)) return repertoire.groups.flatMap((group) => group.songs ?? []);
   return repertoire.songs ?? [];
@@ -177,13 +166,18 @@ export function findSimilarSongUsage(title, repertoires, threshold = 0.72) {
     .sort((first, second) => second.similarity - first.similarity);
 }
 
-export function formatWhatsAppMessage(title, groups) {
-  const lines = [`*${String(title).trim()}*`];
+export function formatWhatsAppMessage(title, groups, initialMessage = "") {
+  const opening = String(initialMessage ?? "").trim();
+  const lines = [];
+  let songSequence = 0;
+  if (opening) lines.push(opening, "");
+  lines.push(`*${String(title).trim()}*`);
   groups.forEach((group) => {
     lines.push("", "━━━━━━━━━━━━━━", `*${group.name.toUpperCase()}*`);
     group.songs.forEach((song) => {
-      const details = [song.composer || song.credit, song.version, song.arrangement, song.key, String(song.notes ?? "").toLocaleUpperCase("pt-BR")].filter(Boolean).join(" — ");
-      lines.push(`🎵 *${String(song.title ?? "").toLocaleUpperCase("pt-BR")}*`);
+      const details = [song.credit, song.tone ? "Tom: " + song.tone : "", song.arranger ? "Arranjador: " + song.arranger : "", song.notes].filter(Boolean).join(" — ");
+      const numberPrefix = song.excludeFromNumbering === true ? "" : `${++songSequence}. `;
+      lines.push(`🎵 ${numberPrefix}*${song.title}*`);
       if (details) lines.push(`_${details}_`);
       lines.push(song.url || "Material não disponível");
     });
