@@ -1,0 +1,37 @@
+<section class="space-y-4">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-ahava-gold">Eventos</p>
+      <h2 class="mt-1 text-xl font-semibold">Histórico de repertórios</h2>
+      <p class="mt-1 text-sm text-ahava-muted">Repertórios salvos e status de publicação.</p>
+    </div>
+    <button type="button" (click)="load()" [disabled]="loading()" class="rounded-lg border border-ahava-line px-3 py-2 text-sm hover:bg-white disabled:opacity-50">{{ loading() ? 'Atualizando...' : 'Atualizar' }}</button>
+  </div>
+
+  <div *ngIf="error()" role="alert" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ error() }}</div>
+  <p *ngIf="feedback()" role="status" class="text-sm text-ahava-muted">{{ feedback() }}</p>
+  <p *ngIf="loading()" class="rounded-xl border border-ahava-line bg-white p-5 text-sm text-ahava-muted">Carregando histórico...</p>
+  <p *ngIf="!loading() && !events().length" class="rounded-xl border border-dashed border-ahava-line p-6 text-center text-sm text-ahava-muted">Nenhum evento salvo.</p>
+
+  <div *ngIf="!loading() && events().length" class="space-y-2">
+    <article *ngFor="let event of events()" class="rounded-xl border border-ahava-line bg-white p-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <h3 class="font-semibold">{{ event.title }}</h3>
+          <p class="mt-1 text-sm text-ahava-muted">{{ eventDate(event) }} · {{ songCount(event) }} músicas · {{ event.groups.length }} agrupamentos</p>
+          <p class="mt-1 text-xs" [class.text-emerald-700]="event.isPublished" [class.text-ahava-muted]="!event.isPublished">
+            {{ event.isPublished ? 'Publicado' : 'Não publicado' }}
+            <span *ngIf="event.publishedAt"> · {{ event.publishedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a *ngIf="event.isPublished" [routerLink]="['/evento', event.id]" target="_blank" class="rounded-lg border border-ahava-line px-3 py-1.5 text-sm">Abrir página pública</a>
+          <button type="button" (click)="togglePublication(event)" [disabled]="busyId() === event.id" class="rounded-lg border border-ahava-line px-3 py-1.5 text-sm disabled:opacity-50">
+            {{ busyId() === event.id ? 'Aguarde...' : event.isPublished ? 'Despublicar' : 'Publicar' }}
+          </button>
+          <button *ngIf="!compact" type="button" (click)="deleteEvent(event)" [disabled]="busyId() === event.id" class="rounded-lg border border-red-200 px-3 py-1.5 text-sm text-red-700 disabled:opacity-50">Excluir</button>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
