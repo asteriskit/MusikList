@@ -22,7 +22,10 @@ export async function getHomeHero(pool) {
 
 export async function getPublishedEvent(pool, eventId) {
   const result = await pool.query(
-    `SELECT e.id, e.title, e.event_start_date, e.event_end_date, e.published_at,
+    `SELECT e.id, e.title,
+            to_char(e.event_start_date, 'YYYY-MM-DD') AS event_start_date,
+            to_char(e.event_end_date, 'YYYY-MM-DD') AS event_end_date,
+            e.published_at,
             g.id AS group_id, g.name AS group_name, g.position AS group_position,
             es.position AS song_position, es.snapshot
        FROM public.events e
