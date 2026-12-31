@@ -6,6 +6,8 @@ import { EventDetailComponent } from './features/events/event-detail.component';
 import { adminAccessGuard } from './core/auth/admin-access.guard';
 import { AdminShellComponent } from './features/admin/admin-shell.component';
 import { RepertoireListComponent } from './features/admin/repertoire/repertoire-list.component';
+import { AcervoComponent } from './features/admin/library/acervo.component';
+import { EventHistoryComponent } from './features/admin/history/event-history.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -22,7 +24,9 @@ export const routes: Routes = [
     canActivate: [adminAccessGuard],
     children: [
       { path: '', redirectTo: 'repertorios', pathMatch: 'full' },
-      { path: 'repertorios', component: RepertoireListComponent }
+      { path: 'repertorios', component: RepertoireListComponent },
+      { path: 'acervo', component: AcervoComponent },
+      { path: 'eventos/historico', component: EventHistoryComponent }
     ]
   },
   { path: '**', redirectTo: '' }
