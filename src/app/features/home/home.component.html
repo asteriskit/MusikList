@@ -1,4 +1,5 @@
 <div class="min-h-screen">
+  @if (!previewMode()) {
   <header class="flex h-16 items-center justify-between border-b border-white/10 bg-ahava-950 px-5 text-white sm:h-[76px] sm:px-8 lg:px-[max(2rem,calc((100vw-1160px)/2))]">
     <a routerLink="/" aria-label="Orquestra Ahava início" class="flex items-center gap-3 text-lg font-extrabold tracking-tight no-underline">
       <span class="grid size-9 place-items-center rounded-xl border border-ahava-gold font-display text-[22px] text-ahava-gold">A</span>
@@ -6,9 +7,10 @@
     </a>
     <a routerLink="/login" class="text-xs font-semibold text-white/85 no-underline hover:text-ahava-gold">Área administrativa ↗</a>
   </header>
+  }
 
   <section class="relative overflow-hidden bg-gradient-to-br from-ahava-950 via-ahava-900 to-ahava-700 text-white" [ngStyle]="heroStyle()">
-    <div class="mx-auto max-w-[1160px] px-6 py-14 sm:py-20 lg:px-8">
+    <div class="mx-auto max-w-[1160px] px-6 py-14 sm:py-20 lg:px-8" [class.min-h-screen]="previewMode()" [class.flex]="previewMode()" [class.flex-col]="previewMode()" [class.justify-center]="previewMode()">
       <p class="mb-4 text-[10px] font-extrabold uppercase tracking-[2.1px] text-[#d7bd83]" [ngStyle]="heroEyebrowStyle()">
         {{ config().cabecalho || 'Música • Encontros • Comunidade' }}
       </p>
@@ -22,6 +24,7 @@
     </div>
   </section>
 
+  @if (!previewMode()) {
   <main class="mx-auto max-w-[1160px] px-4 py-9 sm:px-6 sm:py-12">
     <div class="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
       <div>
@@ -72,4 +75,5 @@
       <span>Repertórios da Orquestra Ahava.</span>
     </footer>
   </main>
+  }
 </div>
