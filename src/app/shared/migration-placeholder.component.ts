@@ -4,8 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'ah-migration-placeholder',
   standalone: true,
-  templateUrl: './migration-placeholder.component.html',
-  styleUrl: './migration-placeholder.component.css'
+  templateUrl: './migration-placeholder.component.html'
 })
 export class MigrationPlaceholderComponent {
   private readonly route = inject(ActivatedRoute);
