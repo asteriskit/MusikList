@@ -45,7 +45,7 @@ fetch("/api/events?id="+encodeURIComponent(id),{cache:"no-store"}).then(r=>{if(!
    if(!song.url)return;
    const row=document.createElement("article");row.className="song";
    const details=document.createElement("div");
-   const name=document.createElement("p");name.className="song-title";const numberPrefix=song.excludeFromNumbering===true?"":(++songSequence)+". ";name.textContent=numberPrefix+song.title;
+   const name=document.createElement("p");name.className="song-title";const numberPrefix=song.displayNumber ? song.displayNumber+". " : "";name.textContent=numberPrefix+song.title;
    const meta=document.createElement("p");meta.className="song-meta";meta.textContent=[song.credit,song.tone?"Tom: "+song.tone:"",song.arranger?"Arranjador: "+song.arranger:"",song.notes].filter(Boolean).join(" · ");
    details.append(name);if(meta.textContent)details.append(meta);
    if(song.url){
