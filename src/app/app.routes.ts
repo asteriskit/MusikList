@@ -4,7 +4,8 @@ import { ResetPasswordComponent } from './features/authentication/reset-password
 import { HomeComponent } from './features/home/home.component';
 import { EventDetailComponent } from './features/events/event-detail.component';
 import { adminAccessGuard } from './core/auth/admin-access.guard';
-import { MigrationPlaceholderComponent } from './shared/migration-placeholder.component';
+import { AdminShellComponent } from './features/admin/admin-shell.component';
+import { RepertoireListComponent } from './features/admin/repertoire/repertoire-list.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -15,6 +16,14 @@ export const routes: Routes = [
   { path: 'login.html', component: LoginComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'reset-password.html', component: ResetPasswordComponent },
-  { path: 'admin', component: MigrationPlaceholderComponent, canActivate: [adminAccessGuard], data: { title: 'Administração' } },
+  {
+    path: 'admin',
+    component: AdminShellComponent,
+    canActivate: [adminAccessGuard],
+    children: [
+      { path: '', redirectTo: 'repertorios', pathMatch: 'full' },
+      { path: 'repertorios', component: RepertoireListComponent }
+    ]
+  },
   { path: '**', redirectTo: '' }
 ];

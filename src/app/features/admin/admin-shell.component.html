@@ -1,0 +1,29 @@
+<div class="min-h-screen bg-ahava-paper text-ahava-ink">
+  <header class="sticky top-0 z-20 flex min-h-16 items-center justify-between border-b border-ahava-line bg-white px-4 md:px-8">
+    <a routerLink="/" class="flex items-center gap-3 font-semibold tracking-wide">
+      <span class="flex size-9 items-center justify-center rounded-full bg-ahava-green text-white">A</span>
+      <span>Orquestra Ahava</span>
+    </a>
+    <div class="flex items-center gap-3 text-sm">
+      <span class="hidden text-ahava-muted sm:inline">{{ email() }}</span>
+      <button type="button" (click)="signOut()" class="rounded-lg border border-ahava-line px-3 py-2 hover:bg-ahava-paper">Sair</button>
+    </div>
+  </header>
+
+  <div class="mx-auto grid max-w-[1600px] gap-6 p-4 md:grid-cols-[220px_minmax(0,1fr)] md:p-8">
+    <aside class="self-start md:sticky md:top-24">
+      <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-ahava-muted">Administração</p>
+      <nav class="flex gap-2 overflow-x-auto md:flex-col" aria-label="Menu administrativo">
+        <a routerLink="repertorios" routerLinkActive="bg-ahava-green text-white" class="shrink-0 rounded-lg px-3 py-2 text-sm hover:bg-ahava-paper">Repertórios</a>
+        <span class="rounded-lg px-3 py-2 text-sm text-ahava-muted">Biblioteca <small>(em migração)</small></span>
+        <span class="rounded-lg px-3 py-2 text-sm text-ahava-muted">Histórico <small>(em migração)</small></span>
+        <span class="rounded-lg px-3 py-2 text-sm text-ahava-muted">Mensagem inicial <small>(em migração)</small></span>
+        <span class="rounded-lg px-3 py-2 text-sm text-ahava-muted">Backup <small>(em migração)</small></span>
+      </nav>
+    </aside>
+
+    <main class="min-w-0">
+      <router-outlet />
+    </main>
+  </div>
+</div>
