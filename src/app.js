@@ -277,7 +277,17 @@ function renderGroups() {
       title.textContent = numberPrefix + song.title;
       const meta = document.createElement("p"); meta.className = "song-meta"; meta.textContent = [song.credit, song.tone ? "Tom: " + song.tone : "", song.arranger ? "Arranjador: " + song.arranger : "", song.notes].filter(Boolean).join(" · ") || "Sem observações";
       details.append(title, meta);
-      if (song.url) { const link = document.createElement("a"); link.className = "song-link"; link.href = song.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir material"; details.append(link); }
+      if (song.url) {
+         const link = document.createElement("a");
+         link.className = "song-link song-material-link";
+         link.href = song.url;
+         link.target = "_blank";
+         link.rel = "noopener noreferrer";
+         link.setAttribute("aria-label", "Abrir material da música " + song.title);
+         link.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:76px;min-height:82px;padding:5px 8px;border-radius:10px;text-align:center;text-decoration:none;touch-action:manipulation";
+         link.innerHTML = '<svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h27l12 12v39a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z"/><path d="M40 5v11a3 3 0 0 0 3 3h9"/><path d="M22 40c-7-2-7-13-1-18 4-3 8 1 6 6-2 5-9 8-8 15 1 5 8 6 11 1 2-4 1-10 1-15"/><path d="M39 28v17a5 5 0 1 1-3-5V20l12 5v5"/></svg><span style="font-size:12px;font-weight:700;line-height:1.1">Material</span>';
+         details.append(link);
+       }
       else { const missing = document.createElement("p"); missing.className = "song-meta"; missing.textContent = "Material não disponível"; details.append(missing); }
       const controls = document.createElement("div"); controls.className = "song-controls";
       controls.append(iconButton(song.excludeFromNumbering === true ? "↺" : "№", song.excludeFromNumbering === true ? "Ativar numeração da música" : "Desativar numeração da música", () => toggleSongNumbering(group.id, song.id)),
