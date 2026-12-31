@@ -8,9 +8,13 @@ import { MigrationPlaceholderComponent } from './shared/migration-placeholder.co
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
+  { path: 'index.html', redirectTo: '' },
   { path: 'evento/:id', component: EventDetailComponent },
+  { path: 'evento.html', component: EventDetailComponent },
   { path: 'login', component: LoginComponent },
+  { path: 'login.html', component: LoginComponent },
   { path: 'reset-password', component: ResetPasswordComponent },
+  { path: 'reset-password.html', component: ResetPasswordComponent },
   { path: 'admin', component: MigrationPlaceholderComponent, canActivate: [adminAccessGuard], data: { title: 'Administração' } },
   { path: '**', redirectTo: '' }
 ];
