@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 
 type LoginMode = 'login' | 'signup' | 'otp' | 'forgot';
@@ -75,12 +75,20 @@ export class LoginComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   mode: LoginMode = 'login';
   busy = false;
   feedback = '';
   feedbackKind: 'info' | 'error' = 'info';
   private pendingEmail = '';
+
+  constructor() {
+    if (this.route.snapshot.queryParamMap.get('error') === 'not-admin') {
+      this.feedback = 'Sua conta não está autorizada para acessar a administração.';
+      this.feedbackKind = 'error';
+    }
+  }
 
   readonly loginForm = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
