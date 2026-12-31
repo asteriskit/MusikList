@@ -106,6 +106,14 @@
     </div>
   </section>
 
+  <section class="rounded-xl border border-ahava-line bg-white p-4 md:p-6">
+    <ah-acervo [groups]="groups" [embedded]="true" (insert)="insertLibrarySong($event)"></ah-acervo>
+  </section>
+
+  <section class="rounded-xl border border-ahava-line bg-white p-4 md:p-6">
+    <ah-event-history [compact]="true"></ah-event-history>
+  </section>
+
   <div class="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-ahava-line bg-ahava-paper/95 py-3 backdrop-blur">
     <button type="button" (click)="saveRepertoire()" [disabled]="saving()" class="rounded-lg bg-ahava-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{{ saving() ? 'Salvando...' : repertoire?.id ? 'Atualizar repertório' : 'Salvar repertório no histórico' }}</button>
     <button *ngIf="repertoire?.id" type="button" (click)="publishRepertoire()" [disabled]="publishing() || isDirty || (isPublished && !publicationOutdated)" class="rounded-lg border border-ahava-line px-4 py-2 text-sm font-semibold disabled:opacity-40">{{ publishing() ? 'Publicando...' : isPublished ? (publicationOutdated ? 'Atualizar publicação' : 'Publicado') : 'Publicar repertório' }}</button>
