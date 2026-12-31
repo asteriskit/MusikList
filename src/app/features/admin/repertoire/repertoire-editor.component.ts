@@ -35,6 +35,7 @@ export class RepertoireEditorComponent implements OnInit {
   editingSongId: string | null = null;
   editingSongGroupId: string | null = null;
   private savedSignature = '';
+  private publishedSignature = '';
 
   constructor(private readonly service: RepertoireAdminService) {}
 
@@ -45,8 +46,9 @@ export class RepertoireEditorComponent implements OnInit {
       this.eventEndDate = this.repertoire.eventEndDate || '';
       this.groups = this.cloneGroups(this.repertoire.groups);
       this.savedSignature = this.signature();
+      this.publishedSignature = this.repertoire.isPublished ? this.savedSignature : '';
     }
-    this.songGroupId = this.groups[0]?.id || '';
+    this.songGroupId = this.groups[this.groups.length - 1]?.id || '';
   }
 
   get songCount(): number {
@@ -59,6 +61,10 @@ export class RepertoireEditorComponent implements OnInit {
 
   get isDirty(): boolean {
     return Boolean(this.repertoire?.id) && this.signature() !== this.savedSignature;
+  }
+
+  get publicationOutdated(): boolean {
+    return this.isPublished && this.savedSignature !== this.publishedSignature;
   }
 
   private createId(): string {
@@ -242,15 +248,17 @@ export class RepertoireEditorComponent implements OnInit {
       excludeFromNumbering: false
     };
 
+    let insertAt = group.songs.length;
     if (this.editingSongId && this.editingSongGroupId) {
       const source = this.groups.find(item => item.id === this.editingSongGroupId);
       const index = source?.songs.findIndex(item => item.id === this.editingSongId) ?? -1;
       if (source && index >= 0) {
         song.excludeFromNumbering = source.songs[index].excludeFromNumbering === true;
+        if (source.id === group.id) insertAt = index;
         source.songs.splice(index, 1);
       }
     }
-    group.songs.push(song);
+    group.songs.splice(insertAt, 0, song);
     this.resetSongForm();
     this.error.set('');
   }
@@ -279,6 +287,10 @@ export class RepertoireEditorComponent implements OnInit {
     }
     if (this.eventStartDate && this.eventEndDate && this.eventEndDate < this.eventStartDate) {
       this.error.set('A data final não pode ser anterior à inicial.');
+      return;
+    }
+    if (this.groups.some(group => !this.normalize(group.name))) {
+      this.error.set('Todos os agrupamentos precisam ter um nome.');
       return;
     }
     if (!this.groups.length || !this.groups.some(group => group.songs.length)) {
@@ -326,10 +338,29 @@ export class RepertoireEditorComponent implements OnInit {
     try {
       const result = await firstValueFrom(this.service.publish(this.repertoire.id));
       this.repertoire = { ...this.repertoire, isPublished: true, publishedAt: result.publishedAt };
+      this.publishedSignature = this.savedSignature;
       this.saved.emit(this.repertoire);
       this.feedback.set('Repertório publicado/atualizado.');
     } catch (error) {
       this.error.set((error as { error?: { error?: string } })?.error?.error || 'Não foi possível publicar o repertório.');
+    } finally {
+      this.publishing.set(false);
+    }
+  }
+
+  async unpublishRepertoire(): Promise<void> {
+    if (!this.repertoire?.id || !this.isPublished) return;
+    if (!window.confirm('Despublicar "' + this.repertoire.title + '"?')) return;
+    this.publishing.set(true);
+    this.error.set('');
+    try {
+      await firstValueFrom(this.service.unpublish(this.repertoire.id));
+      this.repertoire = { ...this.repertoire, isPublished: false, publishedAt: null };
+      this.publishedSignature = '';
+      this.saved.emit(this.repertoire);
+      this.feedback.set('Evento despublicado. O repertório continua salvo no histórico.');
+    } catch (error) {
+      this.error.set((error as { error?: { error?: string } })?.error?.error || 'Não foi possível despublicar o repertório.');
     } finally {
       this.publishing.set(false);
     }
