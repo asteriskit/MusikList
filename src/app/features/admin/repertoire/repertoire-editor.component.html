@@ -55,7 +55,7 @@
           <div *ngFor="let song of group.songs; let songIndex = index" class="flex flex-wrap items-start justify-between gap-3 py-3">
             <div class="min-w-0 flex-1">
               <p class="font-medium">{{ songNumber(groupIndex, songIndex) }}{{ song.title }}</p>
-              <p class="mt-1 text-xs text-ahava-muted">{{ [song.credit, song.tone ? 'Tom: ' + song.tone : '', song.arranger ? 'Arranjador: ' + song.arranger : '', song.notes].filter(Boolean).join(' · ') || 'Sem observações' }}</p>
+              <p class="mt-1 text-xs text-ahava-muted">{{ [song.credit, song.tone ? 'Tom: ' + song.tone : '', song.arranger ? 'Arranjador: ' + song.arranger : '', song.notes].filter(value => !!value).join(' · ') || 'Sem observações' }}</p>
               <a *ngIf="song.url" [href]="song.url" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-xs text-ahava-700 underline">Abrir material</a>
             </div>
             <div class="flex items-center gap-1">
