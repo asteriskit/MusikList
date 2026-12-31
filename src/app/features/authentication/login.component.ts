@@ -72,7 +72,8 @@ export class LoginComponent {
       const { email, password } = this.loginForm.getRawValue();
       const result = await this.auth.signIn(email.trim(), password);
       if (result.error) throw new Error(result.error.message || 'E-mail ou senha inválidos.');
-      if (result.data?.twoFactorRedirect !== true) {
+      const signInData = result.data as typeof result.data & { twoFactorRedirect?: boolean };
+      if (signInData?.twoFactorRedirect !== true) {
         await this.auth.signOut();
         throw new Error('A conta não está configurada para autenticação em dois fatores. Solicite suporte.');
       }
