@@ -18,7 +18,7 @@ export class EventDetailComponent {
   readonly error = signal('');
 
   constructor() {
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.route.snapshot.paramMap.get('id') || this.route.snapshot.queryParamMap.get('id');
     if (!id) {
       this.error.set('Evento não encontrado ou não publicado.');
       this.loading.set(false);
