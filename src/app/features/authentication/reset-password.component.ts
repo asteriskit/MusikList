@@ -8,7 +8,6 @@ import { AuthService } from '../../core/auth/auth.service';
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './reset-password.component.html',
-  styleUrl: './reset-password.component.css'
 })
 export class ResetPasswordComponent {
   private readonly formBuilder = inject(FormBuilder);
