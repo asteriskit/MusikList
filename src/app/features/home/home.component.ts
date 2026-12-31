@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PublicDataService, PublicEventSummary, HomeConfig } from '../../core/data/public-data.service';
 
 @Component({
@@ -11,6 +11,8 @@ import { PublicDataService, PublicEventSummary, HomeConfig } from '../../core/da
 })
 export class HomeComponent {
   private readonly publicData = inject(PublicDataService);
+  private readonly route = inject(ActivatedRoute);
+  readonly previewMode = signal(false);
 
   readonly config = signal<HomeConfig>({});
   readonly events = signal<PublicEventSummary[]>([]);
@@ -26,6 +28,12 @@ export class HomeComponent {
   });
 
   constructor() {
+    this.previewMode.set(this.route.snapshot.queryParamMap.get('heroPreview') === '1');
+    window.addEventListener('message', event => {
+      if (event.origin !== window.location.origin || event.data?.type !== 'orquestraahava:hero-preview') return;
+      this.config.set(event.data.payload as HomeConfig);
+    });
+    if (this.previewMode()) return;
     this.publicData.getHome().subscribe({
       next: response => {
         this.config.set(response.config?.ativo ? response.config : {});
