@@ -43,7 +43,7 @@
     <div class="mt-5 space-y-3">
       <article *ngFor="let group of groups; let groupIndex = index" class="rounded-lg border border-ahava-line p-3">
         <div class="flex flex-wrap items-center gap-2">
-          <input [name]="'group-' + group.id" [(ngModel)]="group.name" class="min-w-0 flex-1 rounded-md border border-ahava-line px-2 py-1.5 font-semibold uppercase">
+          <input [name]="'group-' + group.id" [(ngModel)]="group.name" (ngModelChange)="group.name = $event.toUpperCase()" class="min-w-0 flex-1 rounded-md border border-ahava-line px-2 py-1.5 font-semibold uppercase">
           <span class="text-xs text-ahava-muted">{{ group.songs.length }} músicas</span>
           <button type="button" (click)="moveGroup(groupIndex, -1)" [disabled]="groupIndex === 0" aria-label="Mover agrupamento para cima" class="rounded px-2 py-1 hover:bg-ahava-paper disabled:opacity-30">↑</button>
           <button type="button" (click)="moveGroup(groupIndex, 1)" [disabled]="groupIndex === groups.length - 1" aria-label="Mover agrupamento para baixo" class="rounded px-2 py-1 hover:bg-ahava-paper disabled:opacity-30">↓</button>
@@ -97,7 +97,7 @@
       <label class="block"><span class="mb-1 block text-sm font-medium">Compositor / intérprete</span><input name="songCredit" [(ngModel)]="songCredit" class="w-full rounded-lg border border-ahava-line px-3 py-2"></label>
       <label class="block"><span class="mb-1 block text-sm font-medium">Tom</span><input name="songTone" [(ngModel)]="songTone" class="w-full rounded-lg border border-ahava-line px-3 py-2" placeholder="G, Dm, F#"></label>
       <label class="block"><span class="mb-1 block text-sm font-medium">Arranjador</span><input name="songArranger" [(ngModel)]="songArranger" class="w-full rounded-lg border border-ahava-line px-3 py-2"></label>
-      <label class="block"><span class="mb-1 block text-sm font-medium">Observação</span><input name="songNotes" [(ngModel)]="songNotes" class="w-full rounded-lg border border-ahava-line px-3 py-2"></label>
+      <label class="block"><span class="mb-1 block text-sm font-medium">Observação</span><input name="songNotes" [(ngModel)]="songNotes" (ngModelChange)="songNotes = $event.toUpperCase()" class="w-full rounded-lg border border-ahava-line px-3 py-2"></label>
       <label class="block md:col-span-2"><span class="mb-1 block text-sm font-medium">Link do material</span><input name="songUrl" type="url" [(ngModel)]="songUrl" class="w-full rounded-lg border border-ahava-line px-3 py-2" placeholder="https://..."></label>
     </div>
     <div class="mt-4 flex flex-wrap gap-2">
@@ -108,7 +108,8 @@
 
   <div class="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t border-ahava-line bg-ahava-paper/95 py-3 backdrop-blur">
     <button type="button" (click)="saveRepertoire()" [disabled]="saving()" class="rounded-lg bg-ahava-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{{ saving() ? 'Salvando...' : repertoire?.id ? 'Atualizar repertório' : 'Salvar repertório no histórico' }}</button>
-    <button *ngIf="repertoire?.id" type="button" (click)="publishRepertoire()" [disabled]="publishing() || isDirty" class="rounded-lg border border-ahava-line px-4 py-2 text-sm font-semibold disabled:opacity-40">{{ publishing() ? 'Publicando...' : isPublished ? (isDirty ? 'Salve para atualizar publicação' : 'Atualizar publicação') : 'Publicar repertório' }}</button>
+    <button *ngIf="repertoire?.id" type="button" (click)="publishRepertoire()" [disabled]="publishing() || isDirty || (isPublished && !publicationOutdated)" class="rounded-lg border border-ahava-line px-4 py-2 text-sm font-semibold disabled:opacity-40">{{ publishing() ? 'Publicando...' : isPublished ? (publicationOutdated ? 'Atualizar publicação' : 'Publicado') : 'Publicar repertório' }}</button>
+    <button *ngIf="repertoire?.id && isPublished" type="button" (click)="unpublishRepertoire()" [disabled]="publishing()" class="rounded-lg border border-ahava-line px-4 py-2 text-sm disabled:opacity-40">Despublicar</button>
     <span *ngIf="isDirty && isPublished" class="text-xs text-ahava-muted">Salve as alterações antes de atualizar a publicação.</span>
   </div>
 </section>
