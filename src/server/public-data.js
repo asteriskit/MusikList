@@ -26,27 +26,15 @@ export async function getPublishedEvent(pool, eventId) {
             to_char(e.event_start_date, 'YYYY-MM-DD') AS event_start_date,
             to_char(e.event_end_date, 'YYYY-MM-DD') AS event_end_date,
             e.published_at,
-            g.id AS group_id, g.name AS group_name, g.position AS group_position,
+            g.id AS group_id, g.name AS group_name, g.position AS group_position, g.is_published AS group_is_published,
             es.position AS song_position, es.snapshot
        FROM public.events e
        LEFT JOIN public.event_groups g ON g.event_id = e.id
         AND (
-          EXISTS (
-            SELECT 1 FROM public.event_songs complete_song
-             WHERE complete_song.group_id = g.id
-               AND NULLIF(BTRIM(complete_song.snapshot->>'title'), '') IS NOT NULL
-               AND NULLIF(BTRIM(complete_song.snapshot->>'credit'), '') IS NOT NULL
-               AND NULLIF(BTRIM(complete_song.snapshot->>'url'), '') IS NOT NULL
-          )
-          OR (
-            g.is_published = TRUE
-            AND NOT EXISTS (SELECT 1 FROM public.event_songs any_song WHERE any_song.group_id = g.id)
-          )
+          EXISTS (SELECT 1 FROM public.event_songs any_song WHERE any_song.group_id = g.id)
+          OR g.is_published = TRUE
         )
        LEFT JOIN public.event_songs es ON es.group_id = g.id
-        AND NULLIF(BTRIM(es.snapshot->>'title'), '') IS NOT NULL
-        AND NULLIF(BTRIM(es.snapshot->>'credit'), '') IS NOT NULL
-        AND NULLIF(BTRIM(es.snapshot->>'url'), '') IS NOT NULL
       WHERE e.id = $1 AND e.is_published = TRUE
       ORDER BY g.position, es.position`,
     [eventId]
@@ -66,11 +54,19 @@ export async function getPublishedEvent(pool, eventId) {
     if (!row.group_id) continue;
     let group = event.groups.at(-1);
     if (!group || group.id !== String(row.group_id)) {
-      group = { id: String(row.group_id), name: row.group_name, songs: [] };
+      group = { id: String(row.group_id), name: row.group_name, isPublished: row.group_is_published === true, songs: [] };
       event.groups.push(group);
     }
-    if (row.snapshot) group.songs.push(typeof row.snapshot === "string" ? JSON.parse(row.snapshot) : row.snapshot);
+    if (row.snapshot) {
+      const snapshot = typeof row.snapshot === "string" ? JSON.parse(row.snapshot) : row.snapshot;
+      if (snapshot.excludeFromNumbering !== true) event.songSequence = (event.songSequence || 0) + 1;
+      if (snapshot.excludeFromNumbering === true) snapshot.displayNumber = null;
+      else snapshot.displayNumber = event.songSequence;
+      if (snapshot.title?.trim() && snapshot.credit?.trim() && snapshot.url?.trim()) group.songs.push(snapshot);
+    }
   }
+  event.groups = event.groups.filter(group => group.songs.length > 0 || group.isPublished);
+  delete event.songSequence;
   return event;
 }
 
