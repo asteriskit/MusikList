@@ -89,9 +89,9 @@ export class RepertoireEditorComponent implements OnInit {
 
   private normalize(value: string): string {
     return String(value || '').normalize('NFC')
-      .replace(/[\\u200B-\\u200D\\uFEFF]/g, '')
-      .replace(/\\u00A0/g, ' ')
-      .replace(/[ \\t]+/g, ' ')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/\u00A0/g, ' ')
+      .replace(/[ \t]+/g, ' ')
       .trim();
   }
 
@@ -133,19 +133,19 @@ export class RepertoireEditorComponent implements OnInit {
 
   importRepertoire(): void {
     try {
-      const lines = this.importText.split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+      const lines = this.importText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
       const imported: AdminGroup[] = [];
       const clean = (line: string) => line
-        .replace(/^\\s*(?:[-•*]\\s+|🎵\\s*)/, '')
-        .replace(/^\\*+|\\*+$/g, '')
-        .replace(/^#{1,6}\\s*/, '').trim();
-      const isBullet = (line: string) => /^(?:[-•*]\\s+|🎵\\s*)/.test(line);
-      const isDocumentTitle = (line: string) => /^(?:#+\\s*)?(?:REPERT[ÓO]RIO|LISTA)\\b/i.test(clean(line));
+        .replace(/^\s*(?:[-•*]\s+|🎵\s*)/, '')
+        .replace(/^\*+|\*+$/g, '')
+        .replace(/^#{1,6}\s*/, '').trim();
+      const isBullet = (line: string) => /^(?:[-•*]\s+|🎵\s*)/.test(line);
+      const isDocumentTitle = (line: string) => /^(?:#+\s*)?(?:REPERT[ÓO]RIO|LISTA)\b/i.test(clean(line));
       const isHeading = (line: string) => {
         if (isBullet(line) || isDocumentTitle(line)) return false;
         const value = clean(line);
-        return /^\\d{1,3}\\s*[.)-]\\s+/.test(value)
-          || /^(?:CENA|ATO|MOMENTO)\\s+\\d+\\b/i.test(value)
+        return /^\d{1,3}\s*[.)-]\s+/.test(value)
+          || /^(?:CENA|ATO|MOMENTO)\s+\d+\b/i.test(value)
           || (/[A-ZÀ-Ú]/.test(value) && value === value.toLocaleUpperCase('pt-BR'));
       };
 
@@ -153,14 +153,14 @@ export class RepertoireEditorComponent implements OnInit {
         if (isDocumentTitle(line)) continue;
         const value = clean(line);
         if (isHeading(line)) {
-          const name = value.replace(/^\\d{1,3}\\s*[.)-]\\s+/, '').trim();
+          const name = value.replace(/^\d{1,3}\s*[.)-]\s+/, '').trim();
           if (name) imported.push({ id: this.createId(), name: name.toLocaleUpperCase('pt-BR'), songs: [] });
           continue;
         }
         if (!imported.length) {
           throw new Error('Não identifiquei o primeiro agrupamento. Use títulos em maiúsculas ou numere os agrupamentos.');
         }
-        const title = value.replace(/^\\d{1,3}\\s*[.)-]\\s+/, '').trim();
+        const title = value.replace(/^\d{1,3}\s*[.)-]\s+/, '').trim();
         if (title) imported[imported.length - 1].songs.push(this.emptySong(title));
       }
 
@@ -309,7 +309,15 @@ export class RepertoireEditorComponent implements OnInit {
         savedAt: this.repertoire?.savedAt || new Date().toISOString(),
         isPublished: this.repertoire?.isPublished || false,
         publishedAt: this.repertoire?.publishedAt || null,
-        groups: this.cloneGroups(this.groups)
+        groups: this.cloneGroups(this.groups).map(group => ({
+          ...group,
+          name: this.normalize(group.name).toLocaleUpperCase('pt-BR'),
+          songs: group.songs.map(song => ({
+            ...song,
+            title: this.normalize(song.title).toLocaleUpperCase('pt-BR'),
+            notes: this.normalize(song.notes || '').toLocaleUpperCase('pt-BR')
+          }))
+        }))
       };
       const response = await firstValueFrom(this.service.save(payload));
       this.repertoire = response.repertoire;
