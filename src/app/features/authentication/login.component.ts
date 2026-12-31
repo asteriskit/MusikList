@@ -11,7 +11,6 @@ type LoginMode = 'login' | 'signup' | 'otp' | 'forgot';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
 })
 export class LoginComponent {
   private readonly formBuilder = inject(FormBuilder);
