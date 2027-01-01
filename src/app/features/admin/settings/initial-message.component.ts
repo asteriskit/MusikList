@@ -9,11 +9,11 @@ const DEFAULT_CONFIG: HomeHeroConfig = {
   titulo: 'Cada encontro tem\numa trilha especial.',
   descricao: 'Acesse os repertórios dos próximos eventos, confira cada momento e encontre os materiais das músicas em um só lugar.',
   cores: {
-    fundo: '#102d25',
-    cabecalho: '#d7bd83',
-    titulo: '#ffffff',
-    descricao: '#d5dfd8',
-    detalhe: '#c7a96b'
+    primaria: '#102d25',
+    secundaria: '#315c49',
+    fundo: '#f5f4ef',
+    destaque: '#c7a96b',
+    texto: '#173b30'
   }
 };
 
@@ -25,7 +25,6 @@ const DEFAULT_CONFIG: HomeHeroConfig = {
 })
 export class InitialMessageComponent implements OnInit {
   private readonly service = inject(HomeSettingsService);
-
   @ViewChild('previewFrame') previewFrame?: ElementRef<HTMLIFrameElement>;
 
   readonly config = signal<HomeHeroConfig>(structuredClone(DEFAULT_CONFIG));
@@ -55,10 +54,7 @@ export class InitialMessageComponent implements OnInit {
   }
 
   updateColor(key: keyof HomeHeroConfig['cores'], value: string): void {
-    this.config.update(current => ({
-      ...current,
-      cores: { ...current.cores, [key]: value }
-    }));
+    this.config.update(current => ({ ...current, cores: { ...current.cores, [key]: value } }));
     this.feedback.set('Alterações ainda não publicadas.');
     this.sendPreview();
   }
@@ -66,10 +62,7 @@ export class InitialMessageComponent implements OnInit {
   sendPreview(): void {
     const frame = this.previewFrame?.nativeElement;
     if (!frame?.contentWindow) return;
-    frame.contentWindow.postMessage({
-      type: 'orquestraahava:hero-preview',
-      payload: this.config()
-    }, window.location.origin);
+    frame.contentWindow.postMessage({ type: 'orquestraahava:hero-preview', payload: this.config() }, window.location.origin);
   }
 
   save(): void {
@@ -79,7 +72,6 @@ export class InitialMessageComponent implements OnInit {
       this.error.set('Cada texto deve ter no máximo 1.000 caracteres.');
       return;
     }
-
     this.saving.set(true);
     this.error.set('');
     this.feedback.set('');
@@ -87,20 +79,28 @@ export class InitialMessageComponent implements OnInit {
       next: result => {
         this.config.set(this.normalize(result.config || config));
         this.saving.set(false);
-        this.feedback.set(result.message || 'Mensagem inicial publicada.');
+        this.feedback.set(result.message || 'Configuração publicada.');
       },
       error: error => {
         this.saving.set(false);
-        this.error.set(error?.error?.error || 'Não foi possível publicar a mensagem inicial.');
+        this.error.set(error?.error?.error || 'Não foi possível publicar as alterações.');
       }
     });
   }
 
   private normalize(config: Partial<HomeHeroConfig> | null | undefined): HomeHeroConfig {
+    const legacy = config?.cores as Record<string, string> | undefined;
+    const palette = config?.cores || {} as HomeHeroConfig['cores'];
     return {
       ...DEFAULT_CONFIG,
       ...config,
-      cores: { ...DEFAULT_CONFIG.cores, ...(config?.cores || {}) }
+      cores: {
+        primaria: palette.primaria || legacy?.fundo || DEFAULT_CONFIG.cores.primaria,
+        secundaria: palette.secundaria || DEFAULT_CONFIG.cores.secundaria,
+        fundo: palette.fundo && palette.primaria ? palette.fundo : DEFAULT_CONFIG.cores.fundo,
+        destaque: palette.destaque || legacy?.detalhe || DEFAULT_CONFIG.cores.destaque,
+        texto: palette.texto || DEFAULT_CONFIG.cores.texto
+      }
     };
   }
 }
