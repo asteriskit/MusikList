@@ -2,18 +2,20 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+export interface SitePalette {
+  primaria?: string;
+  secundaria?: string;
+  fundo?: string;
+  destaque?: string;
+  texto?: string;
+}
+
 export interface HomeConfig {
   ativo?: boolean;
   cabecalho?: string;
   titulo?: string;
   descricao?: string;
-  cores?: {
-    fundo?: string;
-    cabecalho?: string;
-    titulo?: string;
-    descricao?: string;
-    detalhe?: string;
-  };
+  cores?: SitePalette;
 }
 
 export interface PublicEventSummary {
