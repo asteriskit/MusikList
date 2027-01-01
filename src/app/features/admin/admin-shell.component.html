@@ -6,24 +6,44 @@
     </a>
     <div class="flex items-center gap-3 text-sm">
       <span class="hidden text-ahava-500 sm:inline">Administração</span>
-      <button type="button" (click)="signOut()" class="rounded-lg border border-ahava-500/20 px-3 py-2 hover:bg-ahava-paper">Sair</button>
+      <button type="button" (click)="signOut()" class="rounded-lg border border-ahava-500/20 px-3 py-2 transition hover:bg-ahava-paper">Sair</button>
     </div>
   </header>
 
-  <div class="mx-auto grid max-w-[1600px] gap-6 p-4 md:grid-cols-[220px_minmax(0,1fr)] md:p-8">
+  <div class="mx-auto grid max-w-[1600px] gap-6 p-4 md:grid-cols-[240px_minmax(0,1fr)] md:gap-8 md:p-8">
     <aside class="self-start md:sticky md:top-24">
-      <p class="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-ahava-500">Administração</p>
-      <nav class="flex gap-2 overflow-x-auto md:flex-col" aria-label="Menu administrativo">
-        <div class="min-w-max rounded-lg px-3 py-2">
-          <a routerLink="eventos" routerLinkActive="bg-ahava-900 text-white" [routerLinkActiveOptions]="{ exact: true }" class="block rounded-lg px-3 py-2 text-sm hover:bg-ahava-paper">Eventos</a>
-          <a routerLink="eventos/historico" routerLinkActive="font-semibold text-ahava-900" class="mt-1 block pl-6 text-sm text-ahava-500 hover:text-ahava-900">Histórico</a>
-        </div>
-        <a routerLink="acervo" routerLinkActive="bg-ahava-900 text-white" class="shrink-0 rounded-lg px-3 py-2 text-sm hover:bg-ahava-paper">Acervo</a>
-        <div class="min-w-max rounded-lg px-3 py-2">
-          <a routerLink="configuracoes/mensagem-inicial" routerLinkActive="bg-ahava-900 text-white" class="block rounded-lg px-3 py-2 text-sm hover:bg-ahava-paper">Configurações</a>
-          <a routerLink="configuracoes/mensagem-inicial" routerLinkActive="font-semibold text-ahava-900" class="mt-1 block pl-6 text-sm text-ahava-500 hover:text-ahava-900">Mensagem inicial</a>
-        </div>
-        <span class="rounded-lg px-3 py-2 text-sm text-ahava-500">Backup <small>(em migração)</small></span>
+      <div class="mb-3 px-3">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-ahava-500">Administração</p>
+      </div>
+
+      <nav class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:flex md:flex-col md:gap-1" aria-label="Menu administrativo">
+        <section class="min-w-0 rounded-xl p-1">
+          <a routerLink="eventos" routerLinkActive="bg-ahava-900 text-white shadow-sm" [routerLinkActiveOptions]="{ exact: true }" class="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-ahava-800 transition-colors hover:bg-white">
+            Eventos
+          </a>
+          <div class="ml-3 mt-1 border-l border-ahava-500/25 pl-3">
+            <a routerLink="eventos/historico" routerLinkActive="font-semibold text-ahava-900" class="flex min-h-9 items-center rounded-md px-2 text-[13px] text-ahava-500 transition-colors hover:bg-white hover:text-ahava-900">
+              Histórico
+            </a>
+          </div>
+        </section>
+
+        <a routerLink="acervo" routerLinkActive="bg-ahava-900 text-white shadow-sm" class="flex min-h-10 items-center rounded-lg px-4 text-sm font-medium text-ahava-800 transition-colors hover:bg-white">
+          Acervo
+        </a>
+
+        <section class="min-w-0 rounded-xl p-1">
+          <a routerLink="configuracoes/mensagem-inicial" routerLinkActive="bg-ahava-900 text-white shadow-sm" class="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-ahava-800 transition-colors hover:bg-white">
+            Configurações
+          </a>
+          <div class="ml-3 mt-1 border-l border-ahava-500/25 pl-3">
+            <a routerLink="configuracoes/mensagem-inicial" routerLinkActive="font-semibold text-ahava-900" class="flex min-h-9 items-center rounded-md px-2 text-[13px] text-ahava-500 transition-colors hover:bg-white hover:text-ahava-900">
+              Mensagem inicial
+            </a>
+          </div>
+        </section>
+
+        <span class="flex min-h-10 items-center rounded-lg px-4 text-sm text-ahava-400">Backup <small class="ml-1">(em migração)</small></span>
       </nav>
     </aside>
 
