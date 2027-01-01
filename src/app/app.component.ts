@@ -12,6 +12,8 @@ export class AppComponent {
   private readonly siteTheme = inject(SiteThemeService);
 
   constructor() {
-    this.siteTheme.load();
+    if (new URLSearchParams(window.location.search).get('heroPreview') !== '1') {
+      this.siteTheme.load();
+    }
   }
 }
