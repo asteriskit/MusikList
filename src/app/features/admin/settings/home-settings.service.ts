@@ -8,11 +8,11 @@ export interface HomeHeroConfig {
   titulo: string;
   descricao: string;
   cores: {
+    primaria: string;
+    secundaria: string;
     fundo: string;
-    cabecalho: string;
-    titulo: string;
-    descricao: string;
-    detalhe: string;
+    destaque: string;
+    texto: string;
   };
   atualizadoEm?: string;
 }
@@ -23,9 +23,7 @@ export class HomeSettingsService {
   private readonly endpoint = '/api/initial-message';
 
   get(): Observable<HomeHeroConfig> {
-    return this.http.get<HomeHeroConfig>(this.endpoint, {
-      headers: { 'Cache-Control': 'no-cache' }
-    });
+    return this.http.get<HomeHeroConfig>(this.endpoint, { headers: { 'Cache-Control': 'no-cache' } });
   }
 
   save(config: HomeHeroConfig): Observable<{ ok: boolean; message: string; config: HomeHeroConfig }> {
