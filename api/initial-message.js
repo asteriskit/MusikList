@@ -32,11 +32,29 @@ function parseBody(body) {
   return body;
 }
 
+const DEFAULT_PALETTE = {
+  primaria: "#102d25",
+  secundaria: "#315c49",
+  fundo: "#f5f4ef",
+  destaque: "#c7a96b",
+  texto: "#173b30"
+};
+
 export default async function handler(request, response) {
   if (request.method === "GET") {
     response.setHeader("Cache-Control", "public, max-age=30, s-maxage=60, stale-while-revalidate=300");
-    try { return response.status(200).json(await getHomeHero(pool)); }
-    catch (error) {
+    try {
+      const config = await getHomeHero(pool);
+      const legacy = config?.cores || {};
+      config.cores = {
+        primaria: legacy.primaria || legacy.fundo || DEFAULT_PALETTE.primaria,
+        secundaria: legacy.secundaria || DEFAULT_PALETTE.secundaria,
+        fundo: legacy.primaria ? (legacy.fundo || DEFAULT_PALETTE.fundo) : DEFAULT_PALETTE.fundo,
+        destaque: legacy.destaque || legacy.detalhe || DEFAULT_PALETTE.destaque,
+        texto: legacy.texto || DEFAULT_PALETTE.texto
+      };
+      return response.status(200).json(config);
+    } catch (error) {
       console.error("[initial-message] read failed", { message: error?.message });
       return response.status(503).json({ error: "Não foi possível carregar a configuração da página inicial." });
     }
@@ -54,11 +72,10 @@ export default async function handler(request, response) {
       return response.status(400).json({ error: "Cabeçalho, título e descrição devem ser textos de até 1.000 caracteres cada." });
     }
     if (typeof body.ativo !== "boolean") return response.status(400).json({ error: "O campo ativo deve ser booleano." });
-    const defaults = { fundo: "#102d25", cabecalho: "#d7bd83", titulo: "#ffffff", descricao: "#d5dfd8", detalhe: "#c7a96b" };
     const colors = body.cores && typeof body.cores === "object" && !Array.isArray(body.cores) ? body.cores : {};
     const safeColors = {};
-    for (const key of Object.keys(defaults)) {
-      const value = colors[key] ?? defaults[key];
+    for (const key of Object.keys(DEFAULT_PALETTE)) {
+      const value = colors[key] ?? DEFAULT_PALETTE[key];
       if (typeof value !== "string" || !/^#[0-9a-f]{6}$/i.test(value)) return response.status(400).json({ error: "Cor inválida: " + key });
       safeColors[key] = value;
     }
@@ -76,7 +93,7 @@ export default async function handler(request, response) {
        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
       [JSON.stringify(config)]
     );
-    return response.status(200).json({ ok: true, message: "Configuração da página inicial salva no Neon.", config });
+    return response.status(200).json({ ok: true, message: "Configuração e paleta do site salvas no Neon.", config });
   } catch (error) {
     const status = Number.isInteger(error?.status) && error.status >= 400 && error.status < 600 ? error.status : 503;
     console.error("[initial-message] save failed", { status, message: error?.message });
