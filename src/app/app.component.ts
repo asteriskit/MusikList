@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { SiteThemeService } from './core/theme/site-theme.service';
 
 @Component({
   selector: 'ah-root',
@@ -7,4 +8,10 @@ import { RouterOutlet } from '@angular/router';
   imports: [RouterOutlet],
   templateUrl: './app.component.html'
 })
-export class AppComponent {}
+export class AppComponent {
+  private readonly siteTheme = inject(SiteThemeService);
+
+  constructor() {
+    this.siteTheme.load();
+  }
+}
