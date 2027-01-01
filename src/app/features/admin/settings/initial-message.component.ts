@@ -95,10 +95,10 @@ export class InitialMessageComponent implements OnInit {
       ...DEFAULT_CONFIG,
       ...config,
       cores: {
-        primaria: palette.primaria || legacy?.fundo || DEFAULT_CONFIG.cores.primaria,
+        primaria: palette.primaria || legacy?.['fundo'] || DEFAULT_CONFIG.cores.primaria,
         secundaria: palette.secundaria || DEFAULT_CONFIG.cores.secundaria,
         fundo: palette.fundo && palette.primaria ? palette.fundo : DEFAULT_CONFIG.cores.fundo,
-        destaque: palette.destaque || legacy?.detalhe || DEFAULT_CONFIG.cores.destaque,
+        destaque: palette.destaque || legacy?.['detalhe'] || DEFAULT_CONFIG.cores.destaque,
         texto: palette.texto || DEFAULT_CONFIG.cores.texto
       }
     };
