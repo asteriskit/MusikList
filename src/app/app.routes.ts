@@ -8,6 +8,7 @@ import { AdminShellComponent } from './features/admin/admin-shell.component';
 import { RepertoireListComponent } from './features/admin/repertoire/repertoire-list.component';
 import { AcervoComponent } from './features/admin/library/acervo.component';
 import { EventHistoryComponent } from './features/admin/history/event-history.component';
+import { InitialMessageComponent } from './features/admin/settings/initial-message.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -26,7 +27,8 @@ export const routes: Routes = [
       { path: '', redirectTo: 'eventos', pathMatch: 'full' },
       { path: 'eventos', component: RepertoireListComponent },
       { path: 'acervo', component: AcervoComponent },
-      { path: 'eventos/historico', component: EventHistoryComponent }
+      { path: 'eventos/historico', component: EventHistoryComponent },
+      { path: 'configuracoes/mensagem-inicial', component: InitialMessageComponent }
     ]
   },
   { path: '**', redirectTo: '' }
