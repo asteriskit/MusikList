@@ -4,14 +4,15 @@
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: Georgia, "Times New Roman", serif;
   --color-ahava-950: #102d25;
-  --color-ahava-900: #173b30;
+  --color-ahava-900: #315c49;
   --color-ahava-700: #315c49;
-  --color-ahava-500: #7b896f;
+  --color-ahava-500: #173b30;
   --color-ahava-gold: #c7a96b;
   --color-ahava-paper: #f5f4ef;
 }
 
+:root { --site-text: #173b30; }
 html, body { min-width: 320px; min-height: 100%; margin: 0; }
-body { @apply bg-ahava-paper font-sans text-ahava-950 antialiased; }
+body { @apply bg-ahava-paper font-sans antialiased; color: var(--site-text); }
 button, input, textarea, select { font: inherit; }
 :focus-visible { @apply outline-2 outline-offset-2 outline-ahava-gold; }
