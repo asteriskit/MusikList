@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PublicDataService, PublicEventSummary, HomeConfig } from '../../core/data/public-data.service';
+import { SiteThemeService } from '../../core/theme/site-theme.service';
 
 @Component({
   selector: 'ah-home',
@@ -12,6 +13,7 @@ import { PublicDataService, PublicEventSummary, HomeConfig } from '../../core/da
 export class HomeComponent {
   private readonly publicData = inject(PublicDataService);
   private readonly route = inject(ActivatedRoute);
+  private readonly siteTheme = inject(SiteThemeService);
   readonly previewMode = signal(false);
 
   readonly config = signal<HomeConfig>({});
@@ -31,12 +33,15 @@ export class HomeComponent {
     this.previewMode.set(this.route.snapshot.queryParamMap.get('heroPreview') === '1');
     window.addEventListener('message', event => {
       if (event.origin !== window.location.origin || event.data?.type !== 'orquestraahava:hero-preview') return;
-      this.config.set(event.data.payload as HomeConfig);
+      const config = event.data.payload as HomeConfig;
+      this.config.set(config);
+      this.siteTheme.apply(config?.cores);
     });
     if (this.previewMode()) return;
     this.publicData.getHome().subscribe({
       next: response => {
         this.config.set(response.config?.ativo ? response.config : {});
+        this.siteTheme.apply(response.config?.cores);
         this.events.set(Array.isArray(response.events) ? response.events : []);
         this.loading.set(false);
       },
@@ -71,21 +76,16 @@ export class HomeComponent {
   }
 
   heroStyle(): Record<string, string> {
-    const colors = this.config().cores || {};
-    const validColor = (value?: string) => !!value && /^#[0-9a-f]{6}$/i.test(value);
-    const styles: Record<string, string> = {};
-    if (validColor(colors.fundo)) styles['background'] = colors.fundo!;
-    if (validColor(colors.titulo)) styles['color'] = colors.titulo!;
-    return styles;
+    const color = this.config().cores?.primaria;
+    return color && /^#[0-9a-f]{6}$/i.test(color) ? { background: color, color: '#ffffff' } : {};
   }
 
   heroEyebrowStyle(): Record<string, string> {
-    const color = this.config().cores?.cabecalho;
+    const color = this.config().cores?.destaque;
     return color && /^#[0-9a-f]{6}$/i.test(color) ? { color } : {};
   }
 
   heroCopyStyle(): Record<string, string> {
-    const color = this.config().cores?.descricao;
-    return color && /^#[0-9a-f]{6}$/i.test(color) ? { color } : {};
+    return { color: '#d5dfd8' };
   }
 }
