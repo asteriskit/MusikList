@@ -2,48 +2,50 @@
   <div>
     <p class="text-xs font-semibold uppercase tracking-widest text-ahava-gold">Configurações do site</p>
     <h1 class="mt-1 text-2xl font-semibold">Mensagem inicial</h1>
-    <p class="mt-1 text-sm text-ahava-muted">Edite o conteúdo e as cores do topo da página inicial.</p>
+    <p class="mt-1 text-sm text-ahava-muted">Edite o conteúdo inicial e a paleta visual compartilhada por todo o site.</p>
   </div>
 
   <div *ngIf="loading()" class="rounded-xl border border-ahava-line bg-white p-5 text-sm text-ahava-muted">Carregando configuração...</div>
-
   <div *ngIf="error()" role="alert" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ error() }}</div>
 
   <div *ngIf="!loading()" class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.9fr)]">
     <section class="space-y-5 rounded-xl border border-ahava-line bg-white p-5">
       <div class="space-y-3">
-        <h2 class="font-semibold">Conteúdo</h2>
+        <h2 class="font-semibold">Conteúdo da página inicial</h2>
         <label class="block text-sm">Cabeçalho
-          <input name="heroEyebrow" [ngModel]="config().cabecalho" (ngModelChange)="update('cabecalho', $event)"
-            class="mt-1 w-full rounded-lg border border-ahava-line px-3 py-2">
+          <input name="heroEyebrow" [ngModel]="config().cabecalho" (ngModelChange)="update('cabecalho', $event)" class="mt-1 w-full rounded-lg border border-ahava-line px-3 py-2">
         </label>
         <label class="block text-sm">Título principal
-          <textarea name="heroTitle" rows="3" [ngModel]="config().titulo" (ngModelChange)="update('titulo', $event)"
-            class="mt-1 w-full rounded-lg border border-ahava-line px-3 py-2"></textarea>
+          <textarea name="heroTitle" rows="3" [ngModel]="config().titulo" (ngModelChange)="update('titulo', $event)" class="mt-1 w-full rounded-lg border border-ahava-line px-3 py-2"></textarea>
         </label>
         <label class="block text-sm">Descrição
-          <textarea name="heroDescription" rows="4" [ngModel]="config().descricao" (ngModelChange)="update('descricao', $event)"
-            class="mt-1 w-full rounded-lg border border-ahava-line px-3 py-2"></textarea>
+          <textarea name="heroDescription" rows="4" [ngModel]="config().descricao" (ngModelChange)="update('descricao', $event)" class="mt-1 w-full rounded-lg border border-ahava-line px-3 py-2"></textarea>
         </label>
       </div>
 
       <div class="border-t border-ahava-line pt-4">
-        <h2 class="font-semibold">Cores</h2>
-        <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <label class="flex items-center gap-2 text-sm">Fundo
-            <input aria-label="Cor de fundo" type="color" [ngModel]="config().cores.fundo" (ngModelChange)="updateColor('fundo', $event)">
+        <h2 class="font-semibold">Paleta de cores do site</h2>
+        <p class="mt-1 text-xs leading-5 text-ahava-muted">Uma única paleta será aplicada aos menus, botões, textos, fundos e elementos de destaque.</p>
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label class="flex min-h-[66px] items-center justify-between gap-3 rounded-lg border border-ahava-line bg-white px-3 py-3 text-sm font-semibold">
+            <span>Primária <small class="mt-1 block font-normal text-ahava-muted">Identidade e navegação</small></span>
+            <input aria-label="Cor primária" class="h-10 w-12 shrink-0 cursor-pointer rounded-md border border-ahava-line bg-white p-1" type="color" [ngModel]="config().cores.primaria" (ngModelChange)="updateColor('primaria', $event)">
           </label>
-          <label class="flex items-center gap-2 text-sm">Cabeçalho
-            <input aria-label="Cor do cabeçalho" type="color" [ngModel]="config().cores.cabecalho" (ngModelChange)="updateColor('cabecalho', $event)">
+          <label class="flex min-h-[66px] items-center justify-between gap-3 rounded-lg border border-ahava-line bg-white px-3 py-3 text-sm font-semibold">
+            <span>Secundária <small class="mt-1 block font-normal text-ahava-muted">Variações e superfícies</small></span>
+            <input aria-label="Cor secundária" class="h-10 w-12 shrink-0 cursor-pointer rounded-md border border-ahava-line bg-white p-1" type="color" [ngModel]="config().cores.secundaria" (ngModelChange)="updateColor('secundaria', $event)">
           </label>
-          <label class="flex items-center gap-2 text-sm">Título
-            <input aria-label="Cor do título" type="color" [ngModel]="config().cores.titulo" (ngModelChange)="updateColor('titulo', $event)">
+          <label class="flex min-h-[66px] items-center justify-between gap-3 rounded-lg border border-ahava-line bg-white px-3 py-3 text-sm font-semibold">
+            <span>Fundo <small class="mt-1 block font-normal text-ahava-muted">Áreas principais</small></span>
+            <input aria-label="Cor de fundo" class="h-10 w-12 shrink-0 cursor-pointer rounded-md border border-ahava-line bg-white p-1" type="color" [ngModel]="config().cores.fundo" (ngModelChange)="updateColor('fundo', $event)">
           </label>
-          <label class="flex items-center gap-2 text-sm">Descrição
-            <input aria-label="Cor da descrição" type="color" [ngModel]="config().cores.descricao" (ngModelChange)="updateColor('descricao', $event)">
+          <label class="flex min-h-[66px] items-center justify-between gap-3 rounded-lg border border-ahava-line bg-white px-3 py-3 text-sm font-semibold">
+            <span>Destaque <small class="mt-1 block font-normal text-ahava-muted">Ações e detalhes</small></span>
+            <input aria-label="Cor de destaque" class="h-10 w-12 shrink-0 cursor-pointer rounded-md border border-ahava-line bg-white p-1" type="color" [ngModel]="config().cores.destaque" (ngModelChange)="updateColor('destaque', $event)">
           </label>
-          <label class="flex items-center gap-2 text-sm">Detalhe
-            <input aria-label="Cor do detalhe" type="color" [ngModel]="config().cores.detalhe" (ngModelChange)="updateColor('detalhe', $event)">
+          <label class="flex min-h-[66px] items-center justify-between gap-3 rounded-lg border border-ahava-line bg-white px-3 py-3 text-sm font-semibold sm:col-span-2">
+            <span>Texto <small class="mt-1 block font-normal text-ahava-muted">Textos principais</small></span>
+            <input aria-label="Cor do texto" class="h-10 w-12 shrink-0 cursor-pointer rounded-md border border-ahava-line bg-white p-1" type="color" [ngModel]="config().cores.texto" (ngModelChange)="updateColor('texto', $event)">
           </label>
         </div>
       </div>
@@ -52,11 +54,9 @@
         <input type="checkbox" [ngModel]="config().ativo" (ngModelChange)="update('ativo', $event)">
         Exibir mensagem personalizada na página inicial
       </label>
-
       <div class="flex flex-wrap items-center gap-3 border-t border-ahava-line pt-4">
-        <button type="button" (click)="save()" [disabled]="saving()"
-          class="rounded-lg bg-ahava-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-          {{ saving() ? 'Publicando...' : 'Publicar na página inicial' }}
+        <button type="button" (click)="save()" [disabled]="saving()" class="rounded-lg bg-ahava-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+          {{ saving() ? 'Publicando...' : 'Publicar alterações' }}
         </button>
         <p *ngIf="feedback()" role="status" class="text-sm text-ahava-muted">{{ feedback() }}</p>
       </div>
@@ -65,11 +65,10 @@
     <section class="min-w-0 space-y-3">
       <div>
         <h2 class="font-semibold">Prévia da página inicial</h2>
-        <p class="mt-1 text-xs text-ahava-muted">As alterações aparecem aqui, mas só serão públicas após a publicação.</p>
+        <p class="mt-1 text-xs text-ahava-muted">As alterações aparecem aqui. A paleta será aplicada ao site após a publicação.</p>
       </div>
       <div class="overflow-hidden rounded-xl border border-ahava-line bg-white">
-        <iframe #previewFrame title="Prévia da mensagem inicial" src="/?heroPreview=1"
-          (load)="sendPreview()" class="h-[520px] w-full border-0"></iframe>
+        <iframe #previewFrame title="Prévia da mensagem inicial" src="/?heroPreview=1" (load)="sendPreview()" class="h-[520px] w-full border-0"></iframe>
       </div>
     </section>
   </div>
