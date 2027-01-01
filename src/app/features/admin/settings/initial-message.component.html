@@ -1,0 +1,76 @@
+<section class="space-y-6">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-widest text-ahava-gold">Configurações do site</p>
+    <h1 class="mt-1 text-2xl font-semibold">Mensagem inicial</h1>
+    <p class="mt-1 text-sm text-ahava-muted">Edite o conteúdo e as cores do topo da página inicial.</p>
+  </div>
+
+  <div *ngIf="loading()" class="rounded-xl border border-ahava-line bg-white p-5 text-sm text-ahava-muted">Carregando configuração...</div>
+
+  <div *ngIf="error()" role="alert" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ error() }}</div>
+
+  <div *ngIf="!loading()" class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.9fr)]">
+    <section class="space-y-5 rounded-xl border border-ahava-line bg-white p-5">
+      <div class="space-y-3">
+        <h2 class="font-semibold">Conteúdo</h2>
+        <label class="block text-sm">Cabeçalho
+          <input name="heroEyebrow" [ngModel]="config().cabecalho" (ngModelChange)="update('cabecalho', $event)"
+            class="mt-1 w-full rounded-lg border border-ahava-line px-3 py-2">
+        </label>
+        <label class="block text-sm">Título principal
+          <textarea name="heroTitle" rows="3" [ngModel]="config().titulo" (ngModelChange)="update('titulo', $event)"
+            class="mt-1 w-full rounded-lg border border-ahava-line px-3 py-2"></textarea>
+        </label>
+        <label class="block text-sm">Descrição
+          <textarea name="heroDescription" rows="4" [ngModel]="config().descricao" (ngModelChange)="update('descricao', $event)"
+            class="mt-1 w-full rounded-lg border border-ahava-line px-3 py-2"></textarea>
+        </label>
+      </div>
+
+      <div class="border-t border-ahava-line pt-4">
+        <h2 class="font-semibold">Cores</h2>
+        <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <label class="flex items-center gap-2 text-sm">Fundo
+            <input aria-label="Cor de fundo" type="color" [ngModel]="config().cores.fundo" (ngModelChange)="updateColor('fundo', $event)">
+          </label>
+          <label class="flex items-center gap-2 text-sm">Cabeçalho
+            <input aria-label="Cor do cabeçalho" type="color" [ngModel]="config().cores.cabecalho" (ngModelChange)="updateColor('cabecalho', $event)">
+          </label>
+          <label class="flex items-center gap-2 text-sm">Título
+            <input aria-label="Cor do título" type="color" [ngModel]="config().cores.titulo" (ngModelChange)="updateColor('titulo', $event)">
+          </label>
+          <label class="flex items-center gap-2 text-sm">Descrição
+            <input aria-label="Cor da descrição" type="color" [ngModel]="config().cores.descricao" (ngModelChange)="updateColor('descricao', $event)">
+          </label>
+          <label class="flex items-center gap-2 text-sm">Detalhe
+            <input aria-label="Cor do detalhe" type="color" [ngModel]="config().cores.detalhe" (ngModelChange)="updateColor('detalhe', $event)">
+          </label>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" [ngModel]="config().ativo" (ngModelChange)="update('ativo', $event)">
+        Exibir mensagem personalizada na página inicial
+      </label>
+
+      <div class="flex flex-wrap items-center gap-3 border-t border-ahava-line pt-4">
+        <button type="button" (click)="save()" [disabled]="saving()"
+          class="rounded-lg bg-ahava-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+          {{ saving() ? 'Publicando...' : 'Publicar na página inicial' }}
+        </button>
+        <p *ngIf="feedback()" role="status" class="text-sm text-ahava-muted">{{ feedback() }}</p>
+      </div>
+    </section>
+
+    <section class="min-w-0 space-y-3">
+      <div>
+        <h2 class="font-semibold">Prévia da página inicial</h2>
+        <p class="mt-1 text-xs text-ahava-muted">As alterações aparecem aqui, mas só serão públicas após a publicação.</p>
+      </div>
+      <div class="overflow-hidden rounded-xl border border-ahava-line bg-white">
+        <iframe #previewFrame title="Prévia da mensagem inicial" src="/?heroPreview=1"
+          (load)="sendPreview()" class="h-[520px] w-full border-0"></iframe>
+      </div>
+    </section>
+  </div>
+</section>
