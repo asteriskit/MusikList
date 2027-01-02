@@ -1,54 +1,21 @@
 <div class="min-h-screen bg-ahava-paper text-ahava-950">
-  <header class="sticky top-0 z-20 flex min-h-16 items-center justify-between border-b border-ahava-500/20 bg-white px-4 md:px-8">
-    <a routerLink="/" class="flex items-center gap-3 font-semibold tracking-wide">
-      <span class="flex size-9 items-center justify-center rounded-full bg-ahava-900 text-white">A</span>
-      <span>Orquestra Ahava</span>
-    </a>
-    <div class="flex items-center gap-3 text-sm">
-      <span class="hidden text-ahava-500 sm:inline">Administração</span>
-      <button type="button" (click)="signOut()" class="rounded-lg border border-ahava-500/20 px-3 py-2 transition hover:bg-ahava-paper">Sair</button>
-    </div>
-  </header>
-
+  <ah-site-header variant="admin" [signOut]="handleSignOut" />
   <div class="mx-auto grid max-w-[1600px] gap-6 p-4 md:grid-cols-[240px_minmax(0,1fr)] md:gap-8 md:p-8">
     <aside class="self-start md:sticky md:top-24">
-      <div class="mb-3 px-3">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-ahava-500">Administração</p>
-      </div>
-
+      <div class="mb-3 px-3"><p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-ahava-500">Administração</p></div>
       <nav class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:flex md:flex-col md:gap-1" aria-label="Menu administrativo">
         <section class="min-w-0 rounded-xl p-1">
-          <a routerLink="eventos" routerLinkActive="bg-ahava-900 text-white shadow-sm" [routerLinkActiveOptions]="{ exact: true }" class="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-ahava-800 transition-colors hover:bg-white">
-            Eventos
-          </a>
-          <div class="ml-3 mt-1 border-l border-ahava-500/25 pl-3">
-            <a routerLink="eventos/historico" routerLinkActive="font-semibold text-ahava-900" class="flex min-h-9 items-center rounded-md px-2 text-[13px] text-ahava-500 transition-colors hover:bg-white hover:text-ahava-900">
-              Histórico
-            </a>
-          </div>
+          <a routerLink="eventos" routerLinkActive="bg-ahava-900 text-white shadow-sm" [routerLinkActiveOptions]="{ exact: true }" class="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-ahava-800 transition-colors hover:bg-white">Eventos</a>
+          <div class="ml-3 mt-1 border-l border-ahava-500/25 pl-3"><a routerLink="eventos/historico" routerLinkActive="font-semibold text-ahava-900" class="flex min-h-9 items-center rounded-md px-2 text-[13px] text-ahava-500 transition-colors hover:bg-white hover:text-ahava-900">Histórico</a></div>
         </section>
-
-        <a routerLink="acervo" routerLinkActive="bg-ahava-900 text-white shadow-sm" class="flex min-h-10 items-center rounded-lg px-4 text-sm font-medium text-ahava-800 transition-colors hover:bg-white">
-          Acervo
-        </a>
-
+        <a routerLink="acervo" routerLinkActive="bg-ahava-900 text-white shadow-sm" class="flex min-h-10 items-center rounded-lg px-4 text-sm font-medium text-ahava-800 transition-colors hover:bg-white">Acervo</a>
         <section class="min-w-0 rounded-xl p-1">
-          <a routerLink="configuracoes/mensagem-inicial" routerLinkActive="bg-ahava-900 text-white shadow-sm" class="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-ahava-800 transition-colors hover:bg-white">
-            Configurações
-          </a>
-          <div class="ml-3 mt-1 border-l border-ahava-500/25 pl-3">
-            <a routerLink="configuracoes/mensagem-inicial" routerLinkActive="font-semibold text-ahava-900" class="flex min-h-9 items-center rounded-md px-2 text-[13px] text-ahava-500 transition-colors hover:bg-white hover:text-ahava-900">
-              Mensagem inicial
-            </a>
-          </div>
+          <a routerLink="configuracoes/mensagem-inicial" routerLinkActive="bg-ahava-900 text-white shadow-sm" class="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-ahava-800 transition-colors hover:bg-white">Configurações</a>
+          <div class="ml-3 mt-1 border-l border-ahava-500/25 pl-3"><a routerLink="configuracoes/mensagem-inicial" routerLinkActive="font-semibold text-ahava-900" class="flex min-h-9 items-center rounded-md px-2 text-[13px] text-ahava-500 transition-colors hover:bg-white hover:text-ahava-900">Mensagem inicial</a></div>
         </section>
-
         <span class="flex min-h-10 items-center rounded-lg px-4 text-sm text-ahava-400">Backup <small class="ml-1">(em migração)</small></span>
       </nav>
     </aside>
-
-    <main class="min-w-0">
-      <router-outlet />
-    </main>
+    <main class="min-w-0"><router-outlet /></main>
   </div>
 </div>
